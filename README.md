@@ -14,6 +14,8 @@ The app is being built. This repository holds its logo now; the app's files will
 
 The standard logo is the knot of two gold loops with its lapis heart: the bond that joins. It is drawn live in true 3D, in polished gold lit as Phaistos's gold is lit (a large soft window at the upper left, a rim light at the right, a dark floor).
 
+Each loop is a full, rounded bar of gold, 19.4 of its units wide and 16 deep, that rises over the other loop and dips under it in one smooth swell (until 3 December 2026 it was a thinner, flatter ribbon; the owner asked for it thicker, not flat and sharp).
+
 When it is pressed it turns as a weighted thing does: slow to start, once round under the room's fixed lights, a little past the front and back to rest, leaning as it goes and swaying, less each time, until it is still. Its sapphire heart turns on its own pivot inside the gold, lagging behind the loops and swinging past them, so the gold and the stone catch the light at different moments. It is seen close and in true perspective, its near side larger than its far side as it turns.
 
 The drawings are kept light: at most 30 pictures a second (20 while the sphere only turns by itself), at most 1.25 pixels for each of the screen's own (1 while they move), nothing drawn off the screen, in a hidden page or while another drawing moves, and nothing at all 30 seconds after the last touch (12 on a touch screen), or at once when the app is hidden.

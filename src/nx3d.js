@@ -39,17 +39,22 @@ var LIB = [
 "float smin(float a,float b,float k){float h=clamp(0.5+0.5*(b-a)/k,0.0,1.0);return mix(b,a,h)-k*h*(1.0-h);}",
 "float cap(vec3 p,vec3 a,vec3 b,float r){vec3 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0);return length(pa-ba*h)-r;}",
 "float ell(vec3 p,vec3 r){float k0=length(p/r),k1=length(p/(r*r));return k0*(k0-1.0)/max(k1,1e-5);}",
-/* the knot, in its own units (the draft's 120 by 120 plan): two loops, each the draft's 52 by 116 rounded band, woven over and under */
-"const float KH=8.0,KW=8.2,KT=4.5,KR=2.7;",
+/* the knot, in its own units (the draft's 120 by 120 plan): two loops, each the draft's rounded band, woven over and under.
+   Her words (3 December 2026): "The logo looks too thin and flat, I want you to make it thicker instead of the flat sharp look." So each band is
+   now a full, rounded bar of gold (19.4 wide and 16 deep, its edges rounded to 6.5, where it was a ribbon 16.4 wide and 9 deep with edges of 2.7),
+   widened outward on a line 26.5 from its middle so the window for the heart stays as it was; and it rises over the other loop and dips under it
+   in one smooth swell (wv), where before it bent at hard creases that showed as dark, flat patches */
+"const float KH=10.0,KW=9.7,KT=8.0,KR=6.5,KC=26.5;",
 "float seg2(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0);return length(pa-ba*h);}",
 "float box2(vec2 w,vec2 b,float r){vec2 d=abs(w)-b+r;return length(max(d,0.0))+min(max(d.x,d.y),0.0)-r;}",
-/* a jeweller's ribbon with rounded edges, a fine channel cut along its crown; it rises over the other loop and dips under it in turn */
-"float kBand(vec3 p,float s){vec2 q=s>0.0?p.xy:p.yx;float dc=seg2(q,vec2(0.0,-32.0),vec2(0.0,32.0))-26.0;",
-"  float zc=-s*KH*clamp(p.x/26.0,-1.0,1.0)*clamp(p.y/26.0,-1.0,1.0);vec2 w=vec2(dc,p.z-zc);",
+/* a jeweller's bar with rounded edges, a fine channel cut along its crown; it rises over the other loop and dips under it in turn */
+"float wv(float t){t=clamp(t,-1.0,1.0);return t*(1.5-0.5*t*t);}",
+"float kBand(vec3 p,float s){vec2 q=s>0.0?p.xy:p.yx;float dc=seg2(q,vec2(0.0,-32.0),vec2(0.0,32.0))-KC;",
+"  float zc=-s*KH*wv(p.x/KC)*wv(p.y/KC);vec2 w=vec2(dc,p.z-zc);",
 "  float b=box2(w,vec2(KW,KT),KR);float ch=box2(w-vec2(0.0,KT),vec2(1.15,1.35),0.45);",
-"  return max(b,-ch)*0.9;}",
+"  return max(b,-ch)*0.84;}",
 /* the heart, its stone in a gold bezel, turns on its own pivot inside the knot (jr: the cosine and sine of its turn against the gold). It sits in
-   the window the two loops leave at the middle (its bezel reaches 16.35 from the centre, the loops' inner edges 17.8), so it clears them at every angle */
+   the window the two loops leave at the middle (its bezel reaches 16.35 from the centre, the loops' inner edges 16.8), so it clears them at every angle */
 "vec3 hrt(vec3 p,vec2 jr){return vec3(jr.x*p.x-jr.y*p.z,p.y,jr.y*p.x+jr.x*p.z);}",
 "float knotD(vec3 p,float heart,vec2 jr,out float id){float d=min(kBand(p,1.0),kBand(p,-1.0));id=6.0;",
 "  if(heart>0.5){vec3 q=hrt(p,jr);float bz=length(vec2(length(q.xy)-14.6,q.z))-1.75;if(bz<d){d=bz;id=6.0;}",
@@ -116,7 +121,7 @@ var ARM_FS = LIB + "\n" + [
 "  d=smin(d,cone(p-vec3(0.0,-1.555,0.0),0.045,0.16,0.035),0.03);",
 "  d=smin(d,ell(p-vec3(0.0,-1.60,0.0),vec3(0.34,0.065,0.34)),0.02);d=min(d,rcyl(p-vec3(0.0,-1.635,0.0),0.42,0.024,0.014));return d;}",
 "float map(vec3 p,out float id,out vec3 ax){float d=1e5;id=0.0;ax=p;float r=length(p);",
-"  if(r<0.52){vec3 k=(p*uKR)/KS;float kid;d=knotD(k,1.0,uKJ,kid)*KS;id=kid;ax=hrt(k,uKJ);}else d=r-0.50;",
+"  if(r<0.53){vec3 k=(p*uKR)/KS;float kid;d=knotD(k,1.0,uKJ,kid)*KS;id=kid;ax=hrt(k,uKJ);}else d=r-0.51;",
 "  if(abs(r-RC)<0.17){vec3 q=p*uCage;",
 "    float e=band(q,RC,0.030,0.013),c1=band(vec3(q.y,q.x,q.z),RC,0.024,0.011),c2=band(vec3(q.x,q.z,q.y),RC,0.024,0.011);",
 "    float m=min(e,min(c1,c2));if(m<d){d=m;id=1.0;}",
