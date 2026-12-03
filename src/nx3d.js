@@ -11,21 +11,21 @@ var W = window, D = document;
 var LIB = [
 "precision highp float;",
 "uniform vec4 uArc[8];uniform float uArcS[8];",
-"uniform vec2 uRes;uniform float uT,uFoc,uNight,uSweep,uPx;uniform vec3 uCP,uCF,uCR,uCU,uKey,uF0,uPale,uEn,uEnHi,uPearl,uGlow,uWave;",
+"uniform vec2 uRes;uniform float uT,uFoc,uNight,uSweep,uPx,uCon;uniform vec3 uCP,uCF,uCR,uCU,uKey,uF0,uPale,uEn,uEnHi,uPearl,uGlow,uWave;",
 "const vec3 WARM=vec3(1.0,0.96,0.9);",
 "float lobe(vec3 R,vec3 d,float w,float s){float a=acos(clamp(dot(R,d),-1.0,1.0))/w;return s*exp(-a*a);}",
 /* R: the direction a surface reflects, in the view's axes (x right, y down, z toward her) */
-"vec3 env(vec3 R){float sky=0.3+0.75*clamp(-R.y*0.6+0.45,0.0,1.0);",
-"  float fl=R.y>0.15?0.22+0.3*exp(-pow((R.y-0.15)/0.3,2.0)):1.0;",
-"  float key=lobe(R,uKey,0.62,3.6),rim=lobe(R,vec3(0.8537,-0.2511,0.4561),0.22,2.2),top=lobe(R,vec3(0.1009,-0.9583,0.3026),0.3,1.3);",
+"vec3 env(vec3 R){float sky=(0.3+0.75*clamp(-R.y*0.6+0.45,0.0,1.0))*(1.0-0.24*uCon);",
+"  float fl=R.y>0.15?(0.22+0.3*exp(-pow((R.y-0.15)/0.3,2.0)))*(1.0-0.42*uCon):1.0;",
+"  float key=lobe(R,uKey,0.62-0.18*uCon,3.6+3.0*uCon),rim=lobe(R,vec3(0.8537,-0.2511,0.4561),0.22-0.05*uCon,2.2+1.3*uCon),top=lobe(R,vec3(0.1009,-0.9583,0.3026),0.3,1.3);",
 "  float strip=0.0;if(uSweep>-5.0)strip=5.5*exp(-pow((R.x-uSweep)/0.075,2.0))*clamp(1.0-abs(R.y+0.15)/0.9,0.0,1.0);",
-"  float front=lobe(R,vec3(0.0,-0.28,0.96),0.42,1.25);",
+"  float front=lobe(R,vec3(0.0,-0.28,0.96),0.42,1.25)*(1.0-0.35*uCon);",
 "  vec3 e=vec3((sky+key+rim+top+strip+front)*fl)*WARM;",
 "  return mix(e,e*0.62+uGlow*lobe(R,vec3(-0.86,0.12,0.49),0.55,1.7),uNight);}",
 "vec3 toV(vec3 w){return vec3(dot(w,uCR),-dot(w,uCU),-dot(w,uCF));}",
 "vec3 gold(vec3 n,vec3 rd,float rough,float ao){vec3 N=toV(n),V=toV(-rd);float nv=clamp(dot(N,V),0.0,1.0);",
 "  vec3 R=normalize(mix(toV(reflect(rd,n)),N,rough));vec3 E=env(R);vec3 F=uF0+(uPale-uF0)*pow(1.0-nv,5.0)*0.45;",
-"  float lum=clamp((E.r+E.g+E.b)/9.0,0.0,1.0);return E*pow(max(F,vec3(1e-4)),vec3(1.0+0.75*(1.0-lum)))*ao*0.82;}",
+"  float lum=clamp((E.r+E.g+E.b)/9.0,0.0,1.0);return E*pow(max(F,vec3(1e-4)),vec3(1.0+0.75*(1.0-lum)))*ao*(0.82+0.1*uCon);}",
 "vec3 lacq(vec3 n,vec3 rd,vec3 alb,float ao,float gl){vec3 N=toV(n),V=toV(-rd);float nv=clamp(dot(N,V),0.0,1.0);",
 "  vec3 E=env(toV(reflect(rd,n)));float dif=clamp(dot(N,uKey),0.0,1.0);float fr=pow(1.0-nv,5.0);",
 "  return (alb*(0.30+0.80*dif)+(0.045+0.6*fr)*E*0.35*gl)*ao;}",
@@ -120,6 +120,15 @@ var ARM_FS = LIB + "\n" + [
 "  if(p.y<-1.0){float st=stand(p);if(st<d){d=st;id=7.0;ax=p;}}else d=min(d,p.y+1.12);",
 "  return d;}",
 "float mapd(vec3 p){float i;vec3 a;return map(p,i,a);}",
+"float sshadow(vec3 p,vec3 L){float r=1.0,t=0.012;for(int i=0;i<28;i++){float h=mapd(p+L*t);r=min(r,10.0*h/t);t+=clamp(h,0.01,0.15);if(r<0.02||t>2.4)break;}return clamp(r,0.0,1.0);}",
+"float calcAO(vec3 p,vec3 n){float o=0.0,s=1.0;for(int i=0;i<4;i++){float h=0.014+0.042*float(i);o+=(h-mapd(p+n*h))*s;s*=0.6;}return clamp(1.0-2.8*o,0.0,1.0);}",
+"vec3 sapph(vec3 k,vec3 n,vec3 rd,float ao){vec3 N=toV(n),V=toV(-rd);float nv=clamp(dot(N,V),0.0,1.0);",
+"  vec3 c=lapis(k,n,rd,ao)*mix(0.5,1.3,pow(nv,1.5));vec3 R=reflect(-V,N);float kd=max(dot(R,uKey),0.0);",
+"  c+=(pow(kd,240.0)*2.8+pow(kd,28.0)*0.2)*vec3(1.0,0.97,0.92)*ao;c+=pow(1.0-nv,3.0)*0.18*env(R)*ao;",
+"  vec3 kc=k*1.15,ce=floor(kc),fr=fract(kc);vec3 c0=vec3(hash(ce+1.7),hash(ce+3.1),hash(ce+5.3))*0.6+0.2;",
+"  float fl=step(0.925,hash(ce))*(1.0-smoothstep(0.05,0.1,length(fr-c0)));",
+"  vec3 fn=normalize(N+(vec3(hash(ce+2.3),hash(ce+4.7),hash(ce+6.1))-0.5)*1.2);float g=pow(max(dot(reflect(-V,fn),uKey),0.0),70.0);",
+"  return c+fl*g*vec3(1.0,0.9,0.68)*4.5;}",
 "vec3 nrm(vec3 p,float e){const vec2 k=vec2(1.0,-1.0);return normalize(k.xyy*mapd(p+k.xyy*e)+k.yyx*mapd(p+k.yyx*e)+k.yxy*mapd(p+k.yxy*e)+k.xxx*mapd(p+k.xxx*e));}",
 "float lineD(float a,float n,float R){return abs(fract(a/6.2831853*n+0.5)-0.5)*6.2831853/n*R;}",
 "vec3 shade(vec3 p,vec3 n,vec3 rd,float id,vec3 ax,float ao){",
@@ -128,7 +137,7 @@ var ARM_FS = LIB + "\n" + [
 "  if(id>6.5){float ry=length(ax.xz);float band_=step(-1.615,ax.y)*(1.0-smoothstep(0.012,0.016,abs(ry-0.255)));",
 "    return mix(gold(n,rd,0.05,ao),lacq(n,rd,mix(uEn,uEnHi,0.3),ao,1.4),band_);}",
 "  if(id>5.5)return gold(n,rd,0.045,ao);",
-"  if(id>4.5)return lapis(ax,n,rd,ao);",
+"  if(id>4.5)return sapph(ax,n,rd,ao);",
 "  if(id>3.5){float ry=length(ax.xz)-RH;float face=step(0.011,abs(ax.y));float a=atan(ax.z,ax.x);",
 "    float tk=(1.0-smoothstep(0.004,0.0065,lineD(a,36.0,RH)))*step(abs(ry),0.064);",
 "    float en=face*(1.0-smoothstep(0.064,0.07,abs(ry)))*(1.0-tk);",
@@ -153,10 +162,10 @@ var ARM_FS = LIB + "\n" + [
 "    for(int i=0;i<120;i++){vec3 p=ro+rd*t;float d=mapd(p);float fp=px*t;if(d<0.3*fp){hit=t;break;}float k=d/fp;if(k<best){best=k;tb=t;}t+=d*0.86;if(t>t1)break;}",
 "    float cov=hit>0.0?1.0:clamp(1.0-best,0.0,1.0);float tt=hit>0.0?hit:tb;",
 "    if(cov>0.0&&tt>0.0){vec3 p=ro+rd*tt;float id;vec3 ax;map(p,id,ax);vec3 n=nrm(p,max(0.0012,px*tt*0.5));vec3 nW=uRot*n;",
-"      float ao=clamp(0.45+0.55*mapd(p+n*0.06)/0.06,0.0,1.0);vec3 col=shade(p,nW,rdW,id,ax,ao);",
+"      float ao=calcAO(p,n);vec3 Ls=normalize(vec3(uKey.x*0.8,uKey.y*0.8,uKey.z+0.35));vec3 Lw=uCR*Ls.x-uCU*Ls.y-uCF*Ls.z;",
+"      ao*=0.64+0.36*sshadow(p+n*0.003,Lw*uRot);vec3 col=shade(p,nW,rdW,id,ax,ao);col*=1.0-0.16*smoothstep(5.0,6.7,tt);",
 "      col+=uFl*0.0;o=vec4(fin(col)*cov,cov);}}",
 "  vec4 r=o+bg*(1.0-o.a);",
-"  float w=waves(fc);if(w>0.0){vec3 wc=uWave;r=vec4(wc*w*0.85,w*0.85)+r*(1.0-w*0.85);}",
 "  gl_FragColor=r;}"
 ].join("\n");
 
@@ -246,7 +255,7 @@ function Logo(cv, opt) {
   function look() { return (D.documentElement.getAttribute("data-pal") || "lapis") + (D.documentElement.getAttribute("data-mode") === "night" ? "n" : "d") + (D.documentElement.getAttribute("data-logo") || "heart"); }
   function draw() {
     raf = 0; var t = (performance.now() - T0) / 1000;
-    var r = cv.getBoundingClientRect(), dpr = Math.min(2, W.devicePixelRatio || 1), cw = Math.max(8, Math.round(r.width * dpr)), ch = Math.max(8, Math.round(r.height * dpr));
+    var r = cv.getBoundingClientRect(), dpr = Math.min(1.25, W.devicePixelRatio || 1), cw = Math.max(8, Math.round(r.width * dpr)), ch = Math.max(8, Math.round(r.height * dpr));
     if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     yaw += (ty - yaw) * 0.12; pitch += (tp - pitch) * 0.12;
     var sp = 0; if (spinT >= 0) { var u = Math.min(1, (t - spinT) / 1.5); sp = (1 - Math.pow(1 - u, 3)) * Math.PI * 2; if (u >= 1) { spinT = -1; sp = 0; } }
@@ -316,7 +325,7 @@ function Sphere(cv, opt) {
     if (Math.hypot(sc_.k.x - x, sc_.k.y - y) < sc_.kr) return { kind: "knot", at: sc_.k };
     return null;
   }
-  function wave(i, n3) { var t = T; for (var k = 0; k < (n3 || 3); k++) waves.push({ i: i, t0: t + k * 0.2 }); }
+  function wave(i, n3) { }   /* her words (3 December 2026): "remove the glittering glow that keeps on rippling throughout the sphere" */
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
   /* the heat: when nobody is turning it, the sphere draws at most 30 times a second (60 under the hand); and a device that cannot keep up is given fewer
      pixels to draw (down to 55 per cent), and more again once it keeps up. At rest it draws nothing at all (Still). */
@@ -342,10 +351,7 @@ function Sphere(cv, opt) {
     S.yaw += ((-0.52 + 0.08 * Math.sin(T / 9) * auto) - S.yaw) * 0.02;
     S.ty += ((S.over ? S.ptX : 0) - S.ty) * 0.08; S.tp += ((S.over ? S.ptY : 0) - S.tp) * 0.08;
     if (S.knotT >= 0) { var ku = Math.min(1, (T - S.knotT) / 1.6); S.knot = (1 - Math.pow(1 - ku, 3)) * Math.PI * 2; if (ku >= 1) { S.knotT = -1; S.knot = 0; } } else S.knot = 0.22 * Math.sin(T / 6) * auto;
-    if (S.sweepT >= 0) { var sv = (T - S.sweepT) / 1.1; S.sweep = -1.25 + 2.5 * sv; if (sv >= 1) { S.sweepT = -1; S.sweep = -9; } }
-    else if (auto && T > nextGlint) { S.sweepT = T; nextGlint = T + 11 + Math.random() * 6; }
     for (var i = 0; i < 6; i++) { JS[i] += ((i === S.sel ? 1 : 0) - JS[i]) * 0.12; JH[i] += ((i === S.hi ? 1 : 0) - JH[i]) * 0.2; }
-    if (auto && T > nextWave) { wave(Math.floor(Math.random() * n)); nextWave = T + 2.8 + Math.random() * 1.4; }
     waves = waves.filter(function (w) { return T - w.t0 < 1.5; });
     draw();
     var go = !Still.now() && (auto > 0 || active || waves.length);
@@ -354,12 +360,12 @@ function Sphere(cv, opt) {
   function settleNow() { var step = Math.PI / 3, b = Math.round((S.theta - 0.0) / step) * step; S.thV = 0; S.settle = { a: S.theta, b: b, t0: T }; }
   function draw() {
     var r = cv.getBoundingClientRect(); if (r.width < 4) return;
-    var dpr = Math.min(1.5, W.devicePixelRatio || 1) * scale, cw = Math.round(r.width * dpr), ch = Math.round(r.height * dpr);
+    var dpr = Math.min(1.25, W.devicePixelRatio || 1) * scale, cw = Math.round(r.width * dpr), ch = Math.round(r.height * dpr);
     if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     var G = geometry(), pal = D.documentElement.getAttribute("data-pal") || "lapis", nt = D.documentElement.getAttribute("data-mode") === "night";
     gl.viewport(0, 0, cw, ch); gl.useProgram(P.pr); setCam(gl, P, cam, cw, ch, dpr); setLook(gl, P, pal, nt);
     gl.uniformMatrix3fv(P.u("uRot"), false, cols(G.R)); gl.uniformMatrix3fv(P.u("uCage"), false, cols(G.C)); gl.uniformMatrix3fv(P.u("uEcl"), false, cols(G.E));
-    gl.uniform1f(P.u("uKY"), S.knot); gl.uniform1f(P.u("uFl"), S.fl); gl.uniform1f(P.u("uSweep"), S.sweep); gl.uniform1f(P.u("uT"), T);
+    gl.uniform1f(P.u("uKY"), S.knot); gl.uniform1f(P.u("uFl"), S.fl); gl.uniform1f(P.u("uSweep"), -9); gl.uniform1f(P.u("uCon"), 1); gl.uniform1f(P.u("uT"), T);
     gl.uniform3fv(P.u("uKey"), keyLight(S.ty * 0.9, S.tp * 0.9));
     gl.uniform3fv(P.u("uFoot"), mulM(G.R, [0, -1.66, 0]));
     for (var i = 0; i < 6; i++) { gl.uniform3fv(P.u("uJ[" + i + "]"), G.J[i]); gl.uniform1f(P.u("uJR[" + i + "]"), i < n ? 0.078 + 0.012 * JH[i] : 0.0001); gl.uniform1f(P.u("uJS[" + i + "]"), JS[i]); gl.uniform1f(P.u("uJH[" + i + "]"), JH[i]); gl.uniform1f(P.u("uJL[" + i + "]"), LATE[i] || 0); }
@@ -389,16 +395,16 @@ function Sphere(cv, opt) {
     var h = pick(e);
     if (h && h.kind === "jewel") { select(h.i, true); }
     else if (h && h.kind === "knot") { flourish(); if (opt.onKnot) opt.onKnot(); }
-    else { S.sweepT = T; Snd.tick(); }
+    else { Snd.tick(); }
     kick(); });
   cv.addEventListener("keydown", function (e) { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); S.theta += (e.key === "ArrowLeft" ? -1 : 1) * Math.PI / 3; settleNow(); kick(); } if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flourish(); } });
   function select(i, fromHead) { S.sel = i; wave(i, 3); Snd.tick(); if (fromHead && opt.onSelect) opt.onSelect(i); kick(); }
-  function flourish() { S.knotT = T; S.sweepT = T + 0.4; S.thV = 7; Snd.chime(); for (var i = 0; i < n; i++) wave(i, 2); kick(); }
+  function flourish() { S.knotT = T; S.thV = 7; Snd.chime(); for (var i = 0; i < n; i++) wave(i, 2); kick(); }
   Still.wake(kick);
   new MutationObserver(function () { kick(); }).observe(D.documentElement, { attributes: true, attributeFilter: ["data-pal", "data-mode", "data-motion"] });
   W.addEventListener("resize", kick);
   kick();
-  return { select: function (i) { select(i, false); }, flourish: flourish, glisten: function () { S.sweepT = T; kick(); }, wave: function (i) { wave(i, 3); kick(); },
+  return { select: function (i) { select(i, false); }, flourish: flourish, glisten: function () { kick(); }, wave: function (i) { wave(i, 3); kick(); },
     waveAll: function () { for (var i = 0; i < n; i++) (function (i) { setTimeout(function () { wave(i, 2); kick(); }, i * 260); })(i); }, kick: kick, state: function () { return S; },
     setDevices: function (k) { n = Math.max(1, Math.min(6, k)); kick(); }, setLate: function (a) { LATE = a.slice(); kick(); }, turnTo: function (i) { var step = Math.PI / 3; S.settle = { a: S.theta, b: Math.round(S.theta / step) * step - 0, t0: T }; kick(); } };
 }
