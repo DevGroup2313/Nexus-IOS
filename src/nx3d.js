@@ -252,7 +252,10 @@ function Logo(cv, opt) {
   if (!gl) return null;
   try { P = program(gl, LOGO_FS); } catch (e) { W.__nxWhy = String(e).slice(0, 400); return null; }
   var cam = camera([0, 0, 620], [0, 0, 0], opt.foc || 3.9);
-  function look() { return (D.documentElement.getAttribute("data-pal") || "lapis") + (D.documentElement.getAttribute("data-mode") === "night" ? "n" : "d") + (D.documentElement.getAttribute("data-logo") || "heart"); }
+  function look() { return (D.documentElement.getAttribute("data-pal") || "lapis") + (D.documentElement.getAttribute("data-mode") === "night" ? "n" : "d") + (D.documentElement.getAttribute("data-logo") || "heart") + (D.documentElement.getAttribute("data-gold") || "deep"); }
+  /* her words (3 December 2026): "I want you to also update Nexus' logo's gold colour to match the deeper gold and please update every gold inside
+     the app accordingly": the logo is drawn in the sphere's deeper gold (the room of stronger contrast), and in its lighter gold when Gold: Light is chosen */
+  function gold(light) { gl.uniform1f(P.u("uCon"), 1); gl.uniform1f(P.u("uLift"), light ? 0.1 : 0); }
   function draw() {
     raf = 0; var t = (performance.now() - T0) / 1000;
     var r = cv.getBoundingClientRect(), dpr = Math.min(1.25, W.devicePixelRatio || 1), cw = Math.max(8, Math.round(r.width * dpr)), ch = Math.max(8, Math.round(r.height * dpr));
@@ -265,7 +268,7 @@ function Logo(cv, opt) {
     setLook(gl, P, pal, nt);
     gl.uniformMatrix3fv(P.u("uRot"), false, cols(rotYX(yaw + sp, pitch)));
     gl.uniform1f(P.u("uHeart"), (D.documentElement.getAttribute("data-logo") || "heart") === "heart" ? 1 : 0);
-    gl.uniform1f(P.u("uSweep"), sweep); gl.uniform3fv(P.u("uKey"), keyLight(yaw * 0.8, -pitch * 0.8)); gl.uniform1f(P.u("uT"), t);
+    gl.uniform1f(P.u("uSweep"), sweep); gl.uniform3fv(P.u("uKey"), keyLight(yaw * 0.8, -pitch * 0.8)); gl.uniform1f(P.u("uT"), t); gold(D.documentElement.getAttribute("data-gold") === "light");
     for (var i = 0; i < 8; i++) gl.uniform1f(P.u("uArcS[" + i + "]"), -1);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     lastKey = look();
@@ -278,16 +281,16 @@ function Logo(cv, opt) {
     var d = Math.hypot(dx, dy); if (d < R) { ty = Math.max(-0.45, Math.min(0.45, dx / R * 0.55)); tp = Math.max(-0.35, Math.min(0.35, dy / R * 0.45)); kick(); } else if (ty || tp) { ty = 0; tp = 0; kick(); }
     var inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; if (inside && !near && sweepT < 0) { sweepT = (performance.now() - T0) / 1000; kick(); } near = inside; }, { passive: true });
   cv.addEventListener("click", function () { spinT = (performance.now() - T0) / 1000; sweepT = spinT + 0.35; Snd.chime(); kick(); if (opt.onPress) opt.onPress(); });
-  new MutationObserver(function () { if (look() !== lastKey) kick(); }).observe(D.documentElement, { attributes: true, attributeFilter: ["data-pal", "data-mode", "data-logo"] });
+  new MutationObserver(function () { if (look() !== lastKey) kick(); }).observe(D.documentElement, { attributes: true, attributeFilter: ["data-pal", "data-mode", "data-logo", "data-gold"] });
   W.addEventListener("resize", kick);
   kick();
   /* one picture of the logo, laid flat and on nothing, for the app icons and the logo's files (tools/logo_art.js): drawn and read in the
-     same moment, so the picture is whole. o: px, pal, night, heart (false for the knot alone), sweep (-9: no glisten), yaw, pitch */
+     same moment, so the picture is whole. o: px, pal, night, heart (false for the knot alone), sweep (-9: no glisten), yaw, pitch, gold ("light", or the deeper gold) */
   function still(o) {
     o = o || {}; var px = o.px || 1024; cv.width = px; cv.height = px;
     gl.viewport(0, 0, px, px); gl.useProgram(P.pr); setCam(gl, P, cam, px, px, 1); setLook(gl, P, o.pal || "lapis", !!o.night);
     gl.uniformMatrix3fv(P.u("uRot"), false, cols(rotYX(o.yaw || 0, o.pitch || 0))); gl.uniform1f(P.u("uHeart"), o.heart === false ? 0 : 1);
-    gl.uniform1f(P.u("uSweep"), o.sweep === undefined ? -9 : o.sweep); gl.uniform3fv(P.u("uKey"), keyLight(0, 0)); gl.uniform1f(P.u("uT"), 0);
+    gl.uniform1f(P.u("uSweep"), o.sweep === undefined ? -9 : o.sweep); gl.uniform3fv(P.u("uKey"), keyLight(0, 0)); gl.uniform1f(P.u("uT"), 0); gold(o.gold === "light");
     for (var i = 0; i < 8; i++) gl.uniform1f(P.u("uArcS[" + i + "]"), -1);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     return cv.toDataURL("image/png");
