@@ -11,7 +11,7 @@ var W = window, D = document;
 var LIB = [
 "precision highp float;",
 "uniform vec4 uArc[8];uniform float uArcS[8];",
-"uniform vec2 uRes;uniform float uT,uFoc,uNight,uSweep,uPx,uCon;uniform vec3 uCP,uCF,uCR,uCU,uKey,uF0,uPale,uEn,uEnHi,uPearl,uGlow,uWave;",
+"uniform vec2 uRes;uniform float uT,uFoc,uNight,uSweep,uPx,uCon,uLift;uniform vec3 uCP,uCF,uCR,uCU,uKey,uF0,uPale,uEn,uEnHi,uPearl,uGlow,uWave;",
 "const vec3 WARM=vec3(1.0,0.96,0.9);",
 "float lobe(vec3 R,vec3 d,float w,float s){float a=acos(clamp(dot(R,d),-1.0,1.0))/w;return s*exp(-a*a);}",
 /* R: the direction a surface reflects, in the view's axes (x right, y down, z toward her) */
@@ -25,7 +25,7 @@ var LIB = [
 "vec3 toV(vec3 w){return vec3(dot(w,uCR),-dot(w,uCU),-dot(w,uCF));}",
 "vec3 gold(vec3 n,vec3 rd,float rough,float ao){vec3 N=toV(n),V=toV(-rd);float nv=clamp(dot(N,V),0.0,1.0);",
 "  vec3 R=normalize(mix(toV(reflect(rd,n)),N,rough));vec3 E=env(R);vec3 F=uF0+(uPale-uF0)*pow(1.0-nv,5.0)*0.45;",
-"  float lum=clamp((E.r+E.g+E.b)/9.0,0.0,1.0);return E*pow(max(F,vec3(1e-4)),vec3(1.0+0.75*(1.0-lum)))*ao*(0.82+0.1*uCon);}",
+"  float lum=clamp((E.r+E.g+E.b)/9.0,0.0,1.0);return E*pow(max(F,vec3(1e-4)),vec3(1.0+0.75*(1.0-lum)))*ao*(0.82+uLift);}",
 "vec3 lacq(vec3 n,vec3 rd,vec3 alb,float ao,float gl){vec3 N=toV(n),V=toV(-rd);float nv=clamp(dot(N,V),0.0,1.0);",
 "  vec3 E=env(toV(reflect(rd,n)));float dif=clamp(dot(N,uKey),0.0,1.0);float fr=pow(1.0-nv,5.0);",
 "  return (alb*(0.30+0.80*dif)+(0.045+0.6*fr)*E*0.35*gl)*ao;}",
@@ -365,7 +365,7 @@ function Sphere(cv, opt) {
     var G = geometry(), pal = D.documentElement.getAttribute("data-pal") || "lapis", nt = D.documentElement.getAttribute("data-mode") === "night";
     gl.viewport(0, 0, cw, ch); gl.useProgram(P.pr); setCam(gl, P, cam, cw, ch, dpr); setLook(gl, P, pal, nt);
     gl.uniformMatrix3fv(P.u("uRot"), false, cols(G.R)); gl.uniformMatrix3fv(P.u("uCage"), false, cols(G.C)); gl.uniformMatrix3fv(P.u("uEcl"), false, cols(G.E));
-    gl.uniform1f(P.u("uKY"), S.knot); gl.uniform1f(P.u("uFl"), S.fl); gl.uniform1f(P.u("uSweep"), -9); gl.uniform1f(P.u("uCon"), 1); gl.uniform1f(P.u("uT"), T);
+    gl.uniform1f(P.u("uKY"), S.knot); gl.uniform1f(P.u("uFl"), S.fl); gl.uniform1f(P.u("uSweep"), -9); gl.uniform1f(P.u("uCon"), 1); gl.uniform1f(P.u("uLift"), D.documentElement.getAttribute("data-gold") === "light" ? 0.1 : 0);   /* her words (3 December 2026): "I kind of like the darker gold, you can keep it as the default option and have the lighter one as an option" */ gl.uniform1f(P.u("uT"), T);
     gl.uniform3fv(P.u("uKey"), keyLight(S.ty * 0.9, S.tp * 0.9));
     gl.uniform3fv(P.u("uFoot"), mulM(G.R, [0, -1.66, 0]));
     for (var i = 0; i < 6; i++) { gl.uniform3fv(P.u("uJ[" + i + "]"), G.J[i]); gl.uniform1f(P.u("uJR[" + i + "]"), i < n ? 0.078 + 0.012 * JH[i] : 0.0001); gl.uniform1f(P.u("uJS[" + i + "]"), JS[i]); gl.uniform1f(P.u("uJH[" + i + "]"), JH[i]); gl.uniform1f(P.u("uJL[" + i + "]"), LATE[i] || 0); }
@@ -401,7 +401,7 @@ function Sphere(cv, opt) {
   function select(i, fromHead) { S.sel = i; wave(i, 3); Snd.tick(); if (fromHead && opt.onSelect) opt.onSelect(i); kick(); }
   function flourish() { S.knotT = T; S.thV = 7; Snd.chime(); for (var i = 0; i < n; i++) wave(i, 2); kick(); }
   Still.wake(kick);
-  new MutationObserver(function () { kick(); }).observe(D.documentElement, { attributes: true, attributeFilter: ["data-pal", "data-mode", "data-motion"] });
+  new MutationObserver(function () { kick(); }).observe(D.documentElement, { attributes: true, attributeFilter: ["data-pal", "data-mode", "data-motion", "data-gold"] });
   W.addEventListener("resize", kick);
   kick();
   return { select: function (i) { select(i, false); }, flourish: flourish, glisten: function () { kick(); }, wave: function (i) { wave(i, 3); kick(); },
