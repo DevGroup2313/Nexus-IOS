@@ -3,14 +3,13 @@ Copyright (c) 2026 Yannie D. Forest. All rights reserved.
 
 ============================================================================
 OWNERSHIP, LICENCE AND PERMISSIONS
-Version 3, 25 October 2026, given to Nexus on 3 December 2026.
-This notice replaces every earlier notice.
+Version 3, 25 October 2026. This notice replaces every earlier notice.
 ============================================================================
 
 IN PLAIN WORDS
 
-  • Nexus belongs to Yannie D. Forest alone. Only the owner may use,
-    copy, share, sell, change or remove any part of it.
+  • Nexus belongs to Yannie D. Forest alone. Only the owner may use, copy,
+    share, sell, change or remove any part of it.
   • Anyone else needs a permission from the owner first. Seeing the code,
     holding a copy, or paying for one gives no right.
   • A permission is valid only if it is a file signed with the owner's key,
@@ -19,14 +18,14 @@ IN PLAIN WORDS
     passed on.
   • The owner may withdraw a permission at any time, for any reason. It also
     ends at once if its terms are broken.
-  • When a permission ends, stop using Nexus and delete every copy,
-    backups included.
+  • When a permission ends, stop using Nexus and delete every copy, backups
+    included.
   • A copy the owner gave you as a gift comes with a permission to use it.
     If anyone else gave you a copy and you hold no permission, do not open
     it: delete it, or ask the owner. Deleting a copy never needs a
     permission.
-  • What you keep and make with Nexus, such as your own files, backups,
-    records and business papers, is yours.
+  • What you make with Nexus, such as your own files, backups, records and
+    business papers, is yours.
   • A copy that is not one of the owner's releases, or that has been
     changed, is not genuine. It may be harmful: do not run it.
   • To ask for a permission, write to the owner. Say who you are, which app
@@ -45,24 +44,23 @@ In this notice:
 
   (a) "The owner" means Yannie D. Forest, and the owner's heirs and
       successors.
-  (b) "Nexus" means the software called Nexus, and everything that
-      forms part of it or comes with it. This includes its source code and
+  (b) "Nexus" means the software called Nexus, and everything that forms
+      part of it or comes with it. This includes its source code and
       compiled code; its page; every app, installer and package made of it
       for any device; its guide, tour and help; its other text; its sounds,
       pictures, icons, seal, name and visual design; the settings and data
       the owner made for it; and every version, edition, update, translation
       and part of any of these, released or not.
-  (c) "A copy" means any reproduction of Nexus or of any part of it, in
-      any form or medium, whole or in part, exact or changed. This includes
-      a copy kept only in memory, in a cache, in a backup, or in a fork of a
+  (c) "A copy" means any reproduction of Nexus or of any part of it, in any
+      form or medium, whole or in part, exact or changed. This includes a
+      copy kept only in memory, in a cache, in a backup, or in a fork of a
       repository.
-  (d) "A derived work" means anything made from Nexus, based on it,
-      adapted or translated from it, or that contains any part of it.
-      Section 3.6 says what is not a derived work.
-  (e) "Use" means to run, open, load, install, display or operate Nexus,
-      or any part of it, on any device. Reading this notice, checking
-      whether a copy is genuine (section 9), and deleting a copy are not
-      use.
+  (d) "A derived work" means anything made from Nexus, based on it, adapted
+      or translated from it, or that contains any part of it. Section 3.6
+      says what is not a derived work.
+  (e) "Use" means to run, open, load, install, display or operate Nexus, or
+      any part of it, on any device. Reading this notice, checking whether a
+      copy is genuine (section 9), and deleting a copy are not use.
   (f) "Distribute" means to give, send, share, publish, post, upload, host,
       stream, sell, rent, lend, license or otherwise make Nexus or a copy
       available to anyone, by any means, for payment or free, in public or
@@ -70,8 +68,8 @@ In this notice:
   (g) "A permission" means a permission given by the owner as section 6 sets
       out, or one of the limited permissions in section 6.8. "The holder"
       means the person a permission names.
-  (h) "The work of others" means the software and fonts made by other
-      people that Nexus carries, listed in THIRD_PARTY_NOTICES.txt.
+  (h) "The work of others" means the software and fonts made by other people
+      that Nexus carries, listed in THIRD_PARTY_NOTICES.txt.
 
 2. HOW TO READ THIS NOTICE
 
@@ -91,30 +89,30 @@ PART B. OWNERSHIP
 3.1 Nexus is the sole original work of the owner. The owner conceived,
     wrote, designed and built it, and owns it outright.
 
-3.2 The owner holds every right in Nexus, in every country, now and in
-    the future. This includes copyright, rights in designs, database rights,
+3.2 The owner holds every right in Nexus, in every country, now and in the
+    future. This includes copyright, rights in designs, database rights,
     rights in its name, seal and other marks, rights in confidential
     information, moral rights, and every other right of any kind, registered
     or not, that exists now or arises later.
 
 3.3 Moral rights are an author's personal rights in their own work. The
     owner asserts the right to be identified as the author of Nexus. The
-    owner also objects to any distortion of Nexus, or other treatment of
-    it, that the owner has not made or approved.
+    owner also objects to any distortion of Nexus, or other treatment of it,
+    that the owner has not made or approved.
 
-3.4 The name Nexus, its seal (the knot of two gold loops with its lapis
-    heart), the crest of The Offline Project, and the names and seals of the
-    owner's other apps are the owner's marks. No one may use them, or
-    anything likely to be mistaken for them, without a permission.
+3.4 The name Nexus, its seal, the crest of The Offline Project, and the
+    names and seals of the owner's other apps are the owner's marks. No one
+    may use them, or anything likely to be mistaken for them, without a
+    permission.
 
 3.5 The work of others is not the owner's. Section 13 deals with it.
 
-3.6 What a person keeps or makes with Nexus, such as their own files,
-    backups, records, business papers and data, is not Nexus. It is not a
-    derived work only because Nexus helped to make it, or because it carries
-    parts of Nexus that Nexus put there itself. It belongs to the person who
-    made it, who may keep it after their permission ends. Any part of Nexus
-    that it carries, such as code, templates, sounds or pictures, stays the
+3.6 What a person makes with Nexus, such as their own files, backups,
+    records, business papers and data, is not Nexus. It is not a derived
+    work only because Nexus helped to make it, or because it carries parts
+    of Nexus that Nexus put there itself. It belongs to the person who made
+    it, who may keep it after their permission ends. Any part of Nexus that
+    it carries, such as code, templates, sounds or pictures, stays the
     owner's. Section 6.8 says how that part may go with the person's work.
 
 ============================================================================
@@ -136,10 +134,10 @@ PART C. NO RIGHTS FOR ANYONE ELSE
   (e) any conduct, custom or earlier dealing;
   (f) anything else at all, except a permission.
 
-4.3 A permission is the only licence anyone can have in Nexus. No
-    permission can be implied. No one gains one from anything the owner
-    does, says or leaves undone, even if they relied on it. In legal terms,
-    no licence arises by implication, by conduct or by estoppel.
+4.3 A permission is the only licence anyone can have in Nexus. No permission
+    can be implied. No one gains one from anything the owner does, says or
+    leaves undone, even if they relied on it. In legal terms, no licence
+    arises by implication, by conduct or by estoppel.
 
 4.4 Where any of the owner's repositories is public, a service's own terms
     may let its users view or copy what is kept there (for example, GitHub's
@@ -147,8 +145,8 @@ PART C. NO RIGHTS FOR ANYONE ELSE
     This notice does not take away what those terms give. Those terms give
     only what they say, only within that service, and only through its own
     features. They give no right to use, run, install, change or distribute
-    Nexus anywhere else. A fork or copy made that way is still bound by
-    this notice in full. This is the only exception to section 4.2.
+    Nexus anywhere else. A fork or copy made that way is still bound by this
+    notice in full. This is the only exception to section 4.2.
 
 5. WHAT NO ONE ELSE MAY DO
 
@@ -160,24 +158,24 @@ PART C. NO RIGHTS FOR ANYONE ELSE
   (c) distribute Nexus or a copy of it, in whole or in part;
   (d) change, edit, adapt, translate, extend or combine Nexus, or make a
       derived work;
-  (e) take any part out of Nexus, or delete or disable any of its
-      features, in a copy that is then used or distributed;
+  (e) take any part out of Nexus, or delete or disable any of its features,
+      in a copy that is then used or distributed;
   (f) reverse engineer, decompile, disassemble or take apart any compiled
-      form of Nexus, except where the law allows it without permission
-      and that right cannot be excluded;
+      form of Nexus, except where the law allows it without permission and
+      that right cannot be excluded;
   (g) remove, hide, alter or work around this notice, the copyright line,
       the build stamp, the fingerprints, the seal, the edition, or the
       holder's name or permission number written into a copy (section 9
       explains these marks);
   (h) remove, disable, bypass, weaken or defeat any technical measure in
-      Nexus, including its permission checks, signatures, fingerprints
-      and licence card, or make, share or use any tool, code or instructions
-      for doing so;
+      Nexus, including its permission checks, signatures, fingerprints and
+      licence card, or make, share or use any tool, code or instructions for
+      doing so;
   (i) present a copy, changed or not, as the owner's release, or present
       Nexus or any part of it as the work of anyone but the owner;
-  (j) add any software, code or content to Nexus and pass it on, or
-      release any software under Nexus's name or marks, or in any way
-      that suggests it comes from the owner or has the owner's approval;
+  (j) add any software, code or content to Nexus and pass it on, or release
+      any software under Nexus's name or marks, or in any way that suggests
+      it comes from the owner or has the owner's approval;
   (k) use Nexus, or any part of it, to develop, train, tune, test or
       evaluate any artificial intelligence or machine learning system, or
       put it in any dataset;
@@ -186,8 +184,8 @@ PART C. NO RIGHTS FOR ANYONE ELSE
       study content in bulk. The owner expressly reserves this right, and
       does not allow it. This does not cover what a device or service does
       on its own to keep its users safe, such as a virus check;
-  (m) use Nexus in or for any product, service, business or other
-      commercial purpose;
+  (m) use Nexus in or for any product, service, business or other commercial
+      purpose;
   (n) use Nexus for anything unlawful, or to harm any person, device or
       system;
   (o) help, allow or encourage anyone else to do any of these things.
@@ -213,8 +211,8 @@ PART D. PERMISSIONS
       given to the holder or written into a copy made for them. It is valid
       only if its signature is genuine and nothing in it has changed since
       it was signed. A file signed with a key that was lost, stolen or used
-      without the owner's consent is not a permission. What a copy of
-      Nexus shows does not decide whether a permission is valid; or
+      without the owner's consent is not a permission. What a copy of Nexus
+      shows does not decide whether a permission is valid; or
   (b) a letter or message from the owner that names the holder, the apps it
       covers and what is allowed, and says when it begins and when it ends,
       if it has an end.
@@ -231,8 +229,8 @@ PART D. PERMISSIONS
       grant anyone else a permission under it. In legal terms, it cannot be
       transferred, assigned or sublicensed. A holder may pass on copies only
       as section 6.6 allows;
-  (e) leaves the owner free to do anything with Nexus, and to give,
-      refuse or withdraw any other permission;
+  (e) leaves the owner free to do anything with Nexus, and to give, refuse
+      or withdraw any other permission;
   (f) can be withdrawn by the owner at any time, for any reason or none. It
       ends as soon as the owner tells the holder, by any means, or as soon
       as the owner publishes, or gives the holder, a signed list of
@@ -257,11 +255,11 @@ PART D. PERMISSIONS
   (a) "use it": to use Nexus;
   (b) "install it on their own devices": to install Nexus on devices the
       holder owns or controls;
-  (c) "change it, for their own use": to change Nexus for the holder's
-      own use. A changed copy may not be passed on to anyone;
-  (d) "make install packages of it": to make install packages of Nexus
-      for the holder's own devices. A package may be passed on only as (e)
-      or (f) allows;
+  (c) "change it, for their own use": to change Nexus for the holder's own
+      use. A changed copy may not be passed on to anyone;
+  (d) "make install packages of it": to make install packages of Nexus for
+      the holder's own devices. A package may be passed on only as (e) or
+      (f) allows;
   (e) "give a copy to someone named in a permission of their own": to give
       an unchanged copy, without charge, to a person who holds a permission
       of their own that allows them to use it;
@@ -287,16 +285,16 @@ PART D. PERMISSIONS
       pages for the public to try, there and while the owner offers it. They
       may not keep, change or pass on a copy, beyond what their browser
       keeps by itself to show the page.
-  (c) A person who may use Nexus may pass on, inside a work of their own
-      as section 3.6 describes, the parts of Nexus that Nexus itself
-      puts there. Those parts may not be taken out, used on their own, or
-      used to make anything that does the work of Nexus.
+  (c) A person who may use Nexus may pass on, inside a work of their own as
+      section 3.6 describes, the parts of Nexus that Nexus itself puts
+      there. Those parts may not be taken out, used on their own, or used to
+      make anything that does the work of Nexus.
 
 7. WHEN A PERMISSION ENDS
 
 7.1 When a permission ends, for any reason, its holder must at once stop all
-    use of Nexus, delete or destroy every copy and every derived work
-    they hold or control, backups included, and confirm this to the owner in
+    use of Nexus, delete or destroy every copy and every derived work they
+    hold or control, backups included, and confirm this to the owner in
     writing if the owner asks. Section 3.6 says what the holder keeps.
 
 7.2 The end of a permission does not end the holder's duties under this
@@ -369,16 +367,16 @@ PART F. GENERAL TERMS
 
 11. NO WARRANTY
 
-Nexus is provided as it is, with all its faults, and without any promise
-or warranty of any kind, to the fullest extent the law allows. Keep your own
+Nexus is provided as it is, with all its faults, and without any promise or
+warranty of any kind, to the fullest extent the law allows. Keep your own
 backups.
 
 12. NO LIABILITY
 
 To the fullest extent the law allows, the owner is not liable for any loss
-or damage of any kind that comes from Nexus, from its use, or from not
-being able to use it. This does not limit any liability that the law does
-not allow to be limited, such as for death or personal injury caused by
+or damage of any kind that comes from Nexus, from its use, or from not being
+able to use it. This does not limit any liability that the law does not
+allow to be limited, such as for death or personal injury caused by
 negligence, or for fraud.
 
 13. THE WORK OF OTHERS
@@ -388,8 +386,8 @@ negligence, or for fraud.
      apply to those parts alone, and nothing in this notice takes away a
      right they give.
 
-13.2 Those parts give no right in Nexus itself. Everything in Nexus
-     that is not listed there is the owner's.
+13.2 Those parts give no right in Nexus itself. Everything in Nexus that is
+     not listed there is the owner's.
 
 14. THE OWNER'S OTHER APPS
 
@@ -403,14 +401,14 @@ negligence, or for fraud.
 
 15. WHERE THIS NOTICE APPLIES
 
-15.1 This notice applies to Nexus wherever it is found: in its
-     repositories, on any website or service, on any device, in every build,
-     edition and package of it, in every copy and every derived work, and to
-     everyone who has, sees or uses any of them.
+15.1 This notice applies to Nexus wherever it is found: in its repositories,
+     on any website or service, on any device, in every build, edition and
+     package of it, in every copy and every derived work, and to everyone
+     who has, sees or uses any of them.
 
 15.2 Every permission is given on the terms of this notice, which form part
-     of it. Anyone who uses Nexus accepts these terms. Anyone who does
-     not accept them has no permission, and must not use Nexus.
+     of it. Anyone who uses Nexus accepts these terms. Anyone who does not
+     accept them has no permission, and must not use Nexus.
 
 16. CHANGES TO THIS NOTICE
 
