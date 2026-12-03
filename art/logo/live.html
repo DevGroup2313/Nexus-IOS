@@ -13,12 +13,15 @@
 <div style="display:grid;gap:18px;justify-items:center">
   <canvas id="logo" aria-label="Nexus's logo: the knot with its lapis heart. Press it and it plays a flourish."></canvas>
   <p>It sways and turns as the seal of Ingenium does. Point at the knot and it turns to you; it glistens as you reach it. Press it, and it plays a flourish.</p>
-  <p><button id="mode">Night</button><button id="heart">The knot alone</button></p>
+  <p><button id="mode">Night</button><button id="heart">The knot alone</button><button id="stone">Stone: Faceted ball</button></p>
 </div>
 <script src="../../src/nx3d.js"></script>
 <script>
   var H = document.documentElement, L = NX3.Logo(document.getElementById('logo'), { foc: 3.9, reach: 420 });
   document.getElementById('mode').onclick = function () { var n = H.getAttribute('data-mode') !== 'night'; H.setAttribute('data-mode', n ? 'night' : 'day'); this.textContent = n ? 'Day' : 'Night'; };
+  /* the stone: the faceted ball unless another is chosen; then the galaxy ball, the faceted round stone and the smooth dome */
+  var STONES = [['ball', 'Faceted ball'], ['galaxy', 'Galaxy ball'], ['round', 'Faceted round'], ['dome', 'Smooth dome']], si = 0;
+  document.getElementById('stone').onclick = function () { si = (si + 1) % STONES.length; H.setAttribute('data-stone', STONES[si][0]); this.textContent = 'Stone: ' + STONES[si][1]; };
   document.getElementById('heart').onclick = function () { var h = H.getAttribute('data-logo') !== 'heart'; H.setAttribute('data-logo', h ? 'heart' : 'knot'); this.textContent = h ? 'The knot alone' : 'With its lapis heart'; };
 </script>
 </body></html>
