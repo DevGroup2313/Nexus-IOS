@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-pal="lapis" data-mode="day" data-logo="heart" data-motion="full">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nexus · the logo, live</title>
+<style>
+  html,body{margin:0;height:100%}
+  body{display:grid;place-items:center;background:radial-gradient(ellipse 75% 85% at 50% 42%,#f8faff 0%,#e6ecfa 52%,#d3dcf3 100%);font:14px/1.4 -apple-system,"Segoe UI",sans-serif;color:#3f4a6c}
+  html[data-mode=night] body{background:radial-gradient(ellipse 75% 85% at 50% 42%,#1d2b5a 0%,#111a3a 52%,#080d22 100%);color:#c1cbe6}
+  canvas{width:min(70vmin,560px);height:min(70vmin,560px);cursor:pointer}
+  p{margin:0;text-align:center}
+  button{font:inherit;color:inherit;background:none;border:1px solid currentColor;border-radius:999px;padding:6px 14px;margin:0 4px;cursor:pointer;opacity:.8}
+</style></head>
+<body>
+<div style="display:grid;gap:18px;justify-items:center">
+  <canvas id="logo" aria-label="Nexus's logo: the knot with its lapis heart. Press it and it turns once."></canvas>
+  <p>Point at the knot and it turns to you; it glistens as you reach it. Press it, and it turns once in your hand.</p>
+  <p><button id="mode">Night</button><button id="heart">The knot alone</button></p>
+</div>
+<script src="../../src/nx3d.js"></script>
+<script>
+  var H = document.documentElement, L = NX3.Logo(document.getElementById('logo'), { foc: 3.9, reach: 420 });
+  document.getElementById('mode').onclick = function () { var n = H.getAttribute('data-mode') !== 'night'; H.setAttribute('data-mode', n ? 'night' : 'day'); this.textContent = n ? 'Day' : 'Night'; };
+  document.getElementById('heart').onclick = function () { var h = H.getAttribute('data-logo') !== 'heart'; H.setAttribute('data-logo', h ? 'heart' : 'knot'); this.textContent = h ? 'The knot alone' : 'With its lapis heart'; };
+</script>
+</body></html>

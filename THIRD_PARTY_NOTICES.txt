@@ -1,0 +1,15 @@
+NEXUS
+THIRD-PARTY NOTICES
+Copyright (c) 2026 Yannie D. Forest. All rights reserved.
+
+============================================================================
+
+Nexus's own work, and who may use it, is set out in LICENCE.txt.
+
+As this repository stands today, Nexus carries no software, fonts or other
+work made by others. Each such work it comes to carry will be listed here,
+with its licence, and the licence's full text will be kept in licences/.
+
+The tools that paint the logo's pictures (tools/logo_art.js) are run with
+Playwright's Chromium and Python's Pillow. They are used to make the
+pictures and are not carried in Nexus.
