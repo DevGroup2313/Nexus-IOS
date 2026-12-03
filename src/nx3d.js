@@ -48,9 +48,12 @@ var LIB = [
 "  float zc=-s*KH*clamp(p.x/26.0,-1.0,1.0)*clamp(p.y/26.0,-1.0,1.0);vec2 w=vec2(dc,p.z-zc);",
 "  float b=box2(w,vec2(KW,KT),KR);float ch=box2(w-vec2(0.0,KT),vec2(1.15,1.35),0.45);",
 "  return max(b,-ch)*0.9;}",
-"float knotD(vec3 p,float heart,out float id){float d=min(kBand(p,1.0),kBand(p,-1.0));id=6.0;",
-"  if(heart>0.5){float bz=length(vec2(length(p.xy)-14.6,p.z))-1.75;if(bz<d){d=bz;id=6.0;}",
-"    float j=ell(p,vec3(13.4,13.4,7.0));if(j<d){d=j;id=5.0;}}",
+/* the heart, its stone in a gold bezel, turns on its own pivot inside the knot (jr: the cosine and sine of its turn against the gold). It sits in
+   the window the two loops leave at the middle (its bezel reaches 16.35 from the centre, the loops' inner edges 17.8), so it clears them at every angle */
+"vec3 hrt(vec3 p,vec2 jr){return vec3(jr.x*p.x-jr.y*p.z,p.y,jr.y*p.x+jr.x*p.z);}",
+"float knotD(vec3 p,float heart,vec2 jr,out float id){float d=min(kBand(p,1.0),kBand(p,-1.0));id=6.0;",
+"  if(heart>0.5){vec3 q=hrt(p,jr);float bz=length(vec2(length(q.xy)-14.6,q.z))-1.75;if(bz<d){d=bz;id=6.0;}",
+"    float j=ell(q,vec3(13.4,13.4,7.0));if(j<d){d=j;id=5.0;}}",
 "  return d;}",
 /* lapis lazuli: deep ultramarine, clouded, a pale vein now and then, and the gold of pyrite in tiny flecks */
 "float fbm(vec3 x){float a=0.0,w=0.5;mat3 m=mat3(0.8,0.6,0.0,-0.6,0.8,0.0,0.0,0.0,1.0)*mat3(1.0,0.0,0.0,0.0,0.8,0.6,0.0,-0.6,0.8);for(int i=0;i<4;i++){a+=w*vnoise(x);x=m*x*2.03+1.7;w*=0.5;}return a;}",
@@ -59,6 +62,15 @@ var LIB = [
 "  alb=mix(alb,vec3(0.42,0.47,0.62),vein*0.4);vec3 c=lacq(n,rd,alb,ao,1.35);",
 "  vec3 kc=k*1.15,ce=floor(kc),fr=fract(kc);vec3 c0=vec3(hash(ce+1.7),hash(ce+3.1),hash(ce+5.3))*0.6+0.2;",
 "  float fl=step(0.925,hash(ce))*(1.0-smoothstep(0.09,0.13+0.12*hash(ce+9.0),length(fr-c0)));return mix(c,gold(n,rd,0.25,ao)*1.2,fl*0.9);}",
+/* the sapphire at the knot's heart (in the logo and in the sphere alike): its own depth (lit through its middle, deep at its edges), the window's
+   reflection crisp on it with a softer sheen round it, and its gold flecks sparkling only when a fleck's facet turns to the light */
+"vec3 sapph(vec3 k,vec3 n,vec3 rd,float ao){vec3 N=toV(n),V=toV(-rd);float nv=clamp(dot(N,V),0.0,1.0);",
+"  vec3 c=lapis(k,n,rd,ao)*mix(0.5,1.3,pow(nv,1.5));vec3 R=reflect(-V,N);float kd=max(dot(R,uKey),0.0);",
+"  c+=(pow(kd,240.0)*2.8+pow(kd,28.0)*0.2)*vec3(1.0,0.97,0.92)*ao;c+=pow(1.0-nv,3.0)*0.18*env(R)*ao;",
+"  vec3 kc=k*1.15,ce=floor(kc),fr=fract(kc);vec3 c0=vec3(hash(ce+1.7),hash(ce+3.1),hash(ce+5.3))*0.6+0.2;",
+"  float fl=step(0.925,hash(ce))*(1.0-smoothstep(0.05,0.1,length(fr-c0)));",
+"  vec3 fn=normalize(N+(vec3(hash(ce+2.3),hash(ce+4.7),hash(ce+6.1))-0.5)*1.2);float g=pow(max(dot(reflect(-V,fn),uKey),0.0),70.0);",
+"  return c+fl*g*vec3(1.0,0.9,0.68)*4.5;}",
 "vec3 rayD(vec2 uv){return normalize(uCF*uFoc+uCR*uv.x+uCU*uv.y);}",
 "float waves(vec2 fc){float a=0.0;",
 "  for(int i=0;i<8;i++){float s=uArcS[i];if(s<0.0)continue;vec2 o=uArc[i].xy,dv=uArc[i].zw;float L=length(dv);if(L<2.0)continue;",
@@ -70,8 +82,8 @@ var LIB = [
 
 /* ---------------- the logo: the knot alone, or with its lapis heart ---------------- */
 var LOGO_FS = LIB + "\n" + [
-"uniform mat3 uRot;uniform float uHeart;",
-"float map(vec3 p,out float id){return knotD(p,uHeart,id);}",
+"uniform mat3 uRot;uniform float uHeart;uniform vec2 uJw;",
+"float map(vec3 p,out float id){return knotD(p,uHeart,uJw,id);}",
 "float mapd(vec3 p){float i;return map(p,i);}",
 "vec3 nrm(vec3 p,float e){const vec2 k=vec2(1.0,-1.0);return normalize(k.xyy*mapd(p+k.xyy*e)+k.yyx*mapd(p+k.yyx*e)+k.yxy*mapd(p+k.yxy*e)+k.xxx*mapd(p+k.xxx*e));}",
 "float shadow(vec3 p,vec3 L){float r=1.0,t=1.2;for(int i=0;i<22;i++){float h=mapd(p+L*t);r=min(r,7.0*h/t);t+=clamp(h,0.5,5.0);if(r<0.02||t>70.0)break;}return clamp(r,0.0,1.0);}",
@@ -84,14 +96,14 @@ var LOGO_FS = LIB + "\n" + [
 "    if(cov>0.0&&tt>0.0){vec3 p=ro+rd*tt;float id;map(p,id);vec3 n=nrm(p,max(0.06,px*tt*0.6));vec3 nW=uRot*n;",
 "      float ao=clamp(0.5+0.5*mapd(p+n*2.4)/2.4,0.0,1.0);",
 "      vec3 Ls=normalize(vec3(uKey.x*0.7,uKey.y*0.7,uKey.z+0.55));vec3 Lw=uCR*Ls.x-uCU*Ls.y-uCF*Ls.z;float sh=shadow(p+n*0.4,Lw*uRot);ao*=0.66+0.34*sh;",
-"      vec3 col=id<5.5?lapis(p,nW,rdW,ao):gold(nW,rdW,0.05,ao);",
+"      vec3 col=id<5.5?sapph(hrt(p,uJw),nW,rdW,ao):gold(nW,rdW,0.05,ao);",
 "      o=vec4(fin(col)*cov,cov);}}",
 "  gl_FragColor=o;}"
 ].join("\n");
 
 /* ---------------- the head: an armillary sphere, the knot at its heart, a jewel for each device on its ecliptic ---------------- */
 var ARM_FS = LIB + "\n" + [
-"uniform mat3 uRot,uCage,uEcl;uniform float uKY,uFl;uniform vec3 uJ[6];uniform float uJR[6],uJS[6],uJH[6],uJL[6];uniform vec3 uFoot;",
+"uniform mat3 uRot,uCage,uEcl,uKR;uniform vec2 uKJ;uniform float uFl;uniform vec3 uJ[6];uniform float uJR[6],uJS[6],uJH[6],uJL[6];uniform vec3 uFoot;",
 "const float RM=1.08,RH=1.10,RC=0.86,KS=0.0074;",
 "float band(vec3 q,float R,float w,float t){vec2 d=abs(vec2(length(q.xz)-R,q.y))-vec2(w,t);return min(max(d.x,d.y),0.0)+length(max(d,0.0))-0.006;}",
 "float rcyl(vec3 p,float R,float h,float rb){vec2 d=vec2(length(p.xz)-(R-rb),abs(p.y)-(h-rb));return min(max(d.x,d.y),0.0)+length(max(d,0.0))-rb;}",
@@ -104,36 +116,30 @@ var ARM_FS = LIB + "\n" + [
 "  d=smin(d,cone(p-vec3(0.0,-1.555,0.0),0.045,0.16,0.035),0.03);",
 "  d=smin(d,ell(p-vec3(0.0,-1.60,0.0),vec3(0.34,0.065,0.34)),0.02);d=min(d,rcyl(p-vec3(0.0,-1.635,0.0),0.42,0.024,0.014));return d;}",
 "float map(vec3 p,out float id,out vec3 ax){float d=1e5;id=0.0;ax=p;float r=length(p);",
-"  if(r<0.52){float c=cos(uKY),s=sin(uKY);vec3 k=vec3(c*p.x-s*p.z,p.y,s*p.x+c*p.z)/KS;float kid;d=knotD(k,1.0,kid)*KS;id=kid;ax=k;}else d=r-0.50;",
+"  if(r<0.52){vec3 k=(p*uKR)/KS;float kid;d=knotD(k,1.0,uKJ,kid)*KS;id=kid;ax=hrt(k,uKJ);}else d=r-0.50;",
 "  if(abs(r-RC)<0.17){vec3 q=p*uCage;",
 "    float e=band(q,RC,0.030,0.013),c1=band(vec3(q.y,q.x,q.z),RC,0.024,0.011),c2=band(vec3(q.x,q.z,q.y),RC,0.024,0.011);",
 "    float m=min(e,min(c1,c2));if(m<d){d=m;id=1.0;}",
 "    vec3 qe=p*uEcl;float ec=band(qe,RC,0.056,0.015);if(ec<d){d=ec;id=3.0;ax=qe;}",
-"    vec3 en=uEcl[1];for(int i=0;i<6;i++){vec3 q=p-uJ[i];float jd=length(q)-uJR[i];if(jd<d){d=jd;id=10.0+float(i);ax=q;}",
-"      float hh=dot(q,en);float co=length(vec2(length(q-en*hh)-uJR[i]*0.97,hh))-0.0115;if(co<d){d=co;id=1.0;}}",
-"  }else d=min(d,abs(r-RC)-0.15);",
-"  float mer=band(vec3(p.x,p.z,p.y),RM,0.050,0.019);if(mer<d){d=mer;id=2.0;ax=p;}",
-"  float hor=band(p,RH,0.098,0.017);if(hor<d){d=hor;id=4.0;ax=p;}",
-"  vec3 pa=uCage[1];float pv=min(cap(p,pa*(RC+0.012),pa*(RM-0.03),0.015),cap(p,-pa*(RC+0.012),-pa*(RM-0.03),0.015));",
-"  pv=min(pv,min(length(p-pa*(RM-0.032))-0.032,length(p+pa*(RM-0.032))-0.032));if(pv<d){d=pv;id=1.0;}",
-"  float cr=min(length(p-vec3(0.0,RM+0.07,0.0))-0.042,length(vec2(length(p.xy-vec2(0.0,RM+0.158))-0.052,p.z))-0.013);if(cr<d){d=cr;id=1.0;}",
+"    vec3 en=uEcl[1];float pe=dot(p,en);if(abs(pe)<0.13){for(int i=0;i<6;i++){vec3 q=p-uJ[i];float jd=length(q)-uJR[i];if(jd<d){d=jd;id=10.0+float(i);ax=q;}",
+"      float hh=dot(q,en);float co=length(vec2(length(q-en*hh)-uJR[i]*0.97,hh))-0.0115;if(co<d){d=co;id=1.0;}}}else d=min(d,abs(pe)-0.1);",
+"  }else d=min(d,abs(r-RC)-0.1);",
+"  if(r>0.83&&r<1.25){float mer=band(vec3(p.x,p.z,p.y),RM,0.050,0.019);if(mer<d){d=mer;id=2.0;ax=p;}",
+"    float hor=band(p,RH,0.098,0.017);if(hor<d){d=hor;id=4.0;ax=p;}",
+"    vec3 pa=uCage[1];float pv=min(cap(p,pa*(RC+0.012),pa*(RM-0.03),0.015),cap(p,-pa*(RC+0.012),-pa*(RM-0.03),0.015));",
+"    pv=min(pv,min(length(p-pa*(RM-0.032))-0.032,length(p+pa*(RM-0.032))-0.032));if(pv<d){d=pv;id=1.0;}",
+"  }else d=min(d,r<0.83?0.852-r:r-1.21);",
+"  if(p.y>1.0){float cr=min(length(p-vec3(0.0,RM+0.07,0.0))-0.042,length(vec2(length(p.xy-vec2(0.0,RM+0.158))-0.052,p.z))-0.013);if(cr<d){d=cr;id=1.0;}}else d=min(d,1.105-p.y);",
 "  if(p.y<-1.0){float st=stand(p);if(st<d){d=st;id=7.0;ax=p;}}else d=min(d,p.y+1.12);",
 "  return d;}",
 "float mapd(vec3 p){float i;vec3 a;return map(p,i,a);}",
-"float sshadow(vec3 p,vec3 L){float r=1.0,t=0.012;for(int i=0;i<28;i++){float h=mapd(p+L*t);r=min(r,10.0*h/t);t+=clamp(h,0.01,0.15);if(r<0.02||t>2.4)break;}return clamp(r,0.0,1.0);}",
+"float sshadow(vec3 p,vec3 L){float r=1.0,t=0.012;for(int i=0;i<18;i++){float h=mapd(p+L*t);r=min(r,10.0*h/t);t+=clamp(h,0.016,0.22);if(r<0.02||t>2.0)break;}return clamp(r,0.0,1.0);}",
 "float calcAO(vec3 p,vec3 n){float o=0.0,s=1.0;for(int i=0;i<4;i++){float h=0.014+0.042*float(i);o+=(h-mapd(p+n*h))*s;s*=0.6;}return clamp(1.0-2.8*o,0.0,1.0);}",
-"vec3 sapph(vec3 k,vec3 n,vec3 rd,float ao){vec3 N=toV(n),V=toV(-rd);float nv=clamp(dot(N,V),0.0,1.0);",
-"  vec3 c=lapis(k,n,rd,ao)*mix(0.5,1.3,pow(nv,1.5));vec3 R=reflect(-V,N);float kd=max(dot(R,uKey),0.0);",
-"  c+=(pow(kd,240.0)*2.8+pow(kd,28.0)*0.2)*vec3(1.0,0.97,0.92)*ao;c+=pow(1.0-nv,3.0)*0.18*env(R)*ao;",
-"  vec3 kc=k*1.15,ce=floor(kc),fr=fract(kc);vec3 c0=vec3(hash(ce+1.7),hash(ce+3.1),hash(ce+5.3))*0.6+0.2;",
-"  float fl=step(0.925,hash(ce))*(1.0-smoothstep(0.05,0.1,length(fr-c0)));",
-"  vec3 fn=normalize(N+(vec3(hash(ce+2.3),hash(ce+4.7),hash(ce+6.1))-0.5)*1.2);float g=pow(max(dot(reflect(-V,fn),uKey),0.0),70.0);",
-"  return c+fl*g*vec3(1.0,0.9,0.68)*4.5;}",
 "vec3 nrm(vec3 p,float e){const vec2 k=vec2(1.0,-1.0);return normalize(k.xyy*mapd(p+k.xyy*e)+k.yyx*mapd(p+k.yyx*e)+k.yxy*mapd(p+k.yxy*e)+k.xxx*mapd(p+k.xxx*e));}",
 "float lineD(float a,float n,float R){return abs(fract(a/6.2831853*n+0.5)-0.5)*6.2831853/n*R;}",
 "vec3 shade(vec3 p,vec3 n,vec3 rd,float id,vec3 ax,float ao){",
 "  if(id>9.5){float idx=id-10.0,sel=0.0,hov=0.0,lt=0.0;for(int i=0;i<6;i++){if(abs(float(i)-idx)<0.5){sel=uJS[i];hov=uJH[i];lt=uJL[i];}}",
-"    vec3 pe=mix(pearl(n,rd,ao),lacq(n,rd,vec3(0.62,0.30,0.04),ao,1.3),lt)*(1.0+0.16*hov);vec3 en=lapis(ax/KS*0.5+idx*17.0,n,rd,ao);return mix(pe,en,sel);}",
+"    vec3 pe=mix(pearl(n,rd,ao),lacq(n,rd,vec3(0.62,0.30,0.04),ao,1.3),lt)*(1.0+0.16*hov);if(sel<0.002)return pe;vec3 en=lapis(ax/KS*0.5+idx*17.0,n,rd,ao);return mix(pe,en,sel);}",
 "  if(id>6.5){float ry=length(ax.xz);float band_=step(-1.615,ax.y)*(1.0-smoothstep(0.012,0.016,abs(ry-0.255)));",
 "    return mix(gold(n,rd,0.05,ao),lacq(n,rd,mix(uEn,uEnHi,0.3),ao,1.4),band_);}",
 "  if(id>5.5)return gold(n,rd,0.045,ao);",
@@ -157,8 +163,10 @@ var ARM_FS = LIB + "\n" + [
 "  if(rdW.y<0.0){float tp=(uFoot.y-uCP.y)/rdW.y;vec3 P=uCP+rdW*tp;float dd=length(P.xz-uFoot.xz);",
 "    float a=(0.30*exp(-dd*dd/0.06)+0.14*exp(-dd*dd/0.5))*mix(1.0,1.5,uNight);bg=vec4(vec3(0.0),min(a,0.6));}",
 "  float gl=uNight*0.20*exp(-dot(uv-vec2(0.0,0.05),uv-vec2(0.0,0.05))*7.0);bg.rgb+=uGlow*0.5*gl;bg.a=max(bg.a,gl*0.6);",
-"  vec4 o=vec4(0.0);float b=dot(ro-vec3(0.0,-0.24,0.0),rd),c=dot(ro-vec3(0.0,-0.24,0.0),ro-vec3(0.0,-0.24,0.0))-1.56*1.56,h=b*b-c;",
-"  if(h>0.0){float sq=sqrt(h),t=max(-b-sq,0.0),t1=-b+sq,best=1e9,tb=-1.0,hit=-1.0;",
+"  vec4 o=vec4(0.0);float t=1e9,t1=-1.0;",
+"  float b=dot(ro,rd),c=dot(ro,ro)-1.31*1.31,h=b*b-c;if(h>0.0){float sq=sqrt(h);t=max(-b-sq,0.0);t1=-b+sq;}",
+"  vec3 rs=ro-vec3(0.0,-1.40,0.0);b=dot(rs,rd);c=dot(rs,rs)-0.51*0.51;h=b*b-c;if(h>0.0){float sq=sqrt(h);t=min(t,max(-b-sq,0.0));t1=max(t1,-b+sq);}",
+"  if(t1>t){float best=1e9,tb=-1.0,hit=-1.0;",
 "    for(int i=0;i<120;i++){vec3 p=ro+rd*t;float d=mapd(p);float fp=px*t;if(d<0.3*fp){hit=t;break;}float k=d/fp;if(k<best){best=k;tb=t;}t+=d*0.86;if(t>t1)break;}",
 "    float cov=hit>0.0?1.0:clamp(1.0-best,0.0,1.0);float tt=hit>0.0?hit:tb;",
 "    if(cov>0.0&&tt>0.0){vec3 p=ro+rd*tt;float id;vec3 ax;map(p,id,ax);vec3 n=nrm(p,max(0.0012,px*tt*0.5));vec3 nW=uRot*n;",
@@ -234,6 +242,20 @@ var Still = (function () {
   setInterval(function () { if (!resting && performance.now() - last > REST) rest(); }, 1000);
   return { now: function () { return resting || D.hidden; }, wake: function (f) { subs.push(f); }, touched: touched, rest: rest };
 })();
+/* ---------------- on the screen: nothing is drawn for a drawing that is off the screen or inside a hidden page ---------------- */
+var Vis = (function () {
+  var seen = new WeakMap(), io = null;
+  try { io = new IntersectionObserver(function (es) { es.forEach(function (e) { var r = seen.get(e.target); if (!r) return; r.v = e.isIntersecting; if (r.v) r.f.forEach(function (f) { try { f(); } catch (x) {} }); }); }); } catch (e) { io = null; }
+  return {
+    watch: function (cv, f) { var r = seen.get(cv); if (!r) { r = { v: true, f: [] }; seen.set(cv, r); if (io) io.observe(cv); } r.f.push(f); },
+    on: function (cv) { var r = seen.get(cv); if (r && !r.v) return false; var b = cv.getBoundingClientRect(); return b.width >= 4 && b.height >= 4; }
+  };
+})();
+/* ---------------- one scene moving at a time: while a logo turns, the sphere's own slow turning waits ---------------- */
+var One = (function () { var on = [], subs = [];
+  return { set: function (k, v) { var i = on.indexOf(k); if (v && i < 0) on.push(k); if (!v && i >= 0) { on.splice(i, 1); if (!on.length) subs.forEach(function (f) { try { f(); } catch (e) {} }); } },
+    other: function (k) { return on.some(function (x) { return x !== k; }); }, wake: function (f) { subs.push(f); } };
+})();
 var motion = function () { var m = D.documentElement.getAttribute("data-motion") || "full"; try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) m = "minimal"; } catch (e) {} return m; };
 
 /* ---------------- sound: a soft tick and a small chime, only after a press ---------------- */
@@ -245,57 +267,117 @@ var Snd = (function () { var ac = null, on = true;
     set: function (v) { on = !!v; }, on: function () { return on; } };
 })();
 
+/* ---------------- the weight: how the knot turns when it is pressed ----------------
+   Her words (3 December 2026): "The twirl of the Nexus logo looks superficial, I want you to change it and have the logo swirl against its other
+   spots and the sapphire crystals as well. Right now the logo looks flat and one dimensional when it flips but I want it to look like a real 3D
+   weighted object spinning on its own and swaying. I want a real nice and sophisticated looking animation that fits the app's sleek and refined
+   elegant look."
+   A press sets a lead going round once, quick at first and slowing, as a flick does. The knot follows the lead as a weighted thing does: slow to
+   start, then running on a little past the front and coming back to rest. Its speed tips its upright toward her (so its upper edges show as it
+   goes round) and its gathering and slowing lean it to one side and then the other; when it stops it sways, less each time, until it is still.
+   The sapphire heart turns on its own pivot inside the gold: it lags behind the loops as they set off, runs on past them as they slow, and swings
+   back, so the gold and the stone catch the light at different moments. All of it is worked out step by step (240 small steps a second), so a
+   second press while it turns adds a second turn without a jolt. The numbers were tried in a simulation first: one turn takes about two seconds,
+   the heart swings up to about 40 degrees against the gold, the knot leans up to about 12 degrees, and all is still in about three seconds. */
+var TAU = Math.PI * 2;
+function Weight() {
+  var DUR = 2.2, WN = 6.0, ZN = 0.46, JWN = 6.8, JZ = 0.36, SWN = 4.4, SZ = 0.24, NA = 0.17, RA = 0.10, AREF = 42, VREF = 3 * TAU / DUR;
+  var K = WN * WN, C = 2 * ZN * WN, KJ = JWN * JWN, CJ = 2 * JZ * JWN, KS = SWN * SWN, CS = 2 * SZ * SWN;
+  var M = { pt: 0, th: 0, w: 0, acc: 0, nod: 0, nv: 0, roll: 0, rv: 0, ga: 0, gv: 0, l0: 0, l1: 0, lt: -99, last: -99 };
+  function lead(t) { var u = (t - M.lt) / DUR; if (u >= 1) return [M.l1, 0]; if (u <= 0) return [M.l0, 0]; var r = 1 - u; return [M.l0 + (M.l1 - M.l0) * (1 - r * r * r), (M.l1 - M.l0) * 3 * r * r / DUR]; }
+  /* still once nothing moves by more than a quarter of a degree, which no eye can follow; it then rests exactly as it began */
+  function busy() { return M.pt - M.lt < DUR || Math.abs(M.th - M.l1) > 0.004 || Math.abs(M.w) > 0.02 || Math.abs(M.ga - M.th) > 0.005 || Math.abs(M.gv - M.w) > 0.03 ||
+    Math.abs(M.nod) > 0.004 || Math.abs(M.nv) > 0.02 || Math.abs(M.roll) > 0.004 || Math.abs(M.rv) > 0.02; }
+  /* a press (a second within a quarter of a second is the same press, as when the knot's own frame passes the press on) */
+  function press() { if (M.pt - M.last < 0.25) return false; M.last = M.pt; M.l0 = lead(M.pt)[0]; M.l1 += TAU; M.lt = M.pt; return true; }
+  function step(dt) {
+    if (!(dt > 0)) return; var n = Math.max(1, Math.ceil(dt * 240)), h = dt / n;
+    for (var i = 0; i < n; i++) {
+      M.pt += h; var L = lead(M.pt);
+      var a = K * (L[0] - M.th) + C * (L[1] - M.w); M.w += a * h; M.th += M.w * h; M.acc += (a - M.acc) * Math.min(1, h * 30);
+      var ja = KJ * (M.th - M.ga) + CJ * (M.w - M.gv); M.gv += ja * h; M.ga += M.gv * h;
+      var na = KS * (NA * M.w / VREF - M.nod) - CS * M.nv; M.nv += na * h; M.nod += M.nv * h;
+      var ra = KS * (RA * M.acc / AREF - M.roll) - CS * M.rv; M.rv += ra * h; M.roll += M.rv * h;
+    }
+    /* still again: every turn is whole, so it rests exactly as it began */
+    if (!busy()) { M.th = M.w = M.acc = M.nod = M.nv = M.roll = M.rv = M.ga = M.gv = M.l0 = M.l1 = 0; }
+  }
+  return { press: press, step: step, busy: busy, s: M };
+}
+/* the knot's turn: about its own upright (yaw), then its upright tipped toward her or away (nod) and leaned to a side (roll); by columns */
+function turnM(yaw, nod, roll) {
+  var cy = Math.cos(yaw), sy = Math.sin(yaw), cn = Math.cos(nod), sn = Math.sin(nod), cr = Math.cos(roll), sr = Math.sin(roll);
+  function app(v) { var a = [v[0], cn * v[1] - sn * v[2], sn * v[1] + cn * v[2]]; return [cr * a[0] - sr * a[1], sr * a[0] + cr * a[1], a[2]]; }
+  return [app([cy, 0, -sy]), app([0, 1, 0]), app([sy, 0, cy])];
+}
+/* how much of the turn's lean, sway and swing the Motion choice allows: Full all of it, Calm half, Still none (a press then only glistens) */
+function amp() { var m = motion(); return m === "minimal" ? 0 : (m === "calm" ? 0.5 : 1); }
+
 /* ================= the logo ================= */
 function Logo(cv, opt) {
   opt = opt || {};
-  var gl = makeGL(cv), P = null, raf = 0, T0 = performance.now(), yaw = 0, pitch = 0, ty = 0, tp = 0, sweep = -9, sweepT = -1, spin = 0, spinT = -1, near = false, size = opt.size || 40, lastKey = "";
+  var gl = makeGL(cv), P = null, raf = 0, T0 = performance.now(), yaw = 0, pitch = 0, ty = 0, tp = 0, sweep = -9, sweepT = -1, near = false, lastKey = "", lastF = 0, going = false, wt = Weight();
   if (!gl) return null;
   try { P = program(gl, LOGO_FS); } catch (e) { W.__nxWhy = String(e).slice(0, 400); return null; }
-  var cam = camera([0, 0, 620], [0, 0, 0], opt.foc || 3.9);
+  /* the camera: as close as a hand holds a jewel (380 of the knot's units away, where it stood at 620), its lens widened so the knot fills the
+     frame as before. Up close the near side of the knot is larger than the far side as it turns, as it is for a real thing; from far off it
+     turned like a flat card. */
+  var DIST = 380, cam = camera([0, 0, DIST], [0, 0, 0], (opt.foc || 3.9) * DIST / 620);
   function look() { return (D.documentElement.getAttribute("data-pal") || "lapis") + (D.documentElement.getAttribute("data-mode") === "night" ? "n" : "d") + (D.documentElement.getAttribute("data-logo") || "heart") + (D.documentElement.getAttribute("data-gold") || "deep"); }
   /* her words (3 December 2026): "I want you to also update Nexus' logo's gold colour to match the deeper gold and please update every gold inside
      the app accordingly": the logo is drawn in the sphere's deeper gold (the room of stronger contrast), and in its lighter gold when Gold: Light is chosen */
   function gold(light) { gl.uniform1f(P.u("uCon"), 1); gl.uniform1f(P.u("uLift"), light ? 0.1 : 0); }
-  function draw() {
-    raf = 0; var t = (performance.now() - T0) / 1000;
-    var r = cv.getBoundingClientRect(), dpr = Math.min(1.25, W.devicePixelRatio || 1), cw = Math.max(8, Math.round(r.width * dpr)), ch = Math.max(8, Math.round(r.height * dpr));
-    if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
-    yaw += (ty - yaw) * 0.12; pitch += (tp - pitch) * 0.12;
-    var sp = 0; if (spinT >= 0) { var u = Math.min(1, (t - spinT) / 1.5); sp = (1 - Math.pow(1 - u, 3)) * Math.PI * 2; if (u >= 1) { spinT = -1; sp = 0; } }
-    if (sweepT >= 0) { var v = (t - sweepT) / 0.95; sweep = -1.25 + 2.5 * v; if (v >= 1) { sweepT = -1; sweep = -9; } }
-    gl.viewport(0, 0, cw, ch); gl.useProgram(P.pr); setCam(gl, P, cam, cw, ch, dpr);
-    var pal = D.documentElement.getAttribute("data-pal") || "lapis", nt = D.documentElement.getAttribute("data-mode") === "night";
-    setLook(gl, P, pal, nt);
-    gl.uniformMatrix3fv(P.u("uRot"), false, cols(rotYX(yaw + sp, pitch)));
-    gl.uniform1f(P.u("uHeart"), (D.documentElement.getAttribute("data-logo") || "heart") === "heart" ? 1 : 0);
-    gl.uniform1f(P.u("uSweep"), sweep); gl.uniform3fv(P.u("uKey"), keyLight(yaw * 0.8, -pitch * 0.8)); gl.uniform1f(P.u("uT"), t); gold(D.documentElement.getAttribute("data-gold") === "light");
+  function render(cw, ch, ratio, R, jw, key, sw, t, pal, nt, heart, light) {
+    gl.viewport(0, 0, cw, ch); gl.useProgram(P.pr); setCam(gl, P, cam, cw, ch, ratio); setLook(gl, P, pal, nt);
+    gl.uniformMatrix3fv(P.u("uRot"), false, cols(R)); gl.uniform1f(P.u("uHeart"), heart ? 1 : 0); gl.uniform2f(P.u("uJw"), Math.cos(jw), Math.sin(jw));
+    gl.uniform1f(P.u("uSweep"), sw); gl.uniform3fv(P.u("uKey"), key); gl.uniform1f(P.u("uT"), t); gold(light);
     for (var i = 0; i < 8; i++) gl.uniform1f(P.u("uArcS[" + i + "]"), -1);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    lastKey = look();
-    var busy = Math.abs(ty - yaw) > 0.002 || Math.abs(tp - pitch) > 0.002 || sweepT >= 0 || spinT >= 0;
-    if (busy && !Still.now()) raf = requestAnimationFrame(draw);
   }
-  function kick() { if (!raf) raf = requestAnimationFrame(draw); }
+  /* the heat: at most 30 drawings a second, and only while something moves; nothing at all while it is off the screen, hidden, or at rest */
+  function frame(now) {
+    raf = 0;
+    if (!Vis.on(cv)) { going = false; return; }
+    if (going && now - lastF < 31 && !Still.now()) { raf = requestAnimationFrame(frame); return; }
+    var dt = going ? Math.min(0.05, Math.max(0, (now - lastF) / 1000)) : 1 / 30, t = (now - T0) / 1000; lastF = now;
+    var r = cv.getBoundingClientRect(), dpr = Math.min(1.25, W.devicePixelRatio || 1), cw = Math.max(8, Math.round(r.width * dpr)), ch = Math.max(8, Math.round(r.height * dpr));
+    if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+    /* it turns toward the pointer at the same pace however fast the device draws (the pace is set in seconds, not in drawings) */
+    var f = 1 - Math.pow(0.004, dt); yaw += (ty - yaw) * f; pitch += (tp - pitch) * f;
+    wt.step(dt);
+    if (sweepT >= 0) { var v = (t - sweepT) / 0.95; sweep = -1.25 + 2.5 * v; if (v >= 1) { sweepT = -1; sweep = -9; } }
+    var a = amp(), M = wt.s, H = D.documentElement;
+    render(cw, ch, dpr, turnM(M.th + yaw, M.nod * a + pitch, M.roll * a), (M.ga - M.th) * a, keyLight(yaw * 0.8, -pitch * 0.8), sweep, t,
+      H.getAttribute("data-pal") || "lapis", H.getAttribute("data-mode") === "night", (H.getAttribute("data-logo") || "heart") === "heart", H.getAttribute("data-gold") === "light");
+    lastKey = look();
+    var turning = wt.busy(), busy = Math.abs(ty - yaw) > 0.002 || Math.abs(tp - pitch) > 0.002 || sweepT >= 0 || turning;
+    One.set(self, turning);
+    going = busy && !Still.now(); if (going) raf = requestAnimationFrame(frame);
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(frame); }
+  var self = {};
+  /* a press: the weighted turn (with Motion: Still, only the glisten) */
+  function turn() { if (amp() > 0) { if (wt.press()) { One.set(self, true); kick(); } } else { sweepT = (performance.now() - T0) / 1000; kick(); } }
   /* it turns a little toward the pointer when the pointer is near, and glistens as the pointer comes to it */
   W.addEventListener("pointermove", function (e) { var r = cv.getBoundingClientRect(); if (!r.width) return; var cx = r.left + r.width / 2, cy = r.top + r.height / 2, dx = e.clientX - cx, dy = e.clientY - cy, R = opt.reach || 260;
     var d = Math.hypot(dx, dy); if (d < R) { ty = Math.max(-0.45, Math.min(0.45, dx / R * 0.55)); tp = Math.max(-0.35, Math.min(0.35, dy / R * 0.45)); kick(); } else if (ty || tp) { ty = 0; tp = 0; kick(); }
     var inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; if (inside && !near && sweepT < 0) { sweepT = (performance.now() - T0) / 1000; kick(); } near = inside; }, { passive: true });
-  cv.addEventListener("click", function () { spinT = (performance.now() - T0) / 1000; sweepT = spinT + 0.35; Snd.chime(); kick(); if (opt.onPress) opt.onPress(); });
-  new MutationObserver(function () { if (look() !== lastKey) kick(); }).observe(D.documentElement, { attributes: true, attributeFilter: ["data-pal", "data-mode", "data-logo", "data-gold"] });
+  cv.addEventListener("click", function () { turn(); Snd.chime(); if (opt.onPress) opt.onPress(); });
+  new MutationObserver(function () { if (look() !== lastKey) kick(); }).observe(D.documentElement, { attributes: true, attributeFilter: ["data-pal", "data-mode", "data-logo", "data-gold", "data-motion"] });
   W.addEventListener("resize", kick);
+  Still.wake(kick); Vis.watch(cv, kick);
   kick();
   /* one picture of the logo, laid flat and on nothing, for the app icons and the logo's files (tools/logo_art.js): drawn and read in the
-     same moment, so the picture is whole. o: px, pal, night, heart (false for the knot alone), sweep (-9: no glisten), yaw, pitch, gold ("light", or the deeper gold) */
+     same moment, so the picture is whole. o: px, pal, night, heart (false for the knot alone), sweep (-9: no glisten), gold ("light", or the deeper
+     gold); and, to film the turn, yaw, nod, roll and jw (the heart's turn against the gold), in radians */
   function still(o) {
     o = o || {}; var px = o.px || 1024; cv.width = px; cv.height = px;
-    gl.viewport(0, 0, px, px); gl.useProgram(P.pr); setCam(gl, P, cam, px, px, 1); setLook(gl, P, o.pal || "lapis", !!o.night);
-    gl.uniformMatrix3fv(P.u("uRot"), false, cols(rotYX(o.yaw || 0, o.pitch || 0))); gl.uniform1f(P.u("uHeart"), o.heart === false ? 0 : 1);
-    gl.uniform1f(P.u("uSweep"), o.sweep === undefined ? -9 : o.sweep); gl.uniform3fv(P.u("uKey"), keyLight(0, 0)); gl.uniform1f(P.u("uT"), 0); gold(o.gold === "light");
-    for (var i = 0; i < 8; i++) gl.uniform1f(P.u("uArcS[" + i + "]"), -1);
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    render(px, px, 1, turnM(o.yaw || 0, o.nod || o.pitch || 0, o.roll || 0), o.jw || 0, keyLight(0, 0), o.sweep === undefined ? -9 : o.sweep, 0, o.pal || "lapis", !!o.night, o.heart !== false, o.gold === "light");
     return cv.toDataURL("image/png");
   }
-  return { kick: kick, still: still, glisten: function () { sweepT = (performance.now() - T0) / 1000; kick(); }, flourish: function () { spinT = (performance.now() - T0) / 1000; sweepT = spinT + 0.35; kick(); } };
+  /* the turn worked out in advance, for filming it: n states, dt seconds apart, from a press at the start */
+  function film(n, dt) { var w = Weight(), out = []; w.press(); for (var i = 0; i < n; i++) { w.step(dt); var M = w.s; out.push({ yaw: M.th, nod: M.nod, roll: M.roll, jw: M.ga - M.th }); } return out; }
+  return { kick: kick, still: still, film: film, glisten: function () { sweepT = (performance.now() - T0) / 1000; kick(); }, flourish: turn, state: function () { return wt.s; } };
 }
 
 /* ================= the armillary sphere ================= */
@@ -305,8 +387,9 @@ function Sphere(cv, opt) {
   if (!gl) return null;
   try { P = program(gl, ARM_FS); } catch (e) { W.__nxWhy = String(e).slice(0, 600); return null; }
   var cam = camera([0, 0.62, 5.6], [0, -0.22, 0], 1.72);
-  var S = { yaw: -0.52, pitch: 0, ty: 0, tp: 0, theta: 0, thV: 0, settle: null, knot: 0, knotT: -1, fl: 0, sweep: -9, sweepT: -1, hi: -1, sel: -1, drag: null, over: false, ptX: 0, ptY: 0, lastIn: 0 };
-  var JS = [0, 0, 0, 0, 0, 0], JH = [0, 0, 0, 0, 0, 0], LATE = opt.late || [0, 0, 0, 0, 0, 0], waves = [], nextWave = 2.2, nextGlint = 6, raf = 0, T0 = performance.now(), T = 0, last = 0, scale = 1, slow = 0, lastKey = "";
+  var S = { yaw: -0.52, pitch: 0, ty: 0, tp: 0, theta: 0, thV: 0, settle: null, kYaw: 0, kNod: 0, kRoll: 0, fl: 0, sweep: -9, sweepT: -1, hi: -1, sel: -1, drag: null, over: false, ptX: 0, ptY: 0, lastIn: 0 };
+  var JS = [0, 0, 0, 0, 0, 0], JH = [0, 0, 0, 0, 0, 0], LATE = opt.late || [0, 0, 0, 0, 0, 0], waves = [], raf = 0, T0 = performance.now(), T = 0, last = 0, scale = 1, lastKey = "", wt = Weight(), me = {};
+  S.ti = 0;   /* the sphere's own clock for its slow turning by itself: it waits while the sphere waits, so nothing jumps when it goes on */
   var LAT = 40 * Math.PI / 180, EPS = 23.44 * Math.PI / 180;
   var PA = [Math.cos(LAT), Math.sin(LAT), 0], X0 = [-Math.sin(LAT), Math.cos(LAT), 0], Z0 = [0, 0, 1];
   function cageM(th) { var c = Math.cos(th), s = Math.sin(th), x = ad(sc(X0, c), sc(Z0, s)), z = ad(sc(X0, -s), sc(Z0, c)); return [x, PA, z]; }
@@ -330,45 +413,57 @@ function Sphere(cv, opt) {
   }
   function wave(i, n3) { }   /* her words (3 December 2026): "remove the glittering glow that keeps on rippling throughout the sphere" */
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
-  /* the heat: when nobody is turning it, the sphere draws at most 30 times a second (60 under the hand); and a device that cannot keep up is given fewer
-     pixels to draw (down to 55 per cent), and more again once it keeps up. At rest it draws nothing at all (Still). */
+  /* the heat (her words, 3 December 2026: "please make sure that the animations inside of Nexus does not overheat my devices and drain my battery
+     slow down my devices"): under the hand the sphere draws at most 30 times a second, and 20 while it only turns by itself; a device that cannot
+     keep up is given fewer pixels to draw (down to half), within a second or so, and more again once it keeps up. While it moves it is drawn at
+     the screen's own pixels at most (a pixel ratio of 1), and when it comes to a stop, once more at 1.25 for a crisp picture at rest. It draws
+     nothing while it is off the screen or in a hidden page, nothing while a logo turns (one scene moving at a time), and nothing at all at rest
+     (Still). */
   var seen = [], lastGrow = 0;
   function pace(now, gap, want) {
     if (W.__nxFull) { scale = 1; return; }
-    seen.push(gap); if (seen.length < 24) return;
+    seen.push(gap); if (seen.length < 10) return;
     var avg = seen.reduce(function (a, b) { return a + b; }, 0) / seen.length; seen = [];
-    if (avg > want * 1.5 && scale > 0.56) scale = Math.max(0.55, scale * 0.85);
-    else if (avg < want * 1.15 && scale < 1 && now - lastGrow > 4000) { scale = Math.min(1, scale * 1.06); lastGrow = now; }
+    if (avg > want * 1.4 && scale > 0.51) scale = Math.max(0.5, scale * 0.82);
+    else if (avg < want * 1.12 && scale < 1 && now - lastGrow > 3000) { scale = Math.min(1, scale * 1.06); lastGrow = now; }
   }
   function frame(now) {
     raf = 0;
-    var m = motion(), auto = m === "minimal" ? 0 : (m === "calm" ? 0.45 : 1), active = (now - S.lastIn) < 2500 || S.drag || S.settle || S.knotT >= 0 || S.sweepT >= 0;
-    if (last && now - last < (active ? 15 : 31) && !Still.now()) { raf = requestAnimationFrame(frame); return; }   /* 60 a second under the hand, even on a 120 Hz screen */
-    if (last && now - last < 250) pace(now, now - last, active ? 1000 / 60 : 1000 / 30);
-    var dt = Math.min(0.05, Math.max(0.001, (now - (last || now)) / 1000)); last = now; T = (now - T0) / 1000;
+    if (!Vis.on(cv)) { last = 0; return; }
+    var m = motion(), active = (now - S.lastIn) < 2500 || S.drag || S.settle || wt.busy() || S.sweepT >= 0, auto = (m === "minimal" ? 0 : (m === "calm" ? 0.45 : 1)) * (!active && One.other(me) ? 0 : 1);
+    if (last && now - last < (active ? 31 : 49) && !Still.now()) { raf = requestAnimationFrame(frame); return; }   /* 30 a second under the hand, 20 by itself, whatever the screen */
+    if (last && now - last < 250) pace(now, now - last, active ? 1000 / 30 : 1000 / 20);
+    var dt = last ? Math.min(0.06, Math.max(0.001, (now - last) / 1000)) : 1 / 30; last = now; T = (now - T0) / 1000; S.ti += dt * auto;
     /* the cage turns slowly by itself; a hand turns it faster, and it settles with a jewel to the front */
     if (S.drag) { }
     else if (S.settle) { var u = Math.min(1, (T - S.settle.t0) / 0.7), e = 1 - Math.pow(1 - u, 3); S.theta = S.settle.a + (S.settle.b - S.settle.a) * e; if (u >= 1) { S.settle = null; Snd.tick(); } }
     else if (Math.abs(S.thV) > 0.05) { S.theta += S.thV * dt; S.thV *= Math.pow(0.12, dt); if (Math.abs(S.thV) < 0.6) settleNow(); }
-    else S.theta += 0.075 * auto * dt;
-    S.yaw += ((-0.52 + 0.08 * Math.sin(T / 9) * auto) - S.yaw) * 0.02;
-    S.ty += ((S.over ? S.ptX : 0) - S.ty) * 0.08; S.tp += ((S.over ? S.ptY : 0) - S.tp) * 0.08;
-    if (S.knotT >= 0) { var ku = Math.min(1, (T - S.knotT) / 1.6); S.knot = (1 - Math.pow(1 - ku, 3)) * Math.PI * 2; if (ku >= 1) { S.knotT = -1; S.knot = 0; } } else S.knot = 0.22 * Math.sin(T / 6) * auto;
-    for (var i = 0; i < 6; i++) { JS[i] += ((i === S.sel ? 1 : 0) - JS[i]) * 0.12; JH[i] += ((i === S.hi ? 1 : 0) - JH[i]) * 0.2; }
+    else S.theta += 0.12 * auto * dt;
+    /* her words (3 December 2026): "The sphere and logo inside both move really slow, please fix the animation for that". Every pace below is set in
+       seconds, not in drawings, so a device that draws fewer pictures a second no longer slows the motion down; the sphere turns by itself a little
+       quicker than before, and the knot at its heart sways on its own as a weighted thing hung there would, turning to and fro and nodding */
+    var k1 = 1 - Math.pow(0.3, dt), k2 = 1 - Math.pow(0.002, dt), k3 = 1 - Math.pow(0.0004, dt), k4 = 1 - Math.pow(0.00001, dt);
+    S.yaw += ((-0.52 + 0.1 * Math.sin(S.ti / 4)) - S.yaw) * k1;
+    S.ty += ((S.over ? S.ptX : 0) - S.ty) * k2; S.tp += ((S.over ? S.ptY : 0) - S.tp) * k2;
+    wt.step(dt);
+    var ia = m === "minimal" ? 0 : 1; S.kYaw = 0.55 * ia * Math.sin(S.ti * TAU / 11); S.kNod = 0.07 * ia * Math.sin(S.ti * TAU / 5.3); S.kRoll = 0.035 * ia * Math.sin(S.ti * TAU / 7.1);
+    for (var i = 0; i < 6; i++) { JS[i] += ((i === S.sel ? 1 : 0) - JS[i]) * k3; JH[i] += ((i === S.hi ? 1 : 0) - JH[i]) * k4; }
     waves = waves.filter(function (w) { return T - w.t0 < 1.5; });
-    draw();
+    One.set(me, wt.busy());
     var go = !Still.now() && (auto > 0 || active || waves.length);
+    draw(!go);
     if (go) raf = requestAnimationFrame(frame);
   }
   function settleNow() { var step = Math.PI / 3, b = Math.round((S.theta - 0.0) / step) * step; S.thV = 0; S.settle = { a: S.theta, b: b, t0: T }; }
-  function draw() {
+  function draw(crisp) {
     var r = cv.getBoundingClientRect(); if (r.width < 4) return;
-    var dpr = Math.min(1.25, W.devicePixelRatio || 1) * scale, cw = Math.round(r.width * dpr), ch = Math.round(r.height * dpr);
+    var dpr = Math.min(crisp ? 1.25 : 1, W.devicePixelRatio || 1) * (crisp ? 1 : scale), cw = Math.round(r.width * dpr), ch = Math.round(r.height * dpr);
     if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     var G = geometry(), pal = D.documentElement.getAttribute("data-pal") || "lapis", nt = D.documentElement.getAttribute("data-mode") === "night";
     gl.viewport(0, 0, cw, ch); gl.useProgram(P.pr); setCam(gl, P, cam, cw, ch, dpr); setLook(gl, P, pal, nt);
     gl.uniformMatrix3fv(P.u("uRot"), false, cols(G.R)); gl.uniformMatrix3fv(P.u("uCage"), false, cols(G.C)); gl.uniformMatrix3fv(P.u("uEcl"), false, cols(G.E));
-    gl.uniform1f(P.u("uKY"), S.knot); gl.uniform1f(P.u("uFl"), S.fl); gl.uniform1f(P.u("uSweep"), -9); gl.uniform1f(P.u("uCon"), 1); gl.uniform1f(P.u("uLift"), D.documentElement.getAttribute("data-gold") === "light" ? 0.1 : 0);   /* her words (3 December 2026): "I kind of like the darker gold, you can keep it as the default option and have the lighter one as an option" */ gl.uniform1f(P.u("uT"), T);
+    var a = amp(), M = wt.s; gl.uniformMatrix3fv(P.u("uKR"), false, cols(turnM(M.th + (S.kYaw || 0), M.nod * a + (S.kNod || 0), M.roll * a + (S.kRoll || 0)))); gl.uniform2f(P.u("uKJ"), Math.cos((M.ga - M.th) * a), Math.sin((M.ga - M.th) * a));
+    gl.uniform1f(P.u("uFl"), S.fl); gl.uniform1f(P.u("uSweep"), -9); gl.uniform1f(P.u("uCon"), 1); gl.uniform1f(P.u("uLift"), D.documentElement.getAttribute("data-gold") === "light" ? 0.1 : 0);   /* her words (3 December 2026): "I kind of like the darker gold, you can keep it as the default option and have the lighter one as an option" */ gl.uniform1f(P.u("uT"), T);
     gl.uniform3fv(P.u("uKey"), keyLight(S.ty * 0.9, S.tp * 0.9));
     gl.uniform3fv(P.u("uFoot"), mulM(G.R, [0, -1.66, 0]));
     for (var i = 0; i < 6; i++) { gl.uniform3fv(P.u("uJ[" + i + "]"), G.J[i]); gl.uniform1f(P.u("uJR[" + i + "]"), i < n ? 0.078 + 0.012 * JH[i] : 0.0001); gl.uniform1f(P.u("uJS[" + i + "]"), JS[i]); gl.uniform1f(P.u("uJH[" + i + "]"), JH[i]); gl.uniform1f(P.u("uJL[" + i + "]"), LATE[i] || 0); }
@@ -402,8 +497,9 @@ function Sphere(cv, opt) {
     kick(); });
   cv.addEventListener("keydown", function (e) { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); S.theta += (e.key === "ArrowLeft" ? -1 : 1) * Math.PI / 3; settleNow(); kick(); } if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flourish(); } });
   function select(i, fromHead) { S.sel = i; wave(i, 3); Snd.tick(); if (fromHead && opt.onSelect) opt.onSelect(i); kick(); }
-  function flourish() { S.knotT = T; S.thV = 7; Snd.chime(); for (var i = 0; i < n; i++) wave(i, 2); kick(); }
-  Still.wake(kick);
+  /* the knot's own flourish: the same weighted turn as the logo's, the sapphire swinging against the gold */
+  function flourish() { if (amp() > 0) wt.press(); S.thV = 7; Snd.chime(); kick(); }
+  Still.wake(kick); Vis.watch(cv, kick); One.wake(kick);
   new MutationObserver(function () { kick(); }).observe(D.documentElement, { attributes: true, attributeFilter: ["data-pal", "data-mode", "data-motion", "data-gold"] });
   W.addEventListener("resize", kick);
   kick();
