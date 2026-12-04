@@ -403,9 +403,11 @@ D.addEventListener("click",function(e){if(!e.isTrusted)return;var t=e.target;if(
 /* a raised key going down sounds as it moves (pointer, or Enter and Space on it); never for typing, never inside the sound choices (Listen
    must be heard alone), never the sound's own On and Off and Test keys. It never holds back the other sounds: a key's press is not counted
    as the last sound. Nexus's raised keys are its buttons, its swatches and its links. */
+/* An app's seal (data-nx-seal: Ingenium's, beside the family) neither ticks under the pointer nor taps as it goes down: it sounds as
+   Ingenium's seal on Home sounds (Ingenium's R176), with the Page set alone, as the press is let go (data-nx-sound="paper"). */
 var KEYSEL='button,[role="button"],.sw,a[href],summary,.count,.copy,.bar,.word,.fm,.hc',keyAt=0;
 function keyDown(k,e){if(!k||k.disabled||k.getAttribute("aria-disabled")==="true"||!allowed())return false;
-  if(k.closest("#nxSoundChoices,#introDoor,[data-snd-test],[data-snd-on]"))return false;
+  if(k.closest("#nxSoundChoices,#introDoor,[data-snd-test],[data-snd-on],[data-nx-seal]"))return false;
   var now=Date.now();if(now-keyAt<(ROLE_GAP.keys||35))return false;var L=lvl("keys");if(!(L>0))return false;keyAt=now;
   return sound(cfg.keys||DEF.keys,L);}
 D.addEventListener("pointerdown",function(e){if(!e.isTrusted||(e.button!=null&&e.button!==0))return;var t=e.target;if(!t||!t.closest)return;
@@ -417,7 +419,7 @@ D.addEventListener("keydown",function(e){if(!e.isTrusted||e.repeat||(e.key!=="En
    key drawn afresh under a pointer that has not moved was not touched, so it does not tick (Ingenium's keys stay where they are drawn) */
 var HOVERSEL='button,[role="button"],.sw,a[href],summary,.count,.copy,.bar,.word,.fm',hoverAt=0,lastHover=null,lastXY="";
 function hoverOn(k){if(!k||k.disabled||k.getAttribute("aria-disabled")==="true"||!allowed())return false;
-  if(k.closest("#nxSoundChoices,#introDoor,[data-snd-test],[data-snd-on]"))return false;
+  if(k.closest("#nxSoundChoices,#introDoor,[data-snd-test],[data-snd-on],[data-nx-seal]"))return false;
   var now=Date.now();if(now-hoverAt<(ROLE_GAP.hover||40))return false;var L=lvl("hover");if(!(L>0))return false;hoverAt=now;
   return sound(cfg.hover||DEF.hover,L);}
 D.addEventListener("pointerover",function(e){if(!e.isTrusted||e.pointerType==="touch")return;var t=e.target;if(!t||!t.closest)return;
@@ -518,6 +520,7 @@ if(D.readyState==="loading")D.addEventListener("DOMContentLoaded",init);else ini
 
 W.NXSound={version:1,from:"Ingenium R176",
   play:function(role,o){return play(role,o);},
+  tap:function(){buzz();},
   voice:function(name,o){return voice(name,o);},
   config:config,set:set,test:test,stop:hush,render:render,
   choices:function(){openChoices(D.activeElement);},close:closeChoices,

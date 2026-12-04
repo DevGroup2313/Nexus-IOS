@@ -58,7 +58,7 @@ if [ -n "${NEXUS_BUILD:-}" ]; then
 fi
 ALL="$( (gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/null || true; printf '%s' "$THIS_RUN") | sed '/^$/d' | sort -u)"
 {
-  echo "$APP for $PLATFORM, built from \`${GITHUB_SHA:0:7}\` on branch \`${GITHUB_REF_NAME}\`. This is $APP 0.1, its first build to install: the app's look, its live 3D logo and sphere, its sounds and its keys, with the example home it shows. Its services (backups, devices, the family home) are being built."
+  echo "$APP for $PLATFORM, built from \`${GITHUB_SHA:0:7}\` on branch \`${GITHUB_REF_NAME}\`. This is $APP 0.2: the family's top bar, made for Nexus; a side bar that folds away and comes back; an About card; and a sphere that answers the hand over the whole of its surface (it lifts under the pointer, sinks when pressed, and a press on it opens the next device). It shows an example home. Its services (backups, devices, the family home) are being built."
   echo
   if [ -n "$BUILDS" ]; then
     printf '%s\n' "$BUILDS"

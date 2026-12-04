@@ -434,7 +434,7 @@ var Vis = (function () {
 /* There was a rule here that one scene moved at a time: while a logo turned, the sphere's own turning waited. It was the fault she saw
    (3 December 2026: "the sphere and logos are moving even slower now, there must be in bug in the animation"): a logo that was hidden or scrolled
    away in the middle of its turn never said it had finished, so the sphere waited for good. The rule is gone: the logos and the sphere now move
-   together, as Ingenium's seal and its Home do. Each still draws at most 30 times a second, only while it is on the screen, and not at all at rest. */
+   together, as Ingenium's seal and its Home do. Each draws only while it is on the screen, and not at all at rest (the pace: below). */
 /* ---------------- the pace: every drawing on the page together ----------------
    Her words (3 December 2026): "Your preview is lagging my entire device. The sphere looks really blurry and pixalated". The sphere used to draw
    fewer pixels when a device fell behind (down to half of them, which blurred it), while every logo went on as it was. Now the page watches how
@@ -446,46 +446,102 @@ var Vis = (function () {
    sharper, a step at a time, from the screen's own pixels (a pixel ratio of 1) to 1.25 and then 1.5 (never more than the screen has). One late
    picture in a few at a sharper step and it goes back a step, and does not try that step again while the page is open. At rest every drawing is
    drawn once more at up to twice the pixels (2), and the small logos always are. Levels: -2 and -1 sharper, 0 where every page begins, 1 to 4
-   slower. */
+   slower. (On 4 December 2026 these steps gave way to the pace below, which begins at the sharpest and the smoothest.) */
 /* ---------------- the graphics chip's time ----------------
    Her words (4 December 2026): "The sphere is still really slow and lags my device". How often the browser shows a picture did not tell how
    busy the graphics chip was (a browser can go on showing pictures on time while the chip, which the whole screen shares, is full), so each
    drawing's time on the chip is now measured: after a drawing, a fence, looked at every few milliseconds until the chip has passed it (at most
    two a second for each drawing). Its time, and how often it draws, give its share of the chip; the shares together are the page's load
-   (Gpu.load: 0.5 is half of the chip's time), and the pace keeps it under half (Pace). */
+   (Gpu.load: 0.5 is half of the chip's time), and the pace steps down when it is more than 60 in a hundred (Pace). */
+/* The measure was too high (her words, 4 December 2026: "The sphere and logo still look blurry and move slowly on Nexus, please fix this"). A
+   fence is looked at every 2 milliseconds or more (a browser lets a page's timers run no more often than that, and less often after a few in a
+   row), and some browsers say a fence is passed only some time after the chip has passed it; the time also held whatever the chip was doing
+   before the drawing. So a drawing that took the chip a fraction of a millisecond was measured at several, a page that hardly used the chip
+   seemed to fill it, and the pace held every drawing slow and soft. Now, once a second at most, a second fence is set just before the drawing,
+   and the two are looked at together: the drawing's time is the time between them, which leaves out the browser's own delay and the work that
+   came before. (When both are seen at the same look the time is nought, and when they are a look apart it is a whole look; over many drawings
+   this comes out at the drawing's true time.) A measure that takes longer than 300 milliseconds is not kept; the pace's other measure, how
+   often the browser shows a picture, then speaks for such a device. */
 var Gpu = (function () {
-  var ms = {}, iv = {}, at = {}, wait = {}, probed = {};
+  var ms = {}, iv = {}, at = {}, wait = {}, probed = {}, pend = {}, mt = {};
+  function fence(gl, flush) { var f = null; try { f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (flush) gl.flush(); } catch (e) { f = null; } return f; }
+  function drop(gl, f) { try { if (f) gl.deleteSync(f); } catch (e) {} }
+  /* just before a drawing, once a second at most: the first fence (sent with the drawing, so the two go to the chip together) */
+  function pre(gl, id) {
+    if (pend[id]) { drop(gl, pend[id].f); pend[id] = null; }
+    var now = performance.now(); if (!gl || !gl.fenceSync || wait[id] || now - (probed[id] || 0) < 1000) return;
+    var f = fence(gl, false); if (f) pend[id] = { f: f, t0: now };
+  }
   function drew(gl, id) {
     var now = performance.now();
     if (at[id]) { var d = Math.min(1000, now - at[id]); iv[id] = iv[id] ? iv[id] * 0.8 + d * 0.2 : d; } at[id] = now;
-    if (!gl || !gl.fenceSync || wait[id] || now - (probed[id] || 0) < 500) return;
-    var f = null; try { f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); } catch (e) { f = null; } if (!f) return;
+    var p = pend[id]; pend[id] = null; if (!p) return;
+    var f = fence(gl, true); if (!f) { drop(gl, p.f); return; }
     wait[id] = 1; probed[id] = now;
+    var ta = -1, tb = -1;
     (function look() {
-      var st = 0, t = performance.now() - now; try { st = gl.getSyncParameter(f, gl.SYNC_STATUS); } catch (e) { st = -1; }
-      if (st === gl.SIGNALED || st === -1 || t > 300) { try { gl.deleteSync(f); } catch (e) {} wait[id] = 0; if (st !== -1) ms[id] = ms[id] ? ms[id] * 0.5 + Math.min(t, 300) * 0.5 : Math.min(t, 300); return; }
+      var t = performance.now() - p.t0, bad = false;
+      try { if (ta < 0 && gl.getSyncParameter(p.f, gl.SYNC_STATUS) === gl.SIGNALED) ta = t; if (tb < 0 && gl.getSyncParameter(f, gl.SYNC_STATUS) === gl.SIGNALED) tb = t; } catch (e) { bad = true; }
+      if ((ta >= 0 && tb >= 0) || bad || t > 300) {
+        drop(gl, p.f); drop(gl, f); wait[id] = 0;
+        if (!bad && ta >= 0 && tb >= 0) { var w = Math.max(0, tb - ta); ms[id] = ms[id] != null ? ms[id] * 0.5 + w * 0.5 : w; mt[id] = performance.now(); }
+        return;
+      }
       setTimeout(look, 2);
     })();
   }
   function load() { var now = performance.now(), sum = 0; for (var id in ms) if (now - (at[id] || 0) < 1500) sum += ms[id] / Math.max(16.7, iv[id] || 1000); return sum; }
-  return { drew: drew, load: load, ms: function (id) { return ms[id] || 0; } };
+  /* whether the chip's time has been measured in the last five seconds (a browser without fences cannot say) */
+  function known() { var now = performance.now(); for (var id in mt) if (now - mt[id] < 5000) return true; return false; }
+  return { pre: pre, drew: drew, load: load, known: known, ms: function (id) { return ms[id] || 0; } };
 })();
+/* ---------------- the pace, sharp and smooth ----------------
+   Her words (4 December 2026): "The sphere and logo still look blurry and move slowly on Nexus, please fix this." The rules above were made while
+   each picture was traced ray by ray through every pixel. They held a moving drawing to 30 pictures a second under the hand and 20 by itself,
+   at 1 to 1.5 pixels to each of the screen's points, so on a Retina screen (2 pixels to a point) a moving sphere or logo was drawn at half its
+   sharpness, and its motion went in steps. The drawings are now shapes made once and lit once at each pixel, which the chip draws with little
+   work, so every page now begins at the full sharpness and draws as many pictures as the screen shows, up to 60 a second, as Ingenium draws
+   its own scenes under the hand.
+   And again (her words, 4 December 2026, after that: "The spheres is a bit cleared and moving a bit faster but its still too blurry and lags a
+   bit, please continue working on fixing that"). Three faults of that first pace, found in it since. (1) The full sharpness stopped at 2 pixels
+   to a point, so on an iPhone, whose screen has 3, every drawing was stretched by half, and on a screen of 1 pixel to a point the fine gold
+   lines had nothing to smooth them; the full sharpness is now the screen's own, at least 2 and at most 3 (on a screen of 1 pixel to a point
+   each drawing is made at twice its size and the browser folds it down, so every pixel is the mean of four). (2) A screen shows its pictures
+   at fixed beats (60 a second on most), so a drawing can only move evenly at 60, 30, 20 or 15 a second; the first step down, meant as about
+   45, was in fact 30, so one late spell halved the smoothness. (3) Late pictures alone could take pixels away, even when the graphics chip was
+   not what made them late; fewer pixels then only blurred the drawing and made it no quicker.
+   Now: step 0, 60 pictures a second at the full sharpness; step 1, 30 a second, still at the full sharpness; steps 2 and 3, 30 a second at
+   three quarters and five eighths of it; step 4, 20 a second at half; step 5, 15 a second at five twelfths. The page goes down from step 0
+   only after two spells in a row of fewer than about 42 pictures a second (or half of them late), or of a chip more than 60 in a hundred
+   busy; below step 1 it goes down only for a chip that is that busy (or one whose time the browser cannot tell), never for late pictures
+   alone. It comes back a step after three seconds of keeping up with the chip less than 30 in a hundred busy; a step it fell from waits 15
+   seconds before it is tried again, then 30, a minute, two and so on, up to ten minutes. At rest (Still), the header's small logo goes on at
+   30 pictures a second, half the work, as nothing else is moving. The pace is set in seconds, not in pictures, so a device that steps down
+   shows the same motion in fewer steps, never more slowly. */
 var Pace = (function () {
-  var lvl = 0, gaps = [], last = 0, at = 0, good = 0, fell = {},
-    RATE = [1, 1, 1, 0.8, 0.62, 0.45, 0.33, 0.33], PIX = [1.5, 1.25, 1, 1, 1, 0.85, 0.85, 0.7];   /* by level + 2; level 5 only for a chip still more than half busy at level 4 */
-  function tick(now) {
-    if (now === last) return; if (last && now - last < 400 && now > 2500) gaps.push(now - last); last = now;   /* (not in the page's first seconds, while its drawings are made) */
-    if (gaps.length < 24) return;
-    var a = 0, mn = 1e9, late = 0, i; for (i = 0; i < gaps.length; i++) { a += gaps[i]; mn = Math.min(mn, gaps[i]); } a /= gaps.length;
-    for (i = 0; i < gaps.length; i++) if (gaps[i] > mn * 1.6) late++;
+  var lvl = 0, gaps = [], span = 0, last = 0, at = 0, good = 0, bad = 0, fell = {}, hold = {}, why = "",
+    GAP = [14, 31, 31, 31, 49, 66], PART = [1, 1, 0.75, 0.625, 0.5, 0.42], TOP = 5;   /* by step: the least time between two pictures (ms); the share of the full sharpness */
+  /* the full sharpness: the screen's own pixels to a point, at least 2 and at most 3 */
+  function full() { var d = W.devicePixelRatio || 1; return Math.min(3, Math.max(2, d)); }
+  /* on: the drawing that asks has been drawing without a pause (its own last picture is kept), so the time since the last look is the time the
+     browser took to show a picture, however long; after a pause it is not counted, nor in the page's first seconds, while its drawings are made */
+  function tick(now, on) {
+    if (now === last) return; var g = now - last; last = now;
+    if (on && g > 0 && g < 2000 && now > 2500) { gaps.push(g); span += g; }
+    if (gaps.length < 24 && !(gaps.length >= 4 && span > 1500)) return;   /* 24 pictures, or a second and a half of a device that shows few */
+    var a = 0, mn = 1e9, late = 0, n = gaps.length, i; for (i = 0; i < n; i++) { a += gaps[i]; mn = Math.min(mn, gaps[i]); } a /= n; span = 0;
+    for (i = 0; i < n; i++) if (gaps[i] > mn * 1.6) late++;
     gaps = [];
-    var ld = Gpu.load();   /* the drawings' share of the graphics chip's time (0 where the browser cannot tell) */
-    if ((a > 36 || ld > 0.5 || (lvl < 0 && (late > 2 || ld > 0.3))) && (lvl < 4 || (lvl === 4 && ld > 0.5)) && now - at > 1500) { if (lvl < 0) fell[lvl] = 1; lvl++; at = now; good = 0; }
-    else if (lvl > 0) { if (a < 22 && ld < 0.22 && now - at > 3000) { lvl--; at = now; } }
-    else if (late === 0 && a < 19 && ld < 0.14 && lvl > -2 && !fell[lvl - 1]) { if (++good >= 3 && now - at > 3000) { lvl--; at = now; good = 0; } }
-    else good = 0;
+    var ld = Gpu.load(), known = Gpu.known();   /* the drawings' share of the graphics chip's time; whether the browser can tell it */
+    var slow = a > Math.max(24, mn * 1.33) || a > 45 || late * 2 > n, busy = ld > 0.6;
+    var may = lvl === 0 ? (slow || busy) : (busy || (slow && !known));   /* below step 1, fewer pixels only for a full chip */
+    if (may && lvl < TOP) { if (++bad >= 2 && now - at > 1500) { fell[lvl] = now; hold[lvl] = Math.min(600000, hold[lvl] ? hold[lvl] * 2 : 15000); lvl++; at = now; good = 0; bad = 0; why = busy ? "chip" : "late"; } }
+    else { bad = 0;
+      if (lvl > 0 && late <= 2 && a < Math.min(40, Math.max(19, mn * 1.15)) && ld < 0.3 && !(fell[lvl - 1] && now - fell[lvl - 1] < hold[lvl - 1])) { if (++good >= 3 && now - at > 3000) { lvl--; at = now; good = 0; why = "back"; } }
+      else good = 0; }
   }
-  return { tick: tick, gap: function (ms) { return W.__nxFull ? ms : ms / RATE[lvl + 2]; }, pix: function () { return W.__nxFull ? 1.5 : PIX[lvl + 2]; }, level: function () { return lvl; } };
+  return { tick: tick, full: full, gap: function () { return W.__nxFull ? GAP[0] : GAP[lvl]; }, pix: function () { return full() * (W.__nxFull ? 1 : PART[lvl]); },
+    level: function () { return lvl; }, why: function () { return why; } };
 })();
 var motion = function () { var m = D.documentElement.getAttribute("data-motion") || "full"; try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) m = "minimal"; } catch (e) {} return m; };
 
@@ -1278,7 +1334,7 @@ function Logo(cv, opt) {
   /* hs: the heart's lift, size and turn (hsOf); zoom: the whole knot's size (the camera's lens draws in, so the knot never leaves its bound) */
   /* gf: the light passing through the stone (gf in SealMotion: none now); sp: its sparkles (GemFx) */
   function render(cw, ch, ratio, R, jw, hs, zoom, key, sw, t, pal, nt, heart, light, gf, sp, stone) {
-    var c = zcam(zoom), k = stone === undefined ? stoneOf(opt) : stone;
+    var c = zcam(zoom), k = stone === undefined ? stoneOf(opt) : stone; Gpu.pre(gl, gid);
     if (MX && MX.logo(cw, ch, ratio, c, R, jw, hs, key, sw, t, pal, nt, heart, light, sp, k)) { Gpu.drew(gl, gid); return; }
     P = prog(k); if (!P || gl.isContextLost()) return; Mesh.flat(gl, P);
     gl.viewport(0, 0, cw, ch); gl.useProgram(P.pr); setCam(gl, P, c, cw, ch, ratio); setLook(gl, P, pal, nt);
@@ -1288,22 +1344,23 @@ function Logo(cv, opt) {
     for (var i = 0; i < 8; i++) gl.uniform1f(P.u("uArcS[" + i + "]"), -1);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); Gpu.drew(gl, gid);
   }
-  /* the heat: at most 30 drawings a second (fewer when the page falls behind: Pace); nothing at all while it is off the screen or inside a hidden
-     page; with Motion: Still, one drawing and no more. At rest a large logo stops (the knot then stands as it was); a small one, as in the
-     header, goes on moving at 20 drawings a second, as Ingenium's seal goes on in its header (her words, 3 December 2026: "The header logo does
-     not even move at all"). It costs little: the header's logo is 50 pixels across. While it moves, a large logo is drawn at the screen's own
-     pixels at most (a pixel ratio of 1), and when it stops, once more at 1.25 for a crisp picture at rest. */
+  /* the heat: as many drawings as the screen shows, up to 60 a second (fewer on a device that falls behind: Pace); nothing at all while it is
+     off the screen or inside a hidden page; with Motion: Still, one drawing and no more. At rest a large logo stops (the knot then stands as it
+     was); a small one, as in the header, goes on moving, as Ingenium's seal goes on in its header (her words, 3 December 2026: "The header logo
+     does not even move at all"). It costs little: the header's logo is 40 pixels across. Moving or still, a logo is drawn at the screen's own
+     sharpness (the screen's own, at least 2 pixels to a point and at most 3; fewer only on a device whose chip is full). */
   function small() { var r = cv.getBoundingClientRect(); return r.width > 0 && r.width <= 72; }
   function frame(now) {
     raf = 0;
     if (!Vis.on(cv) || lost) { last = 0; seen = 0; return; }
     var sm_ = small(), quiet = Still.now(), rest = quiet && (!sm_ || D.hidden), m = motion(), noMove = m === "minimal";
-    Pace.tick(now);
-    if (last && now - last < Pace.gap(quiet ? 49 : 31) && !rest) { raf = requestAnimationFrame(frame); return; }
+    Pace.tick(now, !!last);
+    var gp = quiet && sm_ ? Math.max(31, Pace.gap()) : Pace.gap();   /* at rest the header's small logo goes on at 30 a second (Pace) */
+    if (last && now - last < gp && !rest) { raf = requestAnimationFrame(frame); return; }   /* as many pictures as the screen shows, up to 60 a second; fewer only on a device that falls behind (Pace) */
     /* the pace is set in seconds, not in drawings: a device that draws fewer pictures a second shows the same motion in fewer steps, never more
        slowly (up to a quarter of a second between two drawings; it was a twentieth, which slowed every motion on a device that drew slowly) */
     var dt = last ? Math.min(0.25, Math.max(0, (now - last) / 1000)) : 1 / 30, t = (now - T0) / 1000; last = now; seen += dt;
-    var crisp = sm_ || rest || noMove, r = cv.getBoundingClientRect(), dpr = Math.min(crisp ? 2 : Pace.pix(), W.devicePixelRatio || 1),
+    var crisp = sm_ || rest || noMove, r = cv.getBoundingClientRect(), dpr = crisp ? Pace.full() : Pace.pix(),
       cw = Math.max(8, Math.round(r.width * dpr)), ch = Math.max(8, Math.round(r.height * dpr));
     if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     if (noMove) { ty = tp = yaw = pitch = 0; }
@@ -1409,47 +1466,83 @@ function Sphere(cv, opt) {
     var R = rotYX(S.yaw + S.ty * 0.55, S.pitch + S.tp * 0.16), C = cageM(S.theta), E = eclM(C), J = jewels(E);
     return { R: R, C: C, E: E, J: J };
   }
+  /* where the canvas stands on the screen at rest, its own lift and press left out, so that the sphere's places do not move away under the
+     hand as it lifts (a pointer resting on its edge would make it rise and fall in turn) */
+  function box() {
+    var P = cv.offsetParent;
+    if (!P || P === D.body) return { left: cv.offsetLeft - W.scrollX, top: cv.offsetTop - W.scrollY, width: cv.offsetWidth, height: cv.offsetHeight };
+    var pr = P.getBoundingClientRect(); return { left: pr.left + P.clientLeft + cv.offsetLeft, top: pr.top + P.clientTop + cv.offsetTop, width: cv.offsetWidth, height: cv.offsetHeight };
+  }
   function screen(G) {
-    var r = cv.getBoundingClientRect(), w = r.width, h = r.height, js = G.J.map(function (j, i) { var p = project(cam, mulM(G.R, j), w, h); p.r = (0.078 + 0.012 * JH[i]) * p.s; return p; });
+    var r = box(), w = r.width, h = r.height, js = G.J.map(function (j, i) { var p = project(cam, mulM(G.R, j), w, h); p.r = (0.078 + 0.012 * JH[i]) * p.s; return p; });
     return { w: w, h: h, j: js, k: project(cam, [0, 0, 0], w, h), kr: 0.40 * cam.foc / 5.7 * h };
   }
   function pick(e) {
-    var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, G = geometry(), sc_ = screen(G), best = -1, bz = 1e9;
+    var r = box(), x = e.clientX - r.left, y = e.clientY - r.top, G = geometry(), sc_ = screen(G), best = -1, bz = 1e9;
     sc_.j.forEach(function (p, i) { if (i >= n) return; var d = Math.hypot(p.x - x, p.y - y); if (d < p.r + 6 && p.z < bz) { bz = p.z; best = i; } });
     if (best >= 0) return { kind: "jewel", i: best, at: sc_.j[best] };
     /* the stone at the knot's heart, pressed on its own */
     var o = sm.pose(amp(), motion() === "minimal"), gw = gemW(mm(G.R, orient(o)), KSJ * o.zoom, o, GS), gp = project(cam, gw.mid(), r.width, r.height);
     if (Math.hypot(gp.x - x, gp.y - y) < Math.max(gw.r * gp.s * 1.15, 8)) return { kind: "gem", at: gp };
     if (Math.hypot(sc_.k.x - x, sc_.k.y - y) < sc_.kr) return { kind: "knot", at: sc_.k };
+    if (body(x, y, G, r.width, r.height)) return { kind: "sphere", at: { x: x, y: y } };
     return null;
+  }
+  /* the sphere as one key (her words, 4 December 2026: "I want the entire surface of the sphere to be animated upon hover and be made
+     clickable"). Before, only its jewels, its knot and the knot's stone answered the hand. Now the whole of it does, out to its outline as the
+     screen shows it, with a margin of about 6 pixels: the turning cage and its ecliptic (0.92 of its units from its heart), the upright
+     meridian (1.13) and the flat horizon (1.2), each seen at its own slant, the small loop it hangs from at the top, and its stand down to
+     the foot. The room between the rings counts as the sphere, so the hand never falls through a gap and the sphere does not flicker on and off
+     as the pointer crosses its rings. Its shadow on the desk is not part of it. */
+  function inRing(x, y, R, flat, G, w, h) {   /* inside a ring of radius R (upright, or flat), as the screen shows it: an outline of 32 points */
+    var sign = 0, qx = 0, qy = 0;
+    for (var i = 0; i <= 32; i++) {
+      var t = i / 32 * TAU, p = project(cam, mulM(G.R, flat ? [R * Math.cos(t), 0, R * Math.sin(t)] : [R * Math.cos(t), R * Math.sin(t), 0]), w, h);
+      if (i) { var cr = (p.x - qx) * (y - qy) - (p.y - qy) * (x - qx), sg = cr > 0 ? 1 : -1; if (!sign) sign = sg; else if (sg !== sign) return false; }
+      qx = p.x; qy = p.y;
+    }
+    return true;
+  }
+  function body(x, y, G, w, h) {
+    var c = project(cam, [0, 0, 0], w, h), m = 6 / c.s;
+    if (Math.hypot(x - c.x, y - c.y) < (0.93 + m) * c.s) return true;   /* the cage and its ecliptic */
+    if (inRing(x, y, 1.13 + m, false, G, w, h)) return true;   /* the meridian */
+    for (var dy0 = -6; dy0 <= 6; dy0 += 6) if (inRing(x, y + dy0, 1.2 + m, true, G, w, h)) return true;   /* the horizon, seen almost edge on: its margin above and below too */
+    var k = project(cam, mulM(G.R, [0, 1.235, 0]), w, h); if (Math.hypot(x - k.x, y - k.y) < 0.075 * k.s + 6) return true;   /* the loop at the top */
+    var t = project(cam, mulM(G.R, [0, -1.1, 0]), w, h), f = project(cam, mulM(G.R, [0, -1.635, 0]), w, h), dx = f.x - t.x, dy = f.y - t.y,
+      u = Math.max(0, Math.min(1, ((x - t.x) * dx + (y - t.y) * dy) / (dx * dx + dy * dy || 1)));
+    if (Math.hypot(x - t.x - u * dx, y - t.y - u * dy) < 0.07 * t.s + 6) return true;   /* its stem */
+    var fx = (x - f.x) / (0.43 * f.s + 6), fy = (y - f.y) / (0.2 * f.s + 6); return fx * fx + fy * fy < 1;   /* its round foot (0.42 across from the upright), seen from above */
   }
   function wave(i, n3) { }   /* her words (3 December 2026): "remove the glittering glow that keeps on rippling throughout the sphere" */
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
   /* the heat (her words, 3 December 2026: "please make sure that the animations inside of Nexus does not overheat my devices and drain my battery
-     slow down my devices"): under the hand the sphere draws at most 30 times a second, and 20 while it only turns by itself; when the page falls
-     behind, fewer (Pace), and never with fewer than 85 in a hundred of its pixels (it once fell to half, which blurred it). While it moves it is
-     drawn at the screen's own pixels at most (a pixel ratio of 1), and when it comes to a stop, once more at 1.25 for a crisp picture at rest. It
-     draws nothing while it is off the screen or in a hidden page, and nothing at all at rest (Still). */
+     slow down my devices"), and the sharpness (her words, 4 December 2026: "The sphere and logo still look blurry and move slowly on Nexus,
+     please fix this"): the sphere draws as many pictures as the screen shows, up to 60 a second, at the full sharpness (the screen's own, at
+     least 2 pixels to a point and at most 3), as Ingenium draws its own scenes under the hand; only a device that falls behind draws fewer,
+     and fewer pixels only where its graphics chip is full (Pace). It draws nothing while it is off the screen or in a
+     hidden page, and nothing at all at rest (Still). */
   function frame(now) {
     raf = 0;
     if (!Vis.on(cv) || lost) { last = 0; seenS = 0; return; }
     var m = motion(), noMove = m === "minimal", active = (now - S.lastIn) < 2500 || S.drag || S.settle || sm.busy() || Math.abs(S.thV) > 0.05;
-    Pace.tick(now);
-    if (last && now - last < Pace.gap(active ? 31 : 49) && !Still.now()) { raf = requestAnimationFrame(frame); return; }   /* 30 a second under the hand, 20 by itself, whatever the screen; fewer when the page falls behind */
+    Pace.tick(now, !!last);
+    if (last && now - last < Pace.gap() && !Still.now()) { raf = requestAnimationFrame(frame); return; }   /* as many pictures as the screen shows, up to 60 a second, under the hand and by itself; fewer only on a device that falls behind (Pace) */
     /* the pace is set in seconds, not in drawings: a device that draws fewer pictures a second shows the same motion in fewer steps, never more
        slowly (up to a quarter of a second between two drawings; it was about a sixteenth, which slowed the sphere on a device that drew slowly) */
     var dt = last ? Math.min(0.25, Math.max(0.001, (now - last) / 1000)) : 1 / 30, auto = noMove ? 0 : 1; last = now; T = (now - T0) / 1000; seenS += dt; S.ti += dt * auto;
     /* the cage goes round with its jewels as the rooms go round the engine on Ingenium's Home (oxOrbit: once in 74 seconds, 105 in Calm, the
        same way round), and waits while a jewel is pointed at, as Ingenium's rooms do; a hand turns it faster, and it settles with a jewel to the front */
     if (S.drag) { }
-    else if (S.settle) { var u = Math.min(1, (T - S.settle.t0) / 0.7), e = 1 - Math.pow(1 - u, 3); S.theta = S.settle.a + (S.settle.b - S.settle.a) * e; if (u >= 1) { S.settle = null; } }
+    else if (S.settle) { var u = Math.min(1, (T - S.settle.t0) / (S.settle.d || 0.7)), e = 1 - Math.pow(1 - u, 3); S.theta = S.settle.a + (S.settle.b - S.settle.a) * e; if (u >= 1) { S.settle = null; } }
     else if (Math.abs(S.thV) > 0.05) { S.theta += S.thV * dt; S.thV *= Math.pow(0.12, dt); if (Math.abs(S.thV) < 0.6) settleNow(); }
     else if (S.hi < 0) S.theta += auto * TAU / (m === "calm" ? 105 : 74) * dt;
     /* every pace here is set in seconds; the sphere sways a little as a whole, and the knot at its heart moves as the engine at the heart of
        Ingenium's Home does (SealMotion): it turns steadily, sways and tips, its sapphire turning against it, rising and beating */
     var k1 = 1 - Math.pow(0.3, dt), k2 = 1 - Math.pow(0.002, dt), k3 = 1 - Math.pow(0.0004, dt), k4 = 1 - Math.pow(0.00001, dt);
     S.yaw += ((-0.52 + 0.1 * Math.sin(S.ti / 4)) - S.yaw) * k1;
-    S.ty += ((S.over ? S.ptX : 0) - S.ty) * k2; S.tp += ((S.over ? S.ptY : 0) - S.tp) * k2;
+    var fol = S.over && !noMove;   /* it turns toward the pointer, but not in Motion: Still, where nothing moves by itself (it did, till 0.2) */
+    S.ty += ((fol ? S.ptX : 0) - S.ty) * k2; S.tp += ((fol ? S.ptY : 0) - S.tp) * k2;
     sm.step(dt, { hover: S.hk || !!S.drag, calm: m === "calm", still: noMove, seen: seenS });
     for (var i = 0; i < 6; i++) { JS[i] += ((i === S.sel ? 1 : 0) - JS[i]) * k3; JH[i] += ((i === S.hi ? 1 : 0) - JH[i]) * k4; }
     waves = waves.filter(function (w) { return T - w.t0 < 1.5; });
@@ -1459,9 +1552,10 @@ function Sphere(cv, opt) {
   }
   function settleNow() { var step = Math.PI / 3, b = Math.round((S.theta - 0.0) / step) * step; S.thV = 0; S.settle = { a: S.theta, b: b, t0: T }; }
   function draw(crisp) {
-    var r = cv.getBoundingClientRect(); if (r.width < 4) return;
-    var dpr = Math.min(crisp ? 2 : Pace.pix(), W.devicePixelRatio || 1), cw = Math.round(r.width * dpr), ch = Math.round(r.height * dpr);
+    var r = { width: cv.clientWidth, height: cv.clientHeight }; if (r.width < 4) return;   /* its own size, whatever the hand's lift or press shows on the screen */
+    var dpr = crisp ? Pace.full() : Pace.pix(), cw = Math.round(r.width * dpr), ch = Math.round(r.height * dpr);   /* the full sharpness, or the pace's share of it */
     if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+    Gpu.pre(gl, "sphere");
     var G = geometry(), pal = D.documentElement.getAttribute("data-pal") || "lapis", nt = D.documentElement.getAttribute("data-mode") === "night";
     var kind = stoneOf(opt), o = sm.pose(amp(), motion() === "minimal"), OK = orient(o), hk = hsOf(o); hk[1] *= GS;
     /* the stone's sparkles */
@@ -1491,23 +1585,78 @@ function Sphere(cv, opt) {
     lastKey = pal + nt;
     if (opt.onDraw) opt.onDraw(screen(G), S);
   }
-  /* the hand */
+  /* the hand. The whole sphere is one key (body, above). Under a mouse it lifts as Ingenium's seal lifts (its R104: by 2.5 in a hundred of its
+     size, here the breadth of the sphere itself), ticks once as the pointer comes onto it (Key touch), and turns toward the pointer as before.
+     Pressed anywhere on it, it sinks (by 5 in a hundred) and draws in to 0.96 in 0.08 s, sounds (Key press), and comes back in 0.35 s on
+     Ingenium's own curve; under a finger it goes down at once, stays down at least 0.15 s, and the device gives its tap where it can. What a
+     press does is settled where it went down, as the sphere itself moves under the hand as it sinks. A press on the sphere itself (not on a
+     jewel or the knot) opens the next device in the list, and the sphere turns, the short way round, to bring that device's jewel to the front;
+     the arrow keys do the same, the right arrow for the next device and the left for the one before. A hand that drags it turns it, as before,
+     and lets it up. In Motion: Still nothing lifts or sinks, and a press turns it at once. A finger that leaves it to scroll the page lets it go
+     (before, it was held as if still dragged, and kept drawing). */
+  var hand = { over: false, down: false, at: 0, upT: 0 };
+  function seat() {
+    var m = motion() === "minimal", c = project(cam, [0, 0, 0], cv.clientWidth, cv.clientHeight), size = 2.26 * c.s,
+      y = m ? 0 : (hand.down ? 0.05 * size : (hand.over ? -0.025 * size : 0)), k = !m && hand.down ? 0.96 : 1;
+    cv.style.transformOrigin = c.x.toFixed(1) + "px " + c.y.toFixed(1) + "px";
+    cv.style.transition = "transform " + (hand.down ? ".08s" : ".35s") + " cubic-bezier(.2,.8,.2,1)";
+    cv.style.transform = y || k !== 1 ? "translateY(" + y.toFixed(1) + "px) scale(" + k + ")" : "";
+  }
+  function letUp(touch) {
+    clearTimeout(hand.upT); var wait = touch ? 150 - (performance.now() - hand.at) : 0;
+    function up() { hand.down = false; if (touch) hand.over = false; seat(); }
+    if (wait > 0) hand.upT = setTimeout(up, wait); else up();
+  }
+  function tap() { try { if (W.NXSound && typeof W.NXSound.tap === "function") W.NXSound.tap(); } catch (x) {} }
+  cv.style.touchAction = "pan-y";   /* a finger turns it from side to side, and still scrolls the page up and down */
   cv.addEventListener("pointerenter", function () { S.over = true; S.lastIn = performance.now(); kick(); });
-  cv.addEventListener("pointerleave", function () { S.over = false; S.hi = -1; S.hk = false; cv.style.cursor = ""; if (opt.onHover) opt.onHover(null); kick(); });
+  cv.addEventListener("pointerleave", function () { S.over = false; S.on = false; S.hi = -1; S.hk = false; hand.over = false; if (!S.drag) hand.down = false; seat(); cv.style.cursor = ""; if (opt.onHover) opt.onHover(null); kick(); });
   cv.addEventListener("pointermove", function (e) {
-    var r = cv.getBoundingClientRect(); S.ptX = ((e.clientX - r.left) / r.width - 0.5) * 2; S.ptY = ((e.clientY - r.top) / r.height - 0.5) * 2; S.lastIn = performance.now();
-    if (S.drag) { var dx = e.clientX - S.drag.x; if (Math.abs(dx) > 4) S.drag.moved = true; if (S.drag.moved) { var nv = S.drag.th + dx * 0.011; S.drag.v = (nv - S.theta) / 0.016; S.theta = nv; } kick(); return; }
-    var h = pick(e), hj = h && h.kind === "jewel" ? h.i : -1; if (hj >= 0 && hj !== S.hi && e.pointerType !== "touch") Snd.hover(); S.hi = hj; S.hk = !!(h && (h.kind === "knot" || h.kind === "gem")); cv.style.cursor = h ? "pointer" : "grab"; if (opt.onHover) opt.onHover(h); kick(); });
-  cv.addEventListener("pointerdown", function (e) { var h0 = pick(e); if (h0 && h0.kind === "jewel") Snd.key(); S.drag = { x: e.clientX, th: S.theta, moved: false, v: 0 }; S.settle = null; S.thV = 0; try { cv.setPointerCapture(e.pointerId); } catch (x) {} kick(); });
+    var r = box(); S.ptX = ((e.clientX - r.left) / r.width - 0.5) * 2; S.ptY = ((e.clientY - r.top) / r.height - 0.5) * 2; S.lastIn = performance.now();
+    if (S.drag) { var dx = e.clientX - S.drag.x; if (Math.abs(dx) > 4 && !S.drag.moved) { S.drag.moved = true; if (hand.down) { clearTimeout(hand.upT); hand.down = false; seat(); } } if (S.drag.moved) { var nv = S.drag.th + dx * 0.011; S.drag.v = (nv - S.theta) / 0.016; S.theta = nv; } kick(); return; }
+    var h = pick(e), hj = h && h.kind === "jewel" ? h.i : -1, on = !!h;
+    if (e.pointerType !== "touch" && ((hj >= 0 && hj !== S.hi) || (on && !S.on && hj < 0))) Snd.hover();
+    S.on = on; S.hi = hj; S.hk = !!(h && (h.kind === "knot" || h.kind === "gem")); cv.style.cursor = h ? "pointer" : "grab";
+    if (e.pointerType === "mouse" && on !== hand.over) { hand.over = on; seat(); }
+    if (opt.onHover) opt.onHover(h); kick(); });
+  cv.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    var h0 = pick(e), touch = e.pointerType !== "mouse";
+    if (h0 && (h0.kind === "jewel" || h0.kind === "sphere")) Snd.key();
+    if (h0) { clearTimeout(hand.upT); hand.down = true; hand.at = performance.now(); if (touch) tap(); seat(); }
+    S.drag = { x: e.clientX, th: S.theta, moved: false, v: 0, touch: touch, h0: h0 }; S.settle = null; S.thV = 0; try { cv.setPointerCapture(e.pointerId); } catch (x) {} kick(); });
   cv.addEventListener("pointerup", function (e) {
     var d = S.drag; S.drag = null; if (!d) return;
+    if (hand.down) letUp(d.touch); else if (d.touch) { hand.over = false; seat(); }
     if (d.moved) { S.thV = Math.max(-9, Math.min(9, d.v)); if (Math.abs(S.thV) < 0.6) settleNow(); kick(); return; }
-    var h = pick(e);
+    var h = d.h0;
     if (h && h.kind === "jewel") { select(h.i, true); }
     else if (h && h.kind === "gem") { gemPress(); if (opt.onGem) opt.onGem(); else if (opt.onKnot) opt.onKnot(); }
     else if (h && h.kind === "knot") { flourish(); if (opt.onKnot) opt.onKnot(); }
+    else if (h && h.kind === "sphere") { turnBy(1); }
     kick(); });
-  cv.addEventListener("keydown", function (e) { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); S.theta += (e.key === "ArrowLeft" ? -1 : 1) * Math.PI / 3; settleNow(); kick(); } if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flourish(); } });
+  cv.addEventListener("pointercancel", function () { var d = S.drag; S.drag = null; if (d && d.moved) settleNow(); letUp(false); if (d && d.touch) { hand.over = false; seat(); } kick(); });
+  cv.addEventListener("keydown", function (e) { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); Snd.key(); turnBy(e.key === "ArrowLeft" ? -1 : 1); } if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flourish(); } });
+  /* the turn of the cage at which jewel i comes nearest the eye, as the sphere rests (its own sway and the pointer's pull left aside) */
+  function frontOf(i) {
+    var R = rotYX(-0.52, 0), best = 0, bz = 1e9, a, th, z;
+    function at(th) { return project(cam, mulM(R, jewels(eclM(cageM(th)))[i]), 1, 1).z; }
+    for (a = 0; a < 96; a++) { th = a / 96 * TAU; z = at(th); if (z < bz) { bz = z; best = th; } }
+    for (var st = TAU / 192; st > 1e-4; st /= 2) { th = best - st; z = at(th); if (z < bz) { bz = z; best = th; } th = best + st; z = at(th); if (z < bz) { bz = z; best = th; } }
+    return best;
+  }
+  /* opens the device k places on in the list (1: the next, -1: the one before; from the device the page shows), and turns the sphere the short
+     way round until that device's jewel is at the front: in 0.7 s for a turn of one jewel, up to 1.1 s for half a round, on the settle's own
+     curve; at once in Motion: Still */
+  function turnBy(k) {
+    var cur = opt.current ? opt.current() : S.sel; if (!(cur >= 0 && cur < n)) cur = k > 0 ? -1 : 0;
+    var i = (((cur + k) % n) + n) % n, from = S.settle ? S.settle.b : S.theta, d = frontOf(i) - from;
+    d -= TAU * Math.round(d / TAU);
+    S.thV = 0;
+    if (motion() === "minimal") { S.theta = from + d; S.settle = null; }
+    else S.settle = { a: S.theta, b: from + d, t0: (performance.now() - T0) / 1000, d: 0.5 + 0.2 * Math.min(3, Math.abs(d) / (Math.PI / 3)) };
+    select(i, true); kick(); return i;
+  }
   function select(i, fromHead) { S.sel = i; wave(i, 3); if (fromHead && opt.onSelect) opt.onSelect(i); kick(); }
   /* the knot's own flourish: one of Ingenium's, as the logo's (a second press within a quarter of a second is the same press) */
   function flourish() { Snd.seal(); var now = performance.now(); if (now - lastPress < 250) return; lastPress = now; sm.press(motion() === "minimal"); S.thV = 7; kick(); }
@@ -1519,6 +1668,8 @@ function Sphere(cv, opt) {
   kick();
   return { mesh: function () { return !!MX; }, select: function (i) { select(i, false); }, flourish: flourish, gem: gemPress, seal: sm, glisten: function () { kick(); }, wave: function (i) { wave(i, 3); kick(); },
     waveAll: function () { for (var i = 0; i < n; i++) (function (i) { setTimeout(function () { wave(i, 2); kick(); }, i * 260); })(i); }, kick: kick, state: function () { return S; },
+    hit: function (x, y) { var h = pick({ clientX: x, clientY: y }); return h ? h.kind : ""; }, turn: turnBy, hand: function () { return { over: hand.over, down: hand.down }; },
+    front: function () { var G = geometry(), best = -1, bz = 1e9; for (var i = 0; i < n; i++) { var z = project(cam, mulM(G.R, G.J[i]), 1, 1).z; if (z < bz) { bz = z; best = i; } } return best; },
     setDevices: function (k) { n = Math.max(1, Math.min(6, k)); kick(); }, setLate: function (a) { LATE = a.slice(); kick(); }, turnTo: function (i) { var step = Math.PI / 3; S.settle = { a: S.theta, b: Math.round(S.theta / step) * step - 0, t0: T }; kick(); } };
 }
 

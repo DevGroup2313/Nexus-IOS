@@ -6,8 +6,10 @@ NO LICENCE IS GRANTED. See LICENCE.txt.
 Each app file is built in the cloud from this repository and put on its
 **Releases** page (on the right of the repository's main page, or add
 `/releases/latest` to its address). Each new build replaces the files there.
-Nexus 0.1 is the first build to install: the app's look, its live 3D logo and
-sphere, its sounds and its keys, with the example home it shows. It runs on
+Nexus 0.2 is the second build to install: the app's look, its live 3D logo and
+sphere, its sounds and its keys, with the example home it shows. New in 0.2:
+the family's top bar, a side bar that folds away, an About card, and a sphere
+that answers the hand over the whole of its surface. It runs on
 the device alone and sends nothing anywhere.
 
 | App file | For | Repository |
