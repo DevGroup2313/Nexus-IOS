@@ -2326,9 +2326,11 @@ D.addEventListener("click",function(e){if(!e.isTrusted)return;var t=e.target;if(
 /* a raised key going down sounds as it moves (pointer, or Enter and Space on it); never for typing, never inside the sound choices (Listen
    must be heard alone), never the sound's own On and Off and Test keys. It never holds back the other sounds: a key's press is not counted
    as the last sound. Nexus's raised keys are its buttons, its swatches and its links. */
+/* An app's seal (data-nx-seal: Ingenium's, beside the family) neither ticks under the pointer nor taps as it goes down: it sounds as
+   Ingenium's seal on Home sounds (Ingenium's R176), with the Page set alone, as the press is let go (data-nx-sound="paper"). */
 var KEYSEL='button,[role="button"],.sw,a[href],summary,.count,.copy,.bar,.word,.fm,.hc',keyAt=0;
 function keyDown(k,e){if(!k||k.disabled||k.getAttribute("aria-disabled")==="true"||!allowed())return false;
-  if(k.closest("#nxSoundChoices,#introDoor,[data-snd-test],[data-snd-on]"))return false;
+  if(k.closest("#nxSoundChoices,#introDoor,[data-snd-test],[data-snd-on],[data-nx-seal]"))return false;
   var now=Date.now();if(now-keyAt<(ROLE_GAP.keys||35))return false;var L=lvl("keys");if(!(L>0))return false;keyAt=now;
   return sound(cfg.keys||DEF.keys,L);}
 D.addEventListener("pointerdown",function(e){if(!e.isTrusted||(e.button!=null&&e.button!==0))return;var t=e.target;if(!t||!t.closest)return;
@@ -2340,7 +2342,7 @@ D.addEventListener("keydown",function(e){if(!e.isTrusted||e.repeat||(e.key!=="En
    key drawn afresh under a pointer that has not moved was not touched, so it does not tick (Ingenium's keys stay where they are drawn) */
 var HOVERSEL='button,[role="button"],.sw,a[href],summary,.count,.copy,.bar,.word,.fm',hoverAt=0,lastHover=null,lastXY="";
 function hoverOn(k){if(!k||k.disabled||k.getAttribute("aria-disabled")==="true"||!allowed())return false;
-  if(k.closest("#nxSoundChoices,#introDoor,[data-snd-test],[data-snd-on]"))return false;
+  if(k.closest("#nxSoundChoices,#introDoor,[data-snd-test],[data-snd-on],[data-nx-seal]"))return false;
   var now=Date.now();if(now-hoverAt<(ROLE_GAP.hover||40))return false;var L=lvl("hover");if(!(L>0))return false;hoverAt=now;
   return sound(cfg.hover||DEF.hover,L);}
 D.addEventListener("pointerover",function(e){if(!e.isTrusted||e.pointerType==="touch")return;var t=e.target;if(!t||!t.closest)return;
@@ -2648,6 +2650,11 @@ W.NXSound={version:1,from:"Ingenium R176",
     seal.innerHTML = A.svg ? buildSvg(A.svg) : buildLayers(A.layers || [{ z: 0, src: A.src }]);
     var box = D.createElement("span"); box.className = "hx-seal nxf-lent"; box.style.width = box.style.height = size + "px";
     var k = D.createElement("button"); k.type = "button"; k.className = "r175-seal"; k.setAttribute("aria-label", name + "'s seal. Press it for fun.");
+    /* Her words (4 December 2026): "The Nexus file previews also does not have my apps' signature mechanical analogue clicking sounds and
+       heavy press feel and animation and sound when I click on the Ingenium's engine button. I want all of those added to them." In Ingenium,
+       pressing its seal on Home makes no tick and no tap; as the press is let go, the seal plays its flourish and Ingenium sounds its Page set,
+       the heavy thock of the pages (Ingenium's R176: the role "paper"). The seal here now sounds the same, through Nexus's own sound module. */
+    k.setAttribute("data-nx-sound", "paper"); k.setAttribute("data-nx-seal", "");
     var g = D.createElement("span"); g.className = "r175-glow"; g.setAttribute("aria-hidden", "true");
     var rp = D.createElement("span"); rp.className = "r175-ripple"; rp.setAttribute("aria-hidden", "true");
     var fx = D.createElement("span"); fx.className = "r175-fx"; fx.appendChild(seal);
