@@ -854,19 +854,19 @@ var Vis = (function () {
    fence is looked at every 2 milliseconds or more (a browser lets a page's timers run no more often than that, and less often after a few in a
    row), and some browsers say a fence is passed only some time after the chip has passed it; the time also held whatever the chip was doing
    before the drawing. So a drawing that took the chip a fraction of a millisecond was measured at several, a page that hardly used the chip
-   seemed to fill it, and the pace held every drawing slow and soft. Now, twice a second at most, a second fence is set just before the drawing,
+   seemed to fill it, and the pace held every drawing slow and soft. Now, once a second at most, a second fence is set just before the drawing,
    and the two are looked at together: the drawing's time is the time between them, which leaves out the browser's own delay and the work that
    came before. (When both are seen at the same look the time is nought, and when they are a look apart it is a whole look; over many drawings
    this comes out at the drawing's true time.) A measure that takes longer than 300 milliseconds is not kept; the pace's other measure, how
    often the browser shows a picture, then speaks for such a device. */
 var Gpu = (function () {
-  var ms = {}, iv = {}, at = {}, wait = {}, probed = {}, pend = {};
+  var ms = {}, iv = {}, at = {}, wait = {}, probed = {}, pend = {}, mt = {};
   function fence(gl, flush) { var f = null; try { f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); if (flush) gl.flush(); } catch (e) { f = null; } return f; }
   function drop(gl, f) { try { if (f) gl.deleteSync(f); } catch (e) {} }
-  /* just before a drawing, twice a second at most: the first fence (sent with the drawing, so the two go to the chip together) */
+  /* just before a drawing, once a second at most: the first fence (sent with the drawing, so the two go to the chip together) */
   function pre(gl, id) {
     if (pend[id]) { drop(gl, pend[id].f); pend[id] = null; }
-    var now = performance.now(); if (!gl || !gl.fenceSync || wait[id] || now - (probed[id] || 0) < 500) return;
+    var now = performance.now(); if (!gl || !gl.fenceSync || wait[id] || now - (probed[id] || 0) < 1000) return;
     var f = fence(gl, false); if (f) pend[id] = { f: f, t0: now };
   }
   function drew(gl, id) {
@@ -881,47 +881,64 @@ var Gpu = (function () {
       try { if (ta < 0 && gl.getSyncParameter(p.f, gl.SYNC_STATUS) === gl.SIGNALED) ta = t; if (tb < 0 && gl.getSyncParameter(f, gl.SYNC_STATUS) === gl.SIGNALED) tb = t; } catch (e) { bad = true; }
       if ((ta >= 0 && tb >= 0) || bad || t > 300) {
         drop(gl, p.f); drop(gl, f); wait[id] = 0;
-        if (!bad && ta >= 0 && tb >= 0) { var w = Math.max(0, tb - ta); ms[id] = ms[id] != null ? ms[id] * 0.5 + w * 0.5 : w; }
+        if (!bad && ta >= 0 && tb >= 0) { var w = Math.max(0, tb - ta); ms[id] = ms[id] != null ? ms[id] * 0.5 + w * 0.5 : w; mt[id] = performance.now(); }
         return;
       }
       setTimeout(look, 2);
     })();
   }
   function load() { var now = performance.now(), sum = 0; for (var id in ms) if (now - (at[id] || 0) < 1500) sum += ms[id] / Math.max(16.7, iv[id] || 1000); return sum; }
-  return { pre: pre, drew: drew, load: load, ms: function (id) { return ms[id] || 0; } };
+  /* whether the chip's time has been measured in the last five seconds (a browser without fences cannot say) */
+  function known() { var now = performance.now(); for (var id in mt) if (now - mt[id] < 5000) return true; return false; }
+  return { pre: pre, drew: drew, load: load, known: known, ms: function (id) { return ms[id] || 0; } };
 })();
 /* ---------------- the pace, sharp and smooth ----------------
    Her words (4 December 2026): "The sphere and logo still look blurry and move slowly on Nexus, please fix this." The rules above were made while
    each picture was traced ray by ray through every pixel. They held a moving drawing to 30 pictures a second under the hand and 20 by itself,
    at 1 to 1.5 pixels to each of the screen's points, so on a Retina screen (2 pixels to a point) a moving sphere or logo was drawn at half its
    sharpness, and its motion went in steps. The drawings are now shapes made once and lit once at each pixel, which the chip draws with little
-   work, so every page now begins at the screen's own sharpness (2 pixels to a point, or the screen's own where it has fewer) and draws as many
-   pictures as the screen shows, up to 60 a second, as Ingenium draws its own scenes under the hand. Only a device that cannot keep up steps
-   down, a step at a time: first fewer pictures (about 45, then 30 a second), then fewer pixels (1.5 and 1.25 to a point, then 1, as before), at
-   the last 20 and then 15 a second. It is a step behind when the browser shows its pictures late (on average a third later than its quickest,
-   more than 6 in 24 late, or fewer than about 22 a second on average: a screen or a battery saver that shows only 30 a second is not counted
-   as behind), or when the drawings fill more than 60 in a hundred of the chip's time; it comes back a step after three seconds
-   of keeping up (at least about 25 pictures a second) with the chip less than 30 in a hundred busy. A step it fell from waits 15 seconds before it
-   is tried again, then 30, a minute, two and so on, up to ten minutes. The pace is set in seconds, not in pictures, so a device that steps down shows the same motion in fewer steps, never more
-   slowly. Levels: 0 where every page begins, 1 to 6 slower. */
+   work, so every page now begins at the full sharpness and draws as many pictures as the screen shows, up to 60 a second, as Ingenium draws
+   its own scenes under the hand.
+   And again (her words, 4 December 2026, after that: "The spheres is a bit cleared and moving a bit faster but its still too blurry and lags a
+   bit, please continue working on fixing that"). Three faults of that first pace, found in it since. (1) The full sharpness stopped at 2 pixels
+   to a point, so on an iPhone, whose screen has 3, every drawing was stretched by half, and on a screen of 1 pixel to a point the fine gold
+   lines had nothing to smooth them; the full sharpness is now the screen's own, at least 2 and at most 3 (on a screen of 1 pixel to a point
+   each drawing is made at twice its size and the browser folds it down, so every pixel is the mean of four). (2) A screen shows its pictures
+   at fixed beats (60 a second on most), so a drawing can only move evenly at 60, 30, 20 or 15 a second; the first step down, meant as about
+   45, was in fact 30, so one late spell halved the smoothness. (3) Late pictures alone could take pixels away, even when the graphics chip was
+   not what made them late; fewer pixels then only blurred the drawing and made it no quicker.
+   Now: step 0, 60 pictures a second at the full sharpness; step 1, 30 a second, still at the full sharpness; steps 2 and 3, 30 a second at
+   three quarters and five eighths of it; step 4, 20 a second at half; step 5, 15 a second at five twelfths. The page goes down from step 0
+   only after two spells in a row of fewer than about 42 pictures a second (or half of them late), or of a chip more than 60 in a hundred
+   busy; below step 1 it goes down only for a chip that is that busy (or one whose time the browser cannot tell), never for late pictures
+   alone. It comes back a step after three seconds of keeping up with the chip less than 30 in a hundred busy; a step it fell from waits 15
+   seconds before it is tried again, then 30, a minute, two and so on, up to ten minutes. At rest (Still), the header's small logo goes on at
+   30 pictures a second, half the work, as nothing else is moving. The pace is set in seconds, not in pictures, so a device that steps down
+   shows the same motion in fewer steps, never more slowly. */
 var Pace = (function () {
-  var lvl = 0, gaps = [], span = 0, last = 0, at = 0, good = 0, fell = {}, hold = {},
-    GAP = [14, 20, 31, 31, 40, 49, 66], PIX = [2, 2, 2, 1.5, 1.25, 1, 0.85];   /* by level: the least time between two pictures (ms), the pixels to a point */
+  var lvl = 0, gaps = [], span = 0, last = 0, at = 0, good = 0, bad = 0, fell = {}, hold = {}, why = "",
+    GAP = [14, 31, 31, 31, 49, 66], PART = [1, 1, 0.75, 0.625, 0.5, 0.42], TOP = 5;   /* by step: the least time between two pictures (ms); the share of the full sharpness */
+  /* the full sharpness: the screen's own pixels to a point, at least 2 and at most 3 */
+  function full() { var d = W.devicePixelRatio || 1; return Math.min(3, Math.max(2, d)); }
   /* on: the drawing that asks has been drawing without a pause (its own last picture is kept), so the time since the last look is the time the
      browser took to show a picture, however long; after a pause it is not counted, nor in the page's first seconds, while its drawings are made */
   function tick(now, on) {
     if (now === last) return; var g = now - last; last = now;
     if (on && g > 0 && g < 2000 && now > 2500) { gaps.push(g); span += g; }
     if (gaps.length < 24 && !(gaps.length >= 4 && span > 1500)) return;   /* 24 pictures, or a second and a half of a device that shows few */
-    var a = 0, mn = 1e9, late = 0, i; for (i = 0; i < gaps.length; i++) { a += gaps[i]; mn = Math.min(mn, gaps[i]); } a /= gaps.length; span = 0;
-    for (i = 0; i < gaps.length; i++) if (gaps[i] > mn * 1.6) late++;
+    var a = 0, mn = 1e9, late = 0, n = gaps.length, i; for (i = 0; i < n; i++) { a += gaps[i]; mn = Math.min(mn, gaps[i]); } a /= n; span = 0;
+    for (i = 0; i < n; i++) if (gaps[i] > mn * 1.6) late++;
     gaps = [];
-    var ld = Gpu.load();   /* the drawings' share of the graphics chip's time (0 where the browser cannot tell) */
-    if ((a > Math.max(24, mn * 1.33) || a > 45 || late > 6 || ld > 0.6) && lvl < 6 && now - at > 1500) { fell[lvl] = now; hold[lvl] = Math.min(600000, hold[lvl] ? hold[lvl] * 2 : 15000); lvl++; at = now; good = 0; }
-    else if (lvl > 0 && late <= 2 && a < Math.min(40, Math.max(19, mn * 1.15)) && ld < 0.3 && !(fell[lvl - 1] && now - fell[lvl - 1] < hold[lvl - 1])) { if (++good >= 3 && now - at > 3000) { lvl--; at = now; good = 0; } }
-    else good = 0;
+    var ld = Gpu.load(), known = Gpu.known();   /* the drawings' share of the graphics chip's time; whether the browser can tell it */
+    var slow = a > Math.max(24, mn * 1.33) || a > 45 || late * 2 > n, busy = ld > 0.6;
+    var may = lvl === 0 ? (slow || busy) : (busy || (slow && !known));   /* below step 1, fewer pixels only for a full chip */
+    if (may && lvl < TOP) { if (++bad >= 2 && now - at > 1500) { fell[lvl] = now; hold[lvl] = Math.min(600000, hold[lvl] ? hold[lvl] * 2 : 15000); lvl++; at = now; good = 0; bad = 0; why = busy ? "chip" : "late"; } }
+    else { bad = 0;
+      if (lvl > 0 && late <= 2 && a < Math.min(40, Math.max(19, mn * 1.15)) && ld < 0.3 && !(fell[lvl - 1] && now - fell[lvl - 1] < hold[lvl - 1])) { if (++good >= 3 && now - at > 3000) { lvl--; at = now; good = 0; why = "back"; } }
+      else good = 0; }
   }
-  return { tick: tick, gap: function () { return W.__nxFull ? GAP[0] : GAP[lvl]; }, pix: function () { return W.__nxFull ? PIX[0] : PIX[lvl]; }, level: function () { return lvl; } };
+  return { tick: tick, full: full, gap: function () { return W.__nxFull ? GAP[0] : GAP[lvl]; }, pix: function () { return full() * (W.__nxFull ? 1 : PART[lvl]); },
+    level: function () { return lvl; }, why: function () { return why; } };
 })();
 var motion = function () { var m = D.documentElement.getAttribute("data-motion") || "full"; try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) m = "minimal"; } catch (e) {} return m; };
 
@@ -1728,18 +1745,19 @@ function Logo(cv, opt) {
      off the screen or inside a hidden page; with Motion: Still, one drawing and no more. At rest a large logo stops (the knot then stands as it
      was); a small one, as in the header, goes on moving, as Ingenium's seal goes on in its header (her words, 3 December 2026: "The header logo
      does not even move at all"). It costs little: the header's logo is 40 pixels across. Moving or still, a logo is drawn at the screen's own
-     sharpness (2 pixels to a point at most; fewer only on a device that falls behind). */
+     sharpness (the screen's own, at least 2 pixels to a point and at most 3; fewer only on a device whose chip is full). */
   function small() { var r = cv.getBoundingClientRect(); return r.width > 0 && r.width <= 72; }
   function frame(now) {
     raf = 0;
     if (!Vis.on(cv) || lost) { last = 0; seen = 0; return; }
     var sm_ = small(), quiet = Still.now(), rest = quiet && (!sm_ || D.hidden), m = motion(), noMove = m === "minimal";
     Pace.tick(now, !!last);
-    if (last && now - last < Pace.gap() && !rest) { raf = requestAnimationFrame(frame); return; }   /* as many pictures as the screen shows, up to 60 a second; fewer only on a device that falls behind (Pace) */
+    var gp = quiet && sm_ ? Math.max(31, Pace.gap()) : Pace.gap();   /* at rest the header's small logo goes on at 30 a second (Pace) */
+    if (last && now - last < gp && !rest) { raf = requestAnimationFrame(frame); return; }   /* as many pictures as the screen shows, up to 60 a second; fewer only on a device that falls behind (Pace) */
     /* the pace is set in seconds, not in drawings: a device that draws fewer pictures a second shows the same motion in fewer steps, never more
        slowly (up to a quarter of a second between two drawings; it was a twentieth, which slowed every motion on a device that drew slowly) */
     var dt = last ? Math.min(0.25, Math.max(0, (now - last) / 1000)) : 1 / 30, t = (now - T0) / 1000; last = now; seen += dt;
-    var crisp = sm_ || rest || noMove, r = cv.getBoundingClientRect(), dpr = Math.min(crisp ? 2 : Pace.pix(), W.devicePixelRatio || 1),
+    var crisp = sm_ || rest || noMove, r = cv.getBoundingClientRect(), dpr = crisp ? Pace.full() : Pace.pix(),
       cw = Math.max(8, Math.round(r.width * dpr)), ch = Math.max(8, Math.round(r.height * dpr));
     if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     if (noMove) { ty = tp = yaw = pitch = 0; }
@@ -1863,9 +1881,9 @@ function Sphere(cv, opt) {
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
   /* the heat (her words, 3 December 2026: "please make sure that the animations inside of Nexus does not overheat my devices and drain my battery
      slow down my devices"), and the sharpness (her words, 4 December 2026: "The sphere and logo still look blurry and move slowly on Nexus,
-     please fix this"): the sphere draws as many pictures as the screen shows, up to 60 a second, at the screen's own sharpness (2 pixels to a
-     point at most), as Ingenium draws its own scenes under the hand; only a device that falls behind draws fewer, or fewer pixels (Pace), and
-     never fewer than 85 in a hundred of its pixels (it once fell to half, which blurred it). It draws nothing while it is off the screen or in a
+     please fix this"): the sphere draws as many pictures as the screen shows, up to 60 a second, at the full sharpness (the screen's own, at
+     least 2 pixels to a point and at most 3), as Ingenium draws its own scenes under the hand; only a device that falls behind draws fewer,
+     and fewer pixels only where its graphics chip is full (Pace). It draws nothing while it is off the screen or in a
      hidden page, and nothing at all at rest (Still). */
   function frame(now) {
     raf = 0;
@@ -1897,7 +1915,7 @@ function Sphere(cv, opt) {
   function settleNow() { var step = Math.PI / 3, b = Math.round((S.theta - 0.0) / step) * step; S.thV = 0; S.settle = { a: S.theta, b: b, t0: T }; }
   function draw(crisp) {
     var r = cv.getBoundingClientRect(); if (r.width < 4) return;
-    var dpr = Math.min(crisp ? 2 : Pace.pix(), W.devicePixelRatio || 1), cw = Math.round(r.width * dpr), ch = Math.round(r.height * dpr);
+    var dpr = crisp ? Pace.full() : Pace.pix(), cw = Math.round(r.width * dpr), ch = Math.round(r.height * dpr);   /* the full sharpness, or the pace's share of it */
     if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     Gpu.pre(gl, "sphere");
     var G = geometry(), pal = D.documentElement.getAttribute("data-pal") || "lapis", nt = D.documentElement.getAttribute("data-mode") === "night";
