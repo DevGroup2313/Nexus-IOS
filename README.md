@@ -8,7 +8,7 @@ See LICENCE.txt.
 
 Nexus keeps a home's devices, backups, network and services safe in one place, on the home's own devices, and gives a family's businesses a side of their own, kept apart and joined only when its owner chooses. It is one of the apps of the Offline Project, with Ingenium, Phaistos and Clavis.
 
-The app is being built. This repository holds its logo now; the app's files will follow here.
+The app is being built. This repository holds its logo and its sounds now; the app's files will follow here.
 
 ## The logo
 
@@ -24,16 +24,17 @@ About once a minute while the app is in use, it turns by itself as a weighted th
 
 At the heart of the armillary sphere the knot turns steadily, as the engine at the heart of Ingenium's Home does, and the sphere's jewels go round it once in 74 seconds. The knot is seen close and in true perspective, its near side larger than its far side as it turns.
 
-The drawings are kept light: at most 30 pictures a second (20 while the sphere only turns by itself), at rest up to 2 pixels for each of the screen's own (the small logos always), and while they move 1, rising to 1.25 and then 1.5 only while the device shows every picture on time (a step that falls behind is left, and not tried again while the app is open), with fewer pictures a second, and at last 85 in a hundred of the pixels, on a device that falls behind, nothing drawn off the screen or in a hidden page, and nothing at all 30 seconds after the last touch (12 on a touch screen), or at once when the app is hidden. Every motion is timed in seconds, not in pictures, so a slower device shows the same motion in fewer steps, never more slowly. With Motion: Still, or the device's own Reduce motion, nothing moves, and a press only sounds its chime.
+The drawings are kept light: at most 30 pictures a second (20 while the sphere only turns by itself), at rest up to 2 pixels for each of the screen's own (the small logos always), and while they move 1, rising to 1.25 and then 1.5 only while the device shows every picture on time and the drawings use less than 14 in a hundred of the graphics chip's time (a step that falls behind is left, and not tried again while the app is open). Where the browser offers WebGL 2, the engine measures how long the graphics chip takes to finish each drawing. On a device that falls behind, or whose chip the drawings keep more than half busy, they step down: fewer pictures a second, then 85 in a hundred of the pixels, and last, only while the chip is still more than half busy, 70 in a hundred. Once the pictures come on time again and the drawings use less than 22 in a hundred of the chip's time, they step back up. Nothing is drawn off the screen or in a hidden page, and nothing at all 30 seconds after the last touch (12 on a touch screen), or at once when the app is hidden. Every motion is timed in seconds, not in pictures, so a slower device shows the same motion in fewer steps, never more slowly. With Motion: Still, or the device's own Reduce motion, nothing moves, and a press only makes its sound.
 
 | File | What it is |
 | --- | --- |
-| `src/nx3d.js` | The live 3D drawings: the knot (the logo) and the armillary sphere (the head of Home). WebGL; they rest when nobody is there. |
+| `src/nx3d.js` | The live 3D drawings: the knot (the logo) and the armillary sphere (the head of Home). WebGL; they rest when nobody is there. They make no sound of their own: they tell `src/nxsound.js` when they are pressed. |
+| `src/nxsound.js` | Nexus's sounds: Ingenium's sound module (its R176), carried over whole. `NXSound.play(kind)` plays one kind of sound; `NXSound.mount(box)` puts the Sound controls into a page. |
 | `art/logo/1024/knot-day.png`, `knot-night.png` | The logo, 1024 pixels, on nothing (transparent), by day and by night. |
 | `art/logo/128/knot-day.png`, `knot-night.png` | The logo, 128 pixels, for the browser tab and the top bar. |
 | `art/logo/1024/knot-plain-day.png`, `knot-plain-night.png` | The knot alone, without its heart. |
 | `art/logo/frames/knot-glisten-day.webp`, `-night.webp` | The glisten: 32 frames of 480 pixels in one strip. |
-| `art/logo/live.html` | The logo, live: it sways and turns as Ingenium's seal does, turns toward the pointer, glistens, and plays a flourish when pressed. Its Stone key shows the four stones in turn. |
+| `art/logo/live.html` | The logo, live: it sways and turns as Ingenium's seal does, turns toward the pointer, glistens, and plays a flourish when pressed. Under the pointer it lifts a little; pressed, it sinks and sounds as Ingenium's logo does. Its Stone key shows the four stones in turn. |
 | `src/famseal.js` | The family's seals as keys, each as its own app draws it: Ingenium's seal now, in its layers, with its own sway, tilt, press and flourishes, and nothing drawn round it. `NXFAM.mount(host, name, size)` puts one into a page; `NXFAM.add(name, seal)` adds any app made later. |
 | `tools/logo_art.js` | Paints the pictures above from `src/nx3d.js`. |
 
@@ -44,6 +45,12 @@ node tools/logo_art.js
 ```
 
 It needs Playwright's Chromium and, for the glisten strip, Python with Pillow.
+
+## Sound
+
+Nexus sounds as Ingenium sounds (the owner's words, 4 December 2026: "I want you to add the same sound and 3D animation from Ingenium for Nexus. I want full and exact parity."). `src/nxsound.js` is Ingenium's sound module (its R176) carried over whole: the same voices with the same names, the same level (0.55 unless changed), the same gaps between sounds, the same rules for when a sound may play, the same controls (On and Off, a volume named in words, More sound choices, Test the sounds) and the same panel of choices. Only the names of the places, its storage key (`nexus_sound_1`, kept on the device) and the keys it listens to are Nexus's own. Each sound is made on the device as it plays; nothing is recorded or fetched. A browser lets no page sound before it has been touched, so the sound wakes at the first touch or key.
+
+The logo pressed, or the knot or its stone at the heart of the sphere, makes the sound Ingenium makes for its logo (Page set). On the sphere, as on Ingenium's 3D heads, a jewel the pointer comes onto ticks (Key touch) and a jewel pressed taps (Key press). As Ingenium's logo does, the logo lifts a little under a mouse, sinks and draws in when pressed (in 0.08 seconds), and comes back in 0.35 seconds on Ingenium's own curve. Ingenium does not make the device vibrate, so Nexus does not either.
 
 ## The name
 

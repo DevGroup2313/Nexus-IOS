@@ -371,7 +371,9 @@ function hexLin(h) { h = h.replace("#", ""); var r = parseInt(h.slice(0, 2), 16)
 /* ---------------- WebGL ---------------- */
 var VS = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
 function makeGL(cv) {
-  var gl = null; try { gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: "low-power" }); } catch (e) {}
+  var gl = null, A = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: "low-power" };
+  try { gl = cv.getContext("webgl2", A); } catch (e) {}   /* WebGL 2 runs the same drawings and can tell when the chip has finished one (Gpu) */
+  if (!gl) try { gl = cv.getContext("webgl", A); } catch (e) {}
   return gl;
 }
 function program(gl, fs) {
@@ -444,33 +446,60 @@ var Vis = (function () {
    picture in a few at a sharper step and it goes back a step, and does not try that step again while the page is open. At rest every drawing is
    drawn once more at up to twice the pixels (2), and the small logos always are. Levels: -2 and -1 sharper, 0 where every page begins, 1 to 4
    slower. */
+/* ---------------- the graphics chip's time ----------------
+   Her words (4 December 2026): "The sphere is still really slow and lags my device". How often the browser shows a picture did not tell how
+   busy the graphics chip was (a browser can go on showing pictures on time while the chip, which the whole screen shares, is full), so each
+   drawing's time on the chip is now measured: after a drawing, a fence, looked at every few milliseconds until the chip has passed it (at most
+   two a second for each drawing). Its time, and how often it draws, give its share of the chip; the shares together are the page's load
+   (Gpu.load: 0.5 is half of the chip's time), and the pace keeps it under half (Pace). */
+var Gpu = (function () {
+  var ms = {}, iv = {}, at = {}, wait = {}, probed = {};
+  function drew(gl, id) {
+    var now = performance.now();
+    if (at[id]) { var d = Math.min(1000, now - at[id]); iv[id] = iv[id] ? iv[id] * 0.8 + d * 0.2 : d; } at[id] = now;
+    if (!gl || !gl.fenceSync || wait[id] || now - (probed[id] || 0) < 500) return;
+    var f = null; try { f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); } catch (e) { f = null; } if (!f) return;
+    wait[id] = 1; probed[id] = now;
+    (function look() {
+      var st = 0, t = performance.now() - now; try { st = gl.getSyncParameter(f, gl.SYNC_STATUS); } catch (e) { st = -1; }
+      if (st === gl.SIGNALED || st === -1 || t > 300) { try { gl.deleteSync(f); } catch (e) {} wait[id] = 0; if (st !== -1) ms[id] = ms[id] ? ms[id] * 0.5 + Math.min(t, 300) * 0.5 : Math.min(t, 300); return; }
+      setTimeout(look, 2);
+    })();
+  }
+  function load() { var now = performance.now(), sum = 0; for (var id in ms) if (now - (at[id] || 0) < 1500) sum += ms[id] / Math.max(16.7, iv[id] || 1000); return sum; }
+  return { drew: drew, load: load, ms: function (id) { return ms[id] || 0; } };
+})();
 var Pace = (function () {
   var lvl = 0, gaps = [], last = 0, at = 0, good = 0, fell = {},
-    RATE = [1, 1, 1, 0.8, 0.62, 0.45, 0.33], PIX = [1.5, 1.25, 1, 1, 1, 0.85, 0.85];   /* by level + 2 */
+    RATE = [1, 1, 1, 0.8, 0.62, 0.45, 0.33, 0.33], PIX = [1.5, 1.25, 1, 1, 1, 0.85, 0.85, 0.7];   /* by level + 2; level 5 only for a chip still more than half busy at level 4 */
   function tick(now) {
     if (now === last) return; if (last && now - last < 400 && now > 2500) gaps.push(now - last); last = now;   /* (not in the page's first seconds, while its drawings are made) */
     if (gaps.length < 24) return;
     var a = 0, mn = 1e9, late = 0, i; for (i = 0; i < gaps.length; i++) { a += gaps[i]; mn = Math.min(mn, gaps[i]); } a /= gaps.length;
     for (i = 0; i < gaps.length; i++) if (gaps[i] > mn * 1.6) late++;
     gaps = [];
-    if ((a > 36 || (lvl < 0 && late > 2)) && lvl < 4 && now - at > 1500) { if (lvl < 0) fell[lvl] = 1; lvl++; at = now; good = 0; }
-    else if (lvl > 0) { if (a < 22 && now - at > 3000) { lvl--; at = now; } }
-    else if (late === 0 && a < 19 && lvl > -2 && !fell[lvl - 1]) { if (++good >= 3 && now - at > 3000) { lvl--; at = now; good = 0; } }
+    var ld = Gpu.load();   /* the drawings' share of the graphics chip's time (0 where the browser cannot tell) */
+    if ((a > 36 || ld > 0.5 || (lvl < 0 && (late > 2 || ld > 0.3))) && (lvl < 4 || (lvl === 4 && ld > 0.5)) && now - at > 1500) { if (lvl < 0) fell[lvl] = 1; lvl++; at = now; good = 0; }
+    else if (lvl > 0) { if (a < 22 && ld < 0.22 && now - at > 3000) { lvl--; at = now; } }
+    else if (late === 0 && a < 19 && ld < 0.14 && lvl > -2 && !fell[lvl - 1]) { if (++good >= 3 && now - at > 3000) { lvl--; at = now; good = 0; } }
     else good = 0;
   }
   return { tick: tick, gap: function (ms) { return W.__nxFull ? ms : ms / RATE[lvl + 2]; }, pix: function () { return W.__nxFull ? 1.5 : PIX[lvl + 2]; }, level: function () { return lvl; } };
 })();
 var motion = function () { var m = D.documentElement.getAttribute("data-motion") || "full"; try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) m = "minimal"; } catch (e) {} return m; };
 
-/* ---------------- sound: a soft tick and a small chime, only after a press ---------------- */
-var Snd = (function () { var ac = null, on = true;
-  function ctx() { if (!ac) { try { ac = new (W.AudioContext || W.webkitAudioContext)(); } catch (e) { ac = null; } } return ac; }
-  function tone(f, dur, g, t0) { var c = ctx(); if (!c || !on) return; var o = c.createOscillator(), a = c.createGain(), t = c.currentTime + (t0 || 0); o.type = "sine"; o.frequency.value = f;
-    a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + 0.006); a.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(a); a.connect(c.destination); o.start(t); o.stop(t + dur + 0.02); }
-  return { tick: function () { tone(2400, 0.05, 0.025); tone(1200, 0.07, 0.012); }, chime: function () { tone(1318.5, 1.2, 0.03); tone(1975.5, 1.0, 0.018, 0.09); tone(2637, 0.8, 0.01, 0.18); },
-    /* the stone's own: higher and clearer, a struck crystal */
-    gem: function () { tone(2093, 0.9, 0.022); tone(3136, 0.75, 0.014, 0.07); tone(4186, 0.5, 0.008, 0.14); },
-    set: function (v) { on = !!v; }, on: function () { return on; } };
+/* ---------------- sound: Ingenium's own, through Nexus's sound module ----------------
+   Her words (4 December 2026): "I want you to add the same sound and 3D animation from Ingenium for Nexus. I want full and exact parity."
+   The engine makes no sound of its own: it tells the page's sound module (window.NXSound, nxsound.js: Ingenium's sound module, its R176,
+   carried over whole) what happened, as Ingenium's logo and its 3D heads tell Ingenium's: the logo, or the knot at the sphere's heart, or its
+   stone, pressed is the logo pressed (Ingenium plays Page set for it); on the sphere, as on Ingenium's 3D heads (its R290), a jewel the
+   pointer comes onto ticks (Key touch) and a jewel pressed taps (Key press). Where the page has no sound module, the engine is silent. */
+var Snd = (function () {
+  function S() { return W.NXSound || null; }
+  function play(r) { try { var s = S(); return !!(s && s.play(r)); } catch (e) { return false; } }
+  return { seal: function () { return play("paper"); }, key: function () { return play("keys"); }, hover: function () { return play("hover"); },
+    set: function (v) { try { var s = S(); if (s) s.set({ on: !!v }); } catch (e) {} },
+    on: function () { try { var s = S(); return s ? !!s.config().on : false; } catch (e) { return false; } } };
 })();
 
 /* ---------------- the weight: how the knot turns when it is pressed ----------------
@@ -489,15 +518,22 @@ var Snd = (function () { var ac = null, on = true;
    and after about 1.2 seconds nothing moves by more than a degree. */
 var TAU = Math.PI * 2;
 function Weight() {
-  var DUR = 1.1, WN = 10, ZN = 0.55, JWN = 13, JZ = 0.42, SWN = 7, SZ = 0.28, NA = 0.15, RA = 0.09, AREF = 131, VREF = 3 * TAU / DUR;
+  /* heavier (her words, 4 December 2026: "the logo doe snot feel heavy when I click on it"): pressed from rest, it first winds back about 8
+     degrees over 0.13 s (WU, WA: its lead goes back 0.17 of a radian), as a heavy thing does before it is thrown, and then goes round. Tried in a
+     simulation (scratch tools simw.js and simw3.js): the turn is all but done in 0.84 s (352 of its 360 degrees), the heart swings up to about 38
+     degrees against the gold, and after about 1.3 s nothing moves by more than a degree (1.15 s before; a softer spring, also tried, left it
+     swaying for 1.7 s, which would read as slow again) */
+  var DUR = 1.1, WU = 0.13, WA = 0.17, WN = 10, ZN = 0.55, JWN = 13, JZ = 0.42, SWN = 7, SZ = 0.28, NA = 0.15, RA = 0.09, AREF = 131, VREF = 3 * TAU / DUR;
   var K = WN * WN, C = 2 * ZN * WN, KJ = JWN * JWN, CJ = 2 * JZ * JWN, KS = SWN * SWN, CS = 2 * SZ * SWN;
-  var M = { pt: 0, th: 0, w: 0, acc: 0, nod: 0, nv: 0, roll: 0, rv: 0, ga: 0, gv: 0, l0: 0, l1: 0, lt: -99, last: -99 };
-  function lead(t) { var u = (t - M.lt) / DUR; if (u >= 1) return [M.l1, 0]; if (u <= 0) return [M.l0, 0]; var r = 1 - u; return [M.l0 + (M.l1 - M.l0) * (1 - r * r * r), (M.l1 - M.l0) * 3 * r * r / DUR]; }
+  var M = { pt: 0, th: 0, w: 0, acc: 0, nod: 0, nv: 0, roll: 0, rv: 0, ga: 0, gv: 0, l0: 0, l1: 0, lt: -99, last: -99, wu: 0, wa: 0 };
+  function lead(t) { var e = t - M.lt; if (e <= 0) return [M.l0, 0];
+    if (e < M.wu) { var q = e / M.wu * Math.PI / 2; return [M.l0 - M.wa * Math.sin(q), -M.wa * Math.PI / 2 / M.wu * Math.cos(q)]; }
+    var u = (e - M.wu) / DUR, a0 = M.l0 - M.wa; if (u >= 1) return [M.l1, 0]; var r = 1 - u; return [a0 + (M.l1 - a0) * (1 - r * r * r), (M.l1 - a0) * 3 * r * r / DUR]; }
   /* still once nothing moves by more than a quarter of a degree, which no eye can follow; it then rests exactly as it began */
-  function busy() { return M.pt - M.lt < DUR || Math.abs(M.th - M.l1) > 0.004 || Math.abs(M.w) > 0.02 || Math.abs(M.ga - M.th) > 0.005 || Math.abs(M.gv - M.w) > 0.03 ||
+  function busy() { return M.pt - M.lt < DUR + M.wu || Math.abs(M.th - M.l1) > 0.004 || Math.abs(M.w) > 0.02 || Math.abs(M.ga - M.th) > 0.005 || Math.abs(M.gv - M.w) > 0.03 ||
     Math.abs(M.nod) > 0.004 || Math.abs(M.nv) > 0.02 || Math.abs(M.roll) > 0.004 || Math.abs(M.rv) > 0.02; }
   /* a press (a second within a quarter of a second is the same press, as when the knot's own frame passes the press on) */
-  function press() { if (M.pt - M.last < 0.25) return false; M.last = M.pt; M.l0 = lead(M.pt)[0]; M.l1 += TAU; M.lt = M.pt; return true; }
+  function press() { if (M.pt - M.last < 0.25) return false; var b = busy(); M.last = M.pt; M.l0 = lead(M.pt)[0]; M.wu = b ? 0 : WU; M.wa = b ? 0 : WA; M.l1 += TAU; M.lt = M.pt; return true; }
   function step(dt) {
     if (!(dt > 0)) return; var n = Math.max(1, Math.ceil(dt * 240)), h = dt / n;
     for (var i = 0; i < n; i++) {
@@ -741,10 +777,12 @@ function fxStyle() {
 }
 function anim(el, k, o) { try { return el.animate(k, o); } catch (e) { return null; } }
 function Logo(cv, opt) {
+  if (!Logo.n) Logo.n = 0;
   opt = opt || {};
   var gl = makeGL(cv), P = null, raf = 0, T0 = performance.now(), yaw = 0, pitch = 0, ty = 0, tp = 0, sweep = -9, sweepT = -1, near = false, reach = false, lastKey = "", last = 0, seen = 0, lastPress = -1e9, sm = SealMotion(false), gfx = GemFx(), lastPose = null;
   if (!gl) return null;
   var PS = {};   /* its programs, one for each stone it has shown (while she chooses, the stone can change) */
+  var gid = "logo" + (++Logo.n);   /* its name for Gpu */
   try { P = PS[stoneOf(opt)] = program(gl, fsFor(LOGO_FS, stoneOf(opt))); } catch (e) { W.__nxWhy = String(e).slice(0, 400); return null; }
   /* when the browser takes its drawing back, it waits, and is made again when the browser gives it back */
   var lost = false;
@@ -777,7 +815,7 @@ function Logo(cv, opt) {
     gl.uniformMatrix3fv(P.u("uRot"), false, cols(R)); gl.uniform1f(P.u("uHeart"), heart ? 1 : 0); gl.uniform2f(P.u("uJw"), Math.cos(jw), Math.sin(jw)); gl.uniform4fv(P.u("uHs"), hs);
     gl.uniform1f(P.u("uSweep"), sw); gl.uniform3fv(P.u("uKey"), key); gl.uniform1f(P.u("uT"), t); gold(light);
     for (var i = 0; i < 8; i++) gl.uniform1f(P.u("uArcS[" + i + "]"), -1);
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); Gpu.drew(gl, gid);
   }
   /* the heat: at most 30 drawings a second (fewer when the page falls behind: Pace); nothing at all while it is off the screen or inside a hidden
      page; with Motion: Still, one drawing and no more. At rest a large logo stops (the knot then stands as it was); a small one, as in the
@@ -820,12 +858,12 @@ function Logo(cv, opt) {
   }
   /* a press (a second within a quarter of a second is the same press, as when the press on the knot passes on to the name beside it) */
   function press() {
-    var now = performance.now(); if (now - lastPress < 250) return ""; lastPress = now;
+    Snd.seal(); var now = performance.now(); if (now - lastPress < 250) return ""; lastPress = now;
     var name = sm.press(motion() === "minimal"); play(name, true); kick(); return name;
   }
   /* a press on the stone: its own turn, its light and its sparkles */
   function gemPress() {
-    var now = performance.now(); if (now - lastPress < 250) return ""; lastPress = now;
+    Snd.seal(); var now = performance.now(); if (now - lastPress < 250) return ""; lastPress = now;
     var name = sm.gem(motion() === "minimal"); gfx.burst((now - T0) / 1000); kick(); return name;
   }
   /* whether a press is on the stone: within its girdle as drawn (on a small logo, within 10 pixels of its middle, so a finger can find it) */
@@ -840,7 +878,21 @@ function Logo(cv, opt) {
     var d = Math.hypot(dx, dy), noMove = motion() === "minimal"; reach = d < R;
     if (reach && !noMove) { ty = Math.max(-0.45, Math.min(0.45, dx / R * 0.55)); tp = Math.max(-0.35, Math.min(0.35, dy / R * 0.45)); kick(); } else if (ty || tp) { ty = 0; tp = 0; kick(); }
     var inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; if (inside && !near && sweepT < 0 && !noMove) { sweepT = (performance.now() - T0) / 1000; kick(); } near = inside; }, { passive: true });
-  cv.addEventListener("click", function (e) { if (onGem(e)) { if (gemPress()) Snd.gem(); } else if (press()) Snd.chime(); if (opt.onPress) opt.onPress(); });
+  cv.addEventListener("click", function (e) { if (onGem(e)) gemPress(); else press(); if (opt.onPress) opt.onPress(); });
+  /* under the hand, as Ingenium's logo (its R104 and R175): under a mouse it lifts (by 2.5 in a hundred of its size); pressed, it sinks (by 5 in
+     a hundred) and draws in a little (to 0.96 of its size) in 0.08 s; let go, it comes back in 0.35 s on Ingenium's own curve
+     (cubic-bezier(.2,.8,.2,1)). None of it in Motion: Still. It turns toward the pointer in 3D as it is (as Ingenium's tilts to follow it). Her
+     words (4 December 2026): "the logo doe snot feel heavy when I click on it", and "I want full and exact parity". */
+  var hand = { over: false, down: false };
+  function seat() {
+    var m = motion() === "minimal", y = m ? 0 : (hand.down ? 5 : (hand.over ? -2.5 : 0)), k = !m && hand.down ? 0.96 : 1;
+    cv.style.transition = "transform " + (hand.down ? ".08s" : ".35s") + " cubic-bezier(.2,.8,.2,1)";
+    cv.style.transform = y || k !== 1 ? "translateY(" + y + "%) scale(" + k + ")" : "";
+  }
+  cv.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { hand.over = true; seat(); } });
+  cv.addEventListener("pointerleave", function () { hand.over = false; hand.down = false; seat(); });
+  cv.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse" || e.button === 0) { hand.down = true; seat(); } });
+  ["pointerup", "pointercancel"].forEach(function (k) { cv.addEventListener(k, function (e) { hand.down = false; if (e.pointerType !== "mouse") hand.over = false; seat(); }); });
   new MutationObserver(function () { if (look() !== lastKey) kick(); }).observe(D.documentElement, { attributes: true, attributeFilter: ["data-pal", "data-mode", "data-logo", "data-gold", "data-motion", "data-stone"] });
   W.addEventListener("resize", kick);
   Still.wake(kick); Vis.watch(cv, kick);
@@ -917,7 +969,7 @@ function Sphere(cv, opt) {
     /* the cage goes round with its jewels as the rooms go round the engine on Ingenium's Home (oxOrbit: once in 74 seconds, 105 in Calm, the
        same way round), and waits while a jewel is pointed at, as Ingenium's rooms do; a hand turns it faster, and it settles with a jewel to the front */
     if (S.drag) { }
-    else if (S.settle) { var u = Math.min(1, (T - S.settle.t0) / 0.7), e = 1 - Math.pow(1 - u, 3); S.theta = S.settle.a + (S.settle.b - S.settle.a) * e; if (u >= 1) { S.settle = null; Snd.tick(); } }
+    else if (S.settle) { var u = Math.min(1, (T - S.settle.t0) / 0.7), e = 1 - Math.pow(1 - u, 3); S.theta = S.settle.a + (S.settle.b - S.settle.a) * e; if (u >= 1) { S.settle = null; } }
     else if (Math.abs(S.thV) > 0.05) { S.theta += S.thV * dt; S.thV *= Math.pow(0.12, dt); if (Math.abs(S.thV) < 0.6) settleNow(); }
     else if (S.hi < 0) S.theta += auto * TAU / (m === "calm" ? 105 : 74) * dt;
     /* every pace here is set in seconds; the sphere sways a little as a whole, and the knot at its heart moves as the engine at the heart of
@@ -957,7 +1009,7 @@ function Sphere(cv, opt) {
       var jp = project(cam, mulM(G.R, G.J[w.i]), cw, ch), u = (T - w.t0) / 1.5;
       gl.uniform4f(P.u("uArc[" + s + "]"), k.x, ch - k.y, jp.x - k.x, (ch - jp.y) - (ch - k.y)); gl.uniform1f(P.u("uArcS[" + s + "]"), u);
     }
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); Gpu.drew(gl, "sphere");
     lastKey = pal + nt;
     if (opt.onDraw) opt.onDraw(screen(G), S);
   }
@@ -967,8 +1019,8 @@ function Sphere(cv, opt) {
   cv.addEventListener("pointermove", function (e) {
     var r = cv.getBoundingClientRect(); S.ptX = ((e.clientX - r.left) / r.width - 0.5) * 2; S.ptY = ((e.clientY - r.top) / r.height - 0.5) * 2; S.lastIn = performance.now();
     if (S.drag) { var dx = e.clientX - S.drag.x; if (Math.abs(dx) > 4) S.drag.moved = true; if (S.drag.moved) { var nv = S.drag.th + dx * 0.011; S.drag.v = (nv - S.theta) / 0.016; S.theta = nv; } kick(); return; }
-    var h = pick(e); S.hi = h && h.kind === "jewel" ? h.i : -1; S.hk = !!(h && (h.kind === "knot" || h.kind === "gem")); cv.style.cursor = h ? "pointer" : "grab"; if (opt.onHover) opt.onHover(h); kick(); });
-  cv.addEventListener("pointerdown", function (e) { S.drag = { x: e.clientX, th: S.theta, moved: false, v: 0 }; S.settle = null; S.thV = 0; try { cv.setPointerCapture(e.pointerId); } catch (x) {} kick(); });
+    var h = pick(e), hj = h && h.kind === "jewel" ? h.i : -1; if (hj >= 0 && hj !== S.hi && e.pointerType !== "touch") Snd.hover(); S.hi = hj; S.hk = !!(h && (h.kind === "knot" || h.kind === "gem")); cv.style.cursor = h ? "pointer" : "grab"; if (opt.onHover) opt.onHover(h); kick(); });
+  cv.addEventListener("pointerdown", function (e) { var h0 = pick(e); if (h0 && h0.kind === "jewel") Snd.key(); S.drag = { x: e.clientX, th: S.theta, moved: false, v: 0 }; S.settle = null; S.thV = 0; try { cv.setPointerCapture(e.pointerId); } catch (x) {} kick(); });
   cv.addEventListener("pointerup", function (e) {
     var d = S.drag; S.drag = null; if (!d) return;
     if (d.moved) { S.thV = Math.max(-9, Math.min(9, d.v)); if (Math.abs(S.thV) < 0.6) settleNow(); kick(); return; }
@@ -976,14 +1028,13 @@ function Sphere(cv, opt) {
     if (h && h.kind === "jewel") { select(h.i, true); }
     else if (h && h.kind === "gem") { gemPress(); if (opt.onGem) opt.onGem(); else if (opt.onKnot) opt.onKnot(); }
     else if (h && h.kind === "knot") { flourish(); if (opt.onKnot) opt.onKnot(); }
-    else { Snd.tick(); }
     kick(); });
   cv.addEventListener("keydown", function (e) { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); S.theta += (e.key === "ArrowLeft" ? -1 : 1) * Math.PI / 3; settleNow(); kick(); } if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flourish(); } });
-  function select(i, fromHead) { S.sel = i; wave(i, 3); Snd.tick(); if (fromHead && opt.onSelect) opt.onSelect(i); kick(); }
+  function select(i, fromHead) { S.sel = i; wave(i, 3); if (fromHead && opt.onSelect) opt.onSelect(i); kick(); }
   /* the knot's own flourish: one of Ingenium's, as the logo's (a second press within a quarter of a second is the same press) */
-  function flourish() { var now = performance.now(); if (now - lastPress < 250) return; lastPress = now; sm.press(motion() === "minimal"); S.thV = 7; Snd.chime(); kick(); }
+  function flourish() { Snd.seal(); var now = performance.now(); if (now - lastPress < 250) return; lastPress = now; sm.press(motion() === "minimal"); S.thV = 7; kick(); }
   /* the stone's own press: it turns, the light passes through it, it sparkles, and it sounds its own note */
-  function gemPress() { var now = performance.now(); if (now - lastPress < 250) return; lastPress = now; sm.gem(motion() === "minimal"); gfx.burst(T); Snd.gem(); kick(); }
+  function gemPress() { Snd.seal(); var now = performance.now(); if (now - lastPress < 250) return; lastPress = now; sm.gem(motion() === "minimal"); gfx.burst(T); kick(); }
   Still.wake(kick); Vis.watch(cv, kick);
   new MutationObserver(function () { kick(); }).observe(D.documentElement, { attributes: true, attributeFilter: ["data-pal", "data-mode", "data-motion", "data-gold", "data-stone"] });
   W.addEventListener("resize", kick);
@@ -993,5 +1044,5 @@ function Sphere(cv, opt) {
     setDevices: function (k) { n = Math.max(1, Math.min(6, k)); kick(); }, setLate: function (a) { LATE = a.slice(); kick(); }, turnTo: function (i) { var step = Math.PI / 3; S.settle = { a: S.theta, b: Math.round(S.theta / step) * step - 0, t0: T }; kick(); } };
 }
 
-W.NX3 = { Logo: Logo, Sphere: Sphere, Still: Still, Snd: Snd, PAL: PAL };
+W.NX3 = { Logo: Logo, Sphere: Sphere, Still: Still, Snd: Snd, PAL: PAL }; W.NX3.Gpu = Gpu; W.NX3.Pace = Pace;
 })();

@@ -12,9 +12,10 @@
 <body>
 <div style="display:grid;gap:18px;justify-items:center">
   <canvas id="logo" aria-label="Nexus's logo: the knot with its lapis heart. Press it and it plays a flourish."></canvas>
-  <p>It sways and turns as the seal of Ingenium does. Point at the knot and it turns to you; it glistens as you reach it. Press it, and it plays a flourish.</p>
+  <p>It sways and turns as the seal of Ingenium does. Point at the knot and it turns to you; it glistens as you reach it. Press it, and it plays a flourish. Under the pointer it lifts a little; pressed, it sinks and sounds as Ingenium's logo does.</p>
   <p><button id="mode">Night</button><button id="heart">The knot alone</button><button id="stone">Stone: Faceted ball</button></p>
 </div>
+<script src="../../src/nxsound.js"></script>
 <script src="../../src/nx3d.js"></script>
 <script>
   var H = document.documentElement, L = NX3.Logo(document.getElementById('logo'), { foc: 3.9, reach: 420 });
