@@ -321,12 +321,15 @@ function notice(text,el){var s=String(text==null?"":text).trim();if(!s||progress
 /* the room shown now: the one marked in the side */
 function current(){var b=D.querySelector('nav button[aria-current="page"]');return b?(b.getAttribute("data-room")||""):"";}
 
+/* Her words (4 December 2026): "The preview is still silent". A browser lets a page's sound start only inside a touch, a click or a key, and on a
+   touch screen a finger coming down is not yet such a touch: only its lifting is (pointerup, touchend). So the sound is woken at each of them
+   until it runs, and each time with one silent sample started inside the touch, which Safari and some tablets' browsers need besides the
+   waking itself (older Safari only, before). A sound held back by the device (an iPhone or iPad set to silent) cannot be woken by a page. */
 function wake(e){if(e&&e.isTrusted===false)return;gestured=true;gestureAt=Date.now();
   if(!cfg.on)return;
   var lv=ctxLive();
-  /* older Safari wakes only for a sound actually started inside the touch: one silent sample, once */
-  if(lv&&!W.AudioContext&&W.webkitAudioContext&&!wake.done){try{var c=lv.c,b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);(s.start||s.noteOn).call(s,0);wake.done=1;}catch(x){}}}
-["pointerdown","keydown","click"].forEach(function(t){D.addEventListener(t,wake,true);});
+  if(lv&&lv.c.state!=="running"){try{var c=lv.c,b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);(s.start||s.noteOn).call(s,0);}catch(x){}}}
+["pointerdown","pointerup","keydown","click"].forEach(function(t){D.addEventListener(t,wake,true);});
 try{D.addEventListener("touchend",wake,{capture:true,passive:true});}catch(e){D.addEventListener("touchend",wake,true);}
 
 D.addEventListener("click",function(e){if(!e.isTrusted)return;var t=e.target;if(!t||!t.closest)return;

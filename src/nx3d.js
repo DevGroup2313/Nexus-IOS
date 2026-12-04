@@ -86,8 +86,9 @@ var LIB = [
    inside from facet to facet and leaving where it can, its colour deepening the farther it runs (so the stone is deep at its edges and bright
    where the light comes back through its crown). Its pavilion is cut deeper than a diamond's (43 degrees, not 40.75), as sapphires are cut, so the
    light its crown lets in comes back out of it. The stone faces her, its table toward her, girdle 14.6 across from its middle (16.4 at its full beat, inside
-   the window of 16.8 at every angle it turns), its middle 3 toward her from the knot's plane. Every few seconds, and when pressed, a light passes
-   through it, as in Adamas; its sparkles are drawn after it (uSp). */
+   the window of 16.8 at every angle it turns), its middle 3 toward her from the knot's plane. A light passed through it every few seconds and when it
+   was pressed, as in Adamas, until she asked for it to go (4 December 2026: "I don't likw the greyish bright light that gets applied to the
+   sapphire when I click on it"): none passes now (uGF is always none). Its sparkles are drawn after it (uSp). */
 "const float RG=14.6,GZ=3.0,GT=0.31,GN=1.77;",
 "const vec4 G0=vec4(0.566406,0.824126,0.0,0.576296),G1=vec4(0.338603,0.930418,0.140254,0.482675),G2=vec4(0.643453,0.75471,0.127991,0.665116),G3=vec4(0.545493,0.75471,0.364487,0.665116),",
 "  G4=vec4(1.0,0.0,0.0,1.0),G5=vec4(0.92388,0.0,0.382683,1.0),G6=vec4(0.681998,-0.731354,0.0,0.690775),G7=vec4(0.681311,-0.71934,0.135521,0.70329),G8=vec4(0.577587,-0.71934,0.385932,0.70329);",
@@ -371,7 +372,7 @@ function hexLin(h) { h = h.replace("#", ""); var r = parseInt(h.slice(0, 2), 16)
 /* ---------------- WebGL ---------------- */
 var VS = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
 function makeGL(cv) {
-  var gl = null, A = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: "low-power" };
+  var gl = null, A = { alpha: true, premultipliedAlpha: true, antialias: true, depth: true, stencil: false, powerPreference: "low-power" };   /* the shapes (Mesh) need the depth of each pixel, and the chip smooths their edges */
   try { gl = cv.getContext("webgl2", A); } catch (e) {}   /* WebGL 2 runs the same drawings and can tell when the chip has finished one (Gpu) */
   if (!gl) try { gl = cv.getContext("webgl", A); } catch (e) {}
   return gl;
@@ -382,7 +383,7 @@ function program(gl, fs) {
   if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
   gl.useProgram(pr); var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  var U = {}; return { pr: pr, u: function (n) { return U[n] !== undefined ? U[n] : (U[n] = gl.getUniformLocation(pr, n)); } };
+  var U = {}; return { pr: pr, b: b, u: function (n) { return U[n] !== undefined ? U[n] : (U[n] = gl.getUniformLocation(pr, n)); } };
 }
 
 /* ---------------- the palettes, as the drawings need them (the page gives the same names its own colours) ---------------- */
@@ -623,20 +624,16 @@ var SWAY = [[0, -1], [0.5, 1], [1, -1]], LIFT = [[0, 0], [0.25, 1], [0.5, 0], [0
 /* home: the knot at the sphere's heart (it turns steadily, as the engine of Ingenium's Home does, and it never turns by itself: it is always
    turning); otherwise a logo */
 /* the stone's own (its press, as Adamas's stone answers one): it turns once round about its upright (1.3 s, on the curve of the ring of Ingenium's
-   seal), beats once, and a light passes through it (0.45 s), from a new side each time; the light passes by itself too, every 8 to 12 seconds */
-var GEMT = 1.3, FLASH = 0.45;
+   seal) and beats once. A light passed through it too, when pressed and every 8 to 12 seconds, until she asked for it to go (her words,
+   4 December 2026: "I don't likw the greyish bright light that gets applied to the sapphire when I click on it"); its sparkles stay */
+var GEMT = 1.3;
 function SealMotion(home) {
   var wt = Weight(), T = 0, sw = 1.75, eng = 0, ctr = 0, bt = 0, F = null, again = false, count = 0, prev = "", next = 40 + Math.random() * 30;
-  var G = null, fl = { t0: -99, a: 0, n: 0 }, nextFl = 5 + Math.random() * 4;
-  function flash() { fl.n++; fl.t0 = T; fl.a = (fl.n % 2 ? 0 : Math.PI) + ((fl.n * 0.6180339) % 1 - 0.5) * 1.9; nextFl = T + 8 + Math.random() * 4; }
-  /* the light passing: its direction, in the view's axes, and its strength (none: [0, 0, 1, 0]) */
-  function gf() {
-    var u = (T - fl.t0) / FLASH; if (u < 0 || u >= 1) return [0, 0, 1, 0];
-    var a = fl.a, e = EZ.io(u), A = [0.8 * Math.cos(a), 0.8 * Math.sin(a), 0.6], d = nrm([A[0] * (1 - 2 * e), A[1] * (1 - 2 * e), 0.6]);
-    return [d[0], d[1], d[2], Math.pow(Math.sin(Math.PI * u), 1.5)];
-  }
-  /* a press on the stone: "gem", or "still" (Motion: Still: the light passes, and nothing moves) */
-  function gem(noMove) { flash(); if (noMove) return "still"; if (!G) G = { t0: T, d: Math.random() < 0.5 ? -1 : 1 }; return "gem"; }
+  var G = null;
+  /* the light passing through the stone: none now, at her word (its direction, in the view's axes, and its strength: [0, 0, 1, 0] is none) */
+  function gf() { return [0, 0, 1, 0]; }
+  /* a press on the stone: "gem", or "still" (Motion: Still: nothing moves) */
+  function gem(noMove) { if (noMove) return "still"; if (!G) G = { t0: T, d: Math.random() < 0.5 ? -1 : 1 }; return "gem"; }
   /* the sway starts a quarter through, so the knot first faces her as it swings */
   var ORDER = ["spin", "pulse", "hop", "wobble", "twirl", "beat", "turn"].filter(function (n) { return !home || n !== "hop"; });
   /* how long each flourish lasts: its longest part */
@@ -660,7 +657,6 @@ function SealMotion(home) {
     if (F && (F.name === "turn" ? !wt.busy() : T - F.t0 >= LONG[F.name])) { F = null; if (again) { again = false; began = start(pick(), false); } }
     if (!home && !F && !wt.busy() && o.seen > 2 && T >= next) { began = start("turn", true); next = T + 55 + Math.random() * 10; }
     if (G && T - G.t0 >= GEMT) G = null;
-    if (o.seen > 1 && T >= nextFl) flash();
     return began;
   }
   /* a: how much of the weighted turn's lean and swing Motion allows (Full 1, Calm 0.5) */
@@ -686,8 +682,8 @@ function SealMotion(home) {
     }
     o.beat = 1 + Math.min(0.10, hb); return o;
   }
-  return { press: press, gem: gem, step: step, pose: pose, busy: function () { return !!F || wt.busy() || !!G || T - fl.t0 < FLASH; }, state: function () { return wt.s; },
-    playing: function () { return F ? F.name : (G ? "gem" : ""); }, soon: function (s) { next = T + s; }, flashSoon: function (s) { nextFl = T + s; } };
+  return { press: press, gem: gem, step: step, pose: pose, busy: function () { return !!F || wt.busy() || !!G; }, state: function () { return wt.s; },
+    playing: function () { return F ? F.name : (G ? "gem" : ""); }, soon: function (s) { next = T + s; }, flashSoon: function () {} };
 }
 
 /* ================= the stone's sparkles ================= */
@@ -766,6 +762,477 @@ function GemFx() {
   return { sprites: sprites, burst: function (t) { boostT = t; } };
 }
 
+/* ================= the drawings as solid shapes =================
+   Her words (4 December 2026): "fix the overheating issue on my device by the preview, its moving faster but it is still moving slow". Until now
+   each picture was found ray by ray: for every pixel the graphics chip felt its way along a ray toward the knot or the rings, up to 120 small
+   steps, and then felt round the point it found some 20 times more for its normal, its shade and its shadow. A sphere 560 by 520 pixels asked
+   millions of such steps for each picture, 20 or 30 pictures a second, and a modest tablet's chip was full, hot, and behind. Now the same
+   shapes, from the same measures (the loops' bars and their channel, the rings, the jewels, the stand), are made once, when the page opens, as
+   surfaces of small flat pieces, which any graphics chip draws with almost no work, and each pixel is lit once, by the same light and the same
+   gold, enamel, pearl and stone as before (the drawing's own lines of code). The shade in the hollows, which never changes on a rigid thing, is
+   worked out once for each point of a surface, by the measure the drawing used for it; the shadows, which change as the knot and the cage turn
+   in the light, are still found each time, as before, but only on the pixels the shapes cover. The stone is still traced inside, facet by facet,
+   as the Adamas stone is, on its own pixels. Edges are smoothed by the chip itself (multisampling). Where the chip cannot draw this way, the
+   drawing is traced as before. */
+var Mesh = (function () {
+  var GEO = {}, STAT = { ms: {} };   /* the shapes, made once for the page and shared by every drawing */
+  function clp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function wv(t) { t = clp(t, -1, 1); return t * (1.5 - 0.5 * t * t); }
+  function dwv(t) { return t <= -1 || t >= 1 ? 0 : 1.5 - 1.5 * t * t; }
+  function len3(x, y, z) { return Math.sqrt(x * x + y * y + z * z); }
+  function nz(v) { var l = len3(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+  var ID = function (v) { return v; };
+
+  /* ---- the knot's measures, as the drawing's (KH, KW, KT, KR, KC; THIN in the sphere) ---- */
+  var THICK = { H: 13.0, W: 12.0, T: 9.6, R: 7.8, C: 28.8 }, SLIM = { H: 9.5, W: 8.4, T: 6.8, R: 5.4, C: 28.8 };
+  function box2(wx, wy, bx, by, r) { var dx = Math.abs(wx) - bx + r, dy = Math.abs(wy) - by + r; return Math.sqrt(Math.max(dx, 0) * Math.max(dx, 0) + Math.max(dy, 0) * Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - r; }
+  function kBand(x, y, z, s, K) {
+    var qx = s > 0 ? x : y, qy = s > 0 ? y : x, ey = qy - clp(qy, -32, 32), dc = Math.sqrt(qx * qx + ey * ey) - K.C, wy = z + s * K.H * wv(x / K.C) * wv(y / K.C);
+    return Math.max(box2(dc, wy, K.W, K.T, K.R), -box2(dc, wy - K.T, 1.15, 1.35, 0.45)) * 0.84;
+  }
+  function knotD(x, y, z, K) { return Math.min(kBand(x, y, z, 1, K), kBand(x, y, z, -1, K)); }
+
+  /* ---- a shape in the making: its points (where, which way it faces, its shade in the hollows) and its triangles, each turned to face out ---- */
+  function Builder() {
+    var P = [], N = [], A = [], I = [];
+    function v(p, n, a) { P.push(p[0], p[1], p[2]); N.push(n[0], n[1], n[2]); A.push(a); return P.length / 3 - 1; }
+    function t(a, b, c) {
+      var ax = P[a * 3], ay = P[a * 3 + 1], az = P[a * 3 + 2], ux = P[b * 3] - ax, uy = P[b * 3 + 1] - ay, uz = P[b * 3 + 2] - az, vx = P[c * 3] - ax, vy = P[c * 3 + 1] - ay, vz = P[c * 3 + 2] - az;
+      var cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx;
+      if (cx * cx + cy * cy + cz * cz < 1e-26) return;   /* no area (at a pole) */
+      var nx = N[a * 3] + N[b * 3] + N[c * 3], ny = N[a * 3 + 1] + N[b * 3 + 1] + N[c * 3 + 1], nzz = N[a * 3 + 2] + N[b * 3 + 2] + N[c * 3 + 2];
+      if (cx * nx + cy * ny + cz * nzz < 0) I.push(a, c, b); else I.push(a, b, c);
+    }
+    function done() {
+      var n = P.length / 3, V = new Float32Array(n * 7);
+      for (var i = 0; i < n; i++) { V[i * 7] = P[i * 3]; V[i * 7 + 1] = P[i * 3 + 1]; V[i * 7 + 2] = P[i * 3 + 2]; V[i * 7 + 3] = N[i * 3]; V[i * 7 + 4] = N[i * 3 + 1]; V[i * 7 + 5] = N[i * 3 + 2]; V[i * 7 + 6] = A[i]; }
+      if (n > 65535) throw new Error("shape too large: " + n);
+      return { v: V, i: new Uint16Array(I), n: I.length, nv: n };
+    }
+    return { v: v, t: t, q: function (a, b, c, d) { t(a, b, c); t(a, c, d); }, done: done };
+  }
+  function grid(B, rows, wrapRows, wrapCols) {
+    var R = rows.length, C = rows[0].length;
+    for (var r = 0; r < (wrapRows ? R : R - 1); r++) { var a = rows[r], b = rows[(r + 1) % R];
+      for (var j = 0; j < (wrapCols ? C : C - 1); j++) { var j1 = (j + 1) % C; B.q(a[j], b[j], b[j1], a[j1]); } }
+  }
+
+  /* ---- the knot: each loop is its bar (a rounded oblong, KW across and KT deep, its corners rounded to KR, a channel 2.3 wide and 1.35 deep
+     along its crown) carried round its middle line (KC from an upright 64 long), rising over the other loop and dipping under it as the drawing's
+     own loops do (wv). Each point is where the drawing's measure is nought, and faces as the measure rises (its gradient), so the light falls
+     on it exactly as before ---- */
+  /* how finely the knot is made, for the size it is drawn at: s, a small logo (the header's); m, the logo on a page and the knot in the sphere;
+     l, a large picture (the app icons). nS and nA: steps along each straight and each round end of a loop; the rest: steps across its bar.
+     A graphics chip lights a shape in squares of four pixels, so pieces much smaller than that only waste its work. */
+  var LOD = { s: { nS: 14, nA: 26, arc: 4, top: 1, side: 1, bot: 2, chW: 1, chA: 2, chF: 1 }, m: { nS: 28, nA: 52, arc: 7, top: 2, side: 1, bot: 3, chW: 1, chA: 3, chF: 1 },
+    l: { nS: 40, nA: 72, arc: 12, top: 3, side: 2, bot: 4, chW: 2, chA: 5, chF: 2 } };
+  function section(K, L) {
+    var cx = K.W - K.R, cy = K.T - K.R, r = K.R, S = [], cur = [], H = Math.PI / 2, gw = 1.15, gc = 0.45, gx = gw - gc, gy = K.T - 0.9, gb = K.T - 1.35;
+    function pt(a, b, na, nb) { var l = cur[cur.length - 1]; if (l && Math.abs(l[0] - a) < 1e-9 && Math.abs(l[1] - b) < 1e-9) return; cur.push([a, b, na, nb]); }
+    function arc(ox, oy, rr, a0, a1, n, sg) { for (var i = 0; i <= n; i++) { var q = a0 + (a1 - a0) * i / n, c = Math.cos(q), s = Math.sin(q); pt(ox + rr * c, oy + rr * s, sg * c, sg * s); } }
+    function line(a0, b0, a1, b1, na, nb, n) { for (var i = 0; i <= n; i++) pt(a0 + (a1 - a0) * i / n, b0 + (b1 - b0) * i / n, na, nb); }
+    line(gw, K.T, cx, K.T, 0, 1, L.top); arc(cx, cy, r, H, 0, L.arc, 1); line(K.W, cy, K.W, -cy, 1, 0, L.side); arc(cx, -cy, r, 0, -H, L.arc, 1);
+    line(cx, -K.T, -cx, -K.T, 0, -1, L.bot); arc(-cx, -cy, r, -H, -2 * H, L.arc, 1); line(-K.W, -cy, -K.W, cy, -1, 0, L.side); arc(-cx, cy, r, -2 * H, -3 * H, L.arc, 1);
+    line(-cx, K.T, -gw, K.T, 0, 1, L.top); S.push(cur); cur = [];
+    /* the channel: its faces look into it */
+    line(-gw, K.T, -gw, gy, 1, 0, L.chW); arc(-gx, gy, gc, Math.PI, 1.5 * Math.PI, L.chA, -1); line(-gx, gb, gx, gb, 0, 1, L.chF); arc(gx, gy, gc, 1.5 * Math.PI, 2 * Math.PI, L.chA, -1);
+    line(gw, gy, gw, K.T, -1, 0, L.chW); S.push(cur);
+    return S;
+  }
+  function path(K, nS, nA) {
+    var out = [], i, a;
+    for (i = 0; i < nS; i++) out.push([K.C, -32 + 64 * i / nS, 1, 0]);
+    for (i = 0; i < nA; i++) { a = Math.PI * i / nA; out.push([K.C * Math.cos(a), 32 + K.C * Math.sin(a), Math.cos(a), Math.sin(a)]); }
+    for (i = 0; i < nS; i++) out.push([-K.C, 32 - 64 * i / nS, -1, 0]);
+    for (i = 0; i < nA; i++) { a = Math.PI + Math.PI * i / nA; out.push([K.C * Math.cos(a), -32 + K.C * Math.sin(a), Math.cos(a), Math.sin(a)]); }
+    return out;
+  }
+  function knot(K, ao, L) {
+    var B = Builder(), C = path(K, L.nS, L.nA), S = section(K, L);
+    [1, -1].forEach(function (s) {
+      S.forEach(function (strip) {
+        var rows = [];
+        C.forEach(function (c) {
+          var row = [];
+          strip.forEach(function (e) {
+            var qx = c[0] + e[0] * c[2], qy = c[1] + e[0] * c[3], x = s > 0 ? qx : qy, y = s > 0 ? qy : qx, nx = s > 0 ? c[2] : c[3], ny = s > 0 ? c[3] : c[2];
+            var X = x / K.C, Y = y / K.C, zc = -s * K.H * wv(X) * wv(Y), zx = -s * K.H * dwv(X) / K.C * wv(Y), zy = -s * K.H * wv(X) * dwv(Y) / K.C;
+            var p = [x, y, zc + e[1]], n = nz([e[2] * nx - e[3] * zx, e[2] * ny - e[3] * zy, e[3]]);
+            row.push(B.v(p, n, ao(p, n)));
+          });
+          rows.push(row);
+        });
+        grid(B, rows, true, false);
+      });
+    });
+    return B.done();
+  }
+  /* the logo's shade in the hollows, as its drawing measures it (two soundings, 2.4 and 8 from the surface) */
+  function aoLogo(p, n) {
+    var a = knotD(p[0] + n[0] * 2.4, p[1] + n[1] * 2.4, p[2] + n[2] * 2.4, THICK), b = knotD(p[0] + n[0] * 8, p[1] + n[1] * 8, p[2] + n[2] * 8, THICK);
+    return clp(0.5 + 0.5 * a / 2.4, 0, 1) * clp(0.6 + 0.4 * b / 8, 0, 1);
+  }
+  /* the sphere's (calcAO: four soundings, 0.014 to 0.14 from the surface, in the sphere's units) */
+  function calcAO(p, n, d) { var o = 0, s = 1; for (var i = 0; i < 4; i++) { var h = 0.014 + 0.042 * i; o += (h - d(p[0] + n[0] * h, p[1] + n[1] * h, p[2] + n[2] * h)) * s; s *= 0.6; } return clp(1 - 2.8 * o, 0, 1); }
+  var KSJ_ = 0.00729, RG_ = 14.6, GZ_ = 3.0, GS_ = 1.2;
+  /* in the sphere the knot's hollows are measured with the stone at its heart (at rest: the ball's, 0.98 of its girdle's radius) */
+  function aoSlim(p, n) { return calcAO([p[0] * KSJ_, p[1] * KSJ_, p[2] * KSJ_], n, function (x, y, z) { var X = x / KSJ_, Y = y / KSJ_, Z = z / KSJ_;
+    return Math.min(knotD(X, Y, Z, SLIM), len3(X, Y, Z - GZ_) - RG_ * GS_ * 0.98) * KSJ_; }); }
+
+  /* ---- the sphere's parts, by the drawing's measures (RC, RM, RH: the cage's, the meridian's and the horizon's radii) ---- */
+  var RC = 0.86, RM = 1.08, RH = 1.10, LAT = 40 * Math.PI / 180, EPS = 23.44 * Math.PI / 180, PA = [Math.cos(LAT), Math.sin(LAT), 0];
+  function band(x, y, z, R, w, t) { var dx = Math.abs(Math.sqrt(x * x + z * z) - R) - w, dy = Math.abs(y) - t; return Math.min(Math.max(dx, dy), 0) + Math.sqrt(Math.max(dx, 0) * Math.max(dx, 0) + Math.max(dy, 0) * Math.max(dy, 0)) - 0.006; }
+  function capD(p, a, b, r) { var pa = [p[0] - a[0], p[1] - a[1], p[2] - a[2]], ba = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], h = clp((pa[0] * ba[0] + pa[1] * ba[1] + pa[2] * ba[2]) / (ba[0] * ba[0] + ba[1] * ba[1] + ba[2] * ba[2]), 0, 1); return len3(pa[0] - ba[0] * h, pa[1] - ba[1] * h, pa[2] - ba[2] * h) - r; }
+  function smin(a, b, k) { var h = clp(0.5 + 0.5 * (b - a) / k, 0, 1); return b + (a - b) * h - k * h * (1 - h); }
+  function ell(x, y, z, rx, ry, rz) { var k0 = len3(x / rx, y / ry, z / rz), k1 = len3(x / (rx * rx), y / (ry * ry), z / (rz * rz)); return k0 * (k0 - 1) / Math.max(k1, 1e-5); }
+  function cone(qx, qy, h, r1, r2) {
+    var k1x = r2, k1y = h, k2x = r2 - r1, k2y = 2 * h, cax = qx - Math.min(qx, qy < 0 ? r1 : r2), cay = Math.abs(qy) - h;
+    var f = clp(((k1x - qx) * k2x + (k1y - qy) * k2y) / (k2x * k2x + k2y * k2y), 0, 1), cbx = qx - k1x + k2x * f, cby = qy - k1y + k2y * f, s = cbx < 0 && cay < 0 ? -1 : 1;
+    return s * Math.sqrt(Math.min(cax * cax + cay * cay, cbx * cbx + cby * cby));
+  }
+  function rcyl(qx, qy, R, h, rb) { var dx = qx - (R - rb), dy = Math.abs(qy) - (h - rb); return Math.min(Math.max(dx, dy), 0) + Math.sqrt(Math.max(dx, 0) * Math.max(dx, 0) + Math.max(dy, 0) * Math.max(dy, 0)) - rb; }
+  /* the stand, turned about the upright: r from it, at the height y */
+  function standD(r, y) {
+    var d = capD([r, y, 0], [0, -1.13, 0], [0, -1.52, 0], 0.028);
+    d = smin(d, Math.sqrt(r * r + (y + 1.25) * (y + 1.25)) - 0.058, 0.03); d = smin(d, ell(r, y + 1.40, 0, 0.045, 0.07, 0.045), 0.02);
+    d = smin(d, cone(r, y + 1.555, 0.045, 0.16, 0.035), 0.03); d = smin(d, ell(r, y + 1.60, 0, 0.34, 0.065, 0.34), 0.02);
+    return Math.min(d, rcyl(r, y + 1.635, 0.42, 0.024, 0.014));
+  }
+  function pivots(p) { var d = 1e5; [1, -1].forEach(function (s) { var a = [PA[0] * s, PA[1] * s, PA[2] * s];
+    d = Math.min(d, capD(p, [a[0] * (RC + 0.012), a[1] * (RC + 0.012), a[2] * (RC + 0.012)], [a[0] * (RM - 0.03), a[1] * (RM - 0.03), a[2] * (RM - 0.03)], 0.015),
+      len3(p[0] - a[0] * (RM - 0.032), p[1] - a[1] * (RM - 0.032), p[2] - a[2] * (RM - 0.032)) - 0.032); }); return d; }
+  /* the parts that stand still in the sphere's own axes: the meridian, the horizon, the pivots, the crown and the stand */
+  function fixedD(x, y, z) {
+    var d = Math.min(band(x, z, y, RM, 0.050, 0.019), band(x, y, z, RH, 0.098, 0.017), pivots([x, y, z]));
+    var cy = y - RM - 0.158, tr = Math.sqrt(x * x + cy * cy) - 0.052;
+    d = Math.min(d, len3(x, y - (RM + 0.07), z) - 0.042, Math.sqrt(tr * tr + z * z) - 0.013);
+    if (y < -1.0) d = Math.min(d, standD(Math.sqrt(x * x + z * z), y));
+    return d;
+  }
+  /* the jewels' places on the ecliptic, in its own axes: one every sixty degrees from 0.35 radians (as the drawing finds them) */
+  var JV = (function () { var v = [0.93937271, 0.34289781], out = []; for (var i = 0; i < 6; i++) { out.push([v[0] * RC, 0, v[1] * RC]); v = [0.5 * v[0] - 0.8660254 * v[1], 0.8660254 * v[0] + 0.5 * v[1]]; } return out; })();
+  var JR = 0.078;   /* a jewel's size at rest */
+  /* the ecliptic's axes in the cage's (the ecliptic is the cage's equator tipped by 23.44 degrees about its x) */
+  function e2c(q) { var c = Math.cos(EPS), s = Math.sin(EPS); return [q[0], q[1] * c - q[2] * s, q[1] * s + q[2] * c]; }
+  function c2e(q) { var c = Math.cos(EPS), s = Math.sin(EPS); return [q[0], q[1] * c + q[2] * s, -q[1] * s + q[2] * c]; }
+  /* the parts that turn with the cage, in its axes: its three rings, the ecliptic with its jewels and their collars, and the pivots (on its
+     upright, so the same in every turn) */
+  function cageD(x, y, z) {
+    var d = Math.min(band(x, y, z, RC, 0.030, 0.013), band(y, x, z, RC, 0.024, 0.011), band(x, z, y, RC, 0.024, 0.011));
+    var e = c2e([x, y, z]); d = Math.min(d, band(e[0], e[1], e[2], RC, 0.056, 0.015));
+    for (var i = 0; i < 6; i++) { var qx = e[0] - JV[i][0], qy = e[1], qz = e[2] - JV[i][2], tr = Math.sqrt(qx * qx + qz * qz) - JR * 0.97;
+      d = Math.min(d, len3(qx, qy, qz) - JR, Math.sqrt(tr * tr + qy * qy) - 0.0115); }
+    return Math.min(d, capD([x, y, z], [0, RC + 0.012, 0], [0, RM - 0.03, 0], 0.015), capD([x, y, z], [0, -RC - 0.012, 0], [0, -RM + 0.03, 0], 0.015));
+  }
+  /* a ring as the drawing's band: in its own axes flat about the upright (y), R from it, w on each side across and t up and down, its edges
+     rounded by 0.006; sw carries its own axes to the part's */
+  function ring(B, R, w, t, sw, ao, nU) {
+    var e = 0.006, S = [], H = Math.PI / 2, rows = [], i;
+    function arc(ox, oy, a0, a1, n) { for (var k = 0; k <= n; k++) { var q = a0 + (a1 - a0) * k / n; S.push([ox + e * Math.cos(q), oy + e * Math.sin(q), Math.cos(q), Math.sin(q)]); } }
+    function line(a0, b0, a1, b1, na, nb, n) { for (var k = 1; k < n; k++) S.push([a0 + (a1 - a0) * k / n, b0 + (b1 - b0) * k / n, na, nb]); }
+    arc(w, t, 0, H, 2); line(w, t + e, -w, t + e, 0, 1, 2); arc(-w, t, H, 2 * H, 2); line(-w - e, t, -w - e, -t, -1, 0, 1);
+    arc(-w, -t, 2 * H, 3 * H, 2); line(-w, -t - e, w, -t - e, 0, -1, 2); arc(w, -t, 3 * H, 4 * H, 2); line(w + e, -t, w + e, t, 1, 0, 1);
+    for (i = 0; i < nU; i++) { var f = 2 * Math.PI * i / nU, c = Math.cos(f), s = Math.sin(f), row = [];
+      S.forEach(function (q) { var p = sw([(R + q[0]) * c, q[1], (R + q[0]) * s]), n = sw([q[2] * c, q[3], q[2] * s]); row.push(B.v(p, n, ao(p, n))); });
+      rows.push(row); }
+    grid(B, rows, true, true);
+  }
+  /* a thing turned about an upright (its own y): prof, from its top to its bottom, [r, y, nr, ny]; sw turns it into the part's axes, off moves it */
+  function lathe(B, prof, nU, sw, ao, off) {
+    var rows = []; off = off || [0, 0, 0];
+    prof.forEach(function (q) { var row = []; for (var i = 0; i < nU; i++) { var f = 2 * Math.PI * i / nU, c = Math.cos(f), s = Math.sin(f), a = sw([q[0] * c, q[1], q[0] * s]), p = [a[0] + off[0], a[1] + off[1], a[2] + off[2]], n = nz(sw([q[2] * c, q[3], q[2] * s])); row.push(B.v(p, n, ao(p, n))); } rows.push(row); });
+    grid(B, rows, false, true);
+  }
+  function ballProf(r, y0, n) { var out = []; for (var i = 0; i <= n; i++) { var a = Math.PI * i / n; out.push([r * Math.sin(a), y0 + r * Math.cos(a), Math.sin(a), Math.cos(a)]); } return out; }
+  function torusProf(R, r, n) { var out = []; for (var i = 0; i <= n; i++) { var a = 2 * Math.PI * i / n; out.push([R + r * Math.cos(a), r * Math.sin(a), Math.cos(a), Math.sin(a)]); } return out; }
+  function capProf(y0, y1, r, n) { var out = [], i, a; for (i = 0; i <= n; i++) { a = Math.PI / 2 * i / n; out.push([r * Math.sin(a), y1 + r * Math.cos(a), Math.sin(a), Math.cos(a)]); }
+    for (i = 0; i <= n; i++) { a = Math.PI / 2 + Math.PI / 2 * i / n; out.push([r * Math.sin(a), y0 + r * Math.cos(a), Math.sin(a), Math.cos(a)]); } return out; }
+  /* the stand's outline: walked along where its measure is nought, from the top of its stem round to the middle of its foot, in small steps
+     (each brought back onto the outline by the measure), and faced as the measure rises. Where its parts meet in a crease (the plinth under the
+     domed base), the outline turns at once, and both sides of the crease are kept, so a flat face stays flat. Then only the points the outline
+     needs are kept: none of those left out lies more than 0.0003 from the line between two kept */
+  function standProf() {
+    var e = 1e-5, h = 0.0003, out = [], p = [0, -1.102], i, k;
+    function g(r, y) { var gx = standD(Math.abs(r + e), y) - standD(Math.abs(r - e), y), gy = standD(Math.abs(r), y + e) - standD(Math.abs(r), y - e), l = Math.sqrt(gx * gx + gy * gy) || 1; return [gx / l, gy / l]; }
+    function onto(q) { for (var j = 0; j < 6; j++) { var d = standD(Math.abs(q[0]), q[1]), n = g(q[0], q[1]); q = [q[0] - d * n[0], q[1] - d * n[1]]; } return q; }
+    p = onto(p); var n0 = g(p[0], p[1]);
+    out.push({ r: Math.max(0, p[0]), y: p[1], n: n0, crease: false });
+    for (i = 0; i < 20000; i++) {
+      var q = onto([p[0] + n0[1] * h, p[1] - n0[0] * h]), n1 = g(q[0], q[1]);
+      if (q[0] <= 0 && i > 10) { var f = p[0] / (p[0] - q[0]); out.push({ r: 0, y: p[1] + (q[1] - p[1]) * f, n: [0, -1], crease: false }); break; }
+      var turn = n0[0] * n1[0] + n0[1] * n1[1] < 0.9;   /* more than 26 degrees in one step: a crease */
+      if (turn) out[out.length - 1].crease = true;
+      out.push({ r: q[0], y: q[1], n: n1, crease: turn });
+      p = q; n0 = n1;
+    }
+    var keep = {}, segs = [], start = 0;
+    function dp(a, b) { var A = out[a], Bp = out[b], dx = Bp.r - A.r, dy = Bp.y - A.y, L = Math.sqrt(dx * dx + dy * dy) || 1e-9, worst = -1, wi = -1;
+      for (var j = a + 1; j < b; j++) { var d = Math.abs((out[j].r - A.r) * dy - (out[j].y - A.y) * dx) / L; if (d > worst) { worst = d; wi = j; } }
+      if (worst > 0.0003 && wi > 0) { keep[wi] = 1; dp(a, wi); dp(wi, b); } }
+    for (k = 0; k < out.length; k++) if (out[k].crease || k === out.length - 1) { keep[start] = keep[k] = 1; dp(start, k); start = k; }
+    var prof = [];
+    for (k = 0; k < out.length; k++) if (keep[k]) prof.push([out[k].r, out[k].y, out[k].n[0], out[k].n[1]]);
+    prof[0] = [0, prof[0][1], 0, 1];
+    return prof;
+  }
+  /* carries a thing standing on y to stand on the direction a */
+  function along(a) { var y = nz(a), t = Math.abs(y[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0], x = nz([t[1] * y[2] - t[2] * y[1], t[2] * y[0] - t[0] * y[2], t[0] * y[1] - t[1] * y[0]]), z = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
+    return function (v) { return [x[0] * v[0] + y[0] * v[1] + z[0] * v[2], x[1] * v[0] + y[1] * v[1] + z[1] * v[2], x[2] * v[0] + y[2] * v[1] + z[2] * v[2]]; }; }
+  function sphereParts() {
+    var aoF = function (p, n) { return calcAO(p, n, fixedD); }, aoC = function (p, n) { return calcAO(p, n, cageD); }, XZY = function (v) { return [v[0], v[2], v[1]]; };
+    var cage = Builder(); ring(cage, RC, 0.030, 0.013, ID, aoC, 192); ring(cage, RC, 0.024, 0.011, function (v) { return [v[1], v[0], v[2]]; }, aoC, 192); ring(cage, RC, 0.024, 0.011, XZY, aoC, 192);
+    var ecl = Builder(); ring(ecl, RC, 0.056, 0.015, ID, function (p, n) { return calcAO(e2c(p), e2c(n), cageD); }, 192);
+    var mer = Builder(); ring(mer, RM, 0.050, 0.019, XZY, aoF, 224);
+    var hor = Builder(); ring(hor, RH, 0.098, 0.017, ID, aoF, 224);
+    var fix = Builder();
+    [1, -1].forEach(function (s) { var sw = along([PA[0] * s, PA[1] * s, PA[2] * s]);
+      lathe(fix, capProf(RC + 0.012, RM - 0.03, 0.015, 3), 12, sw, aoF);
+      lathe(fix, ballProf(0.032, RM - 0.032, 8), 14, sw, aoF); });
+    lathe(fix, ballProf(0.042, RM + 0.07, 8), 16, ID, aoF);
+    lathe(fix, torusProf(0.052, 0.013, 8), 24, XZY, aoF, [0, RM + 0.158, 0]);
+    var st = Builder(); lathe(st, standProf(), 64, ID, aoF);
+    /* the jewels and their collars, each in its own place on the ecliptic (made about its own middle, for the drawing's light and its lapis) */
+    var jw = [], co = [];
+    JV.forEach(function (c) {
+      var aoJ = function (p, n) { return calcAO(e2c([p[0] + c[0], p[1] + c[1], p[2] + c[2]]), e2c(n), cageD); };
+      var b = Builder(); lathe(b, ballProf(JR, 0, 10), 18, ID, aoJ); jw.push(b.done());
+      var t = Builder(); lathe(t, torusProf(JR * 0.97, 0.0115, 8), 28, ID, aoJ); co.push(t.done());
+    });
+    return { cage: cage.done(), ecl: ecl.done(), mer: mer.done(), hor: hor.done(), fix: fix.done(), stand: st.done(), jw: jw, co: co };
+  }
+
+  /* ---- the stone as a solid with flat faces: each face is its own plane, cut down by all the others (the round stone's girdle, a true circle
+     in the drawing, as 96 faces just outside it). Only where it lies is taken from here: the light in it is traced from its planes as before ---- */
+  function planes(kind, C) {
+    function r45(n) { return [0.70710678 * (n[0] - n[2]), n[1], 0.70710678 * (n[0] + n[2])]; }
+    function eight(G, out) { var n = [G[0], G[1], G[2]]; for (var k = 0; k < 8; k++) { out.push([n[0], n[1], n[2], G[3]]); n = r45(n); } }
+    var out = [], i;
+    if (kind === 3) { out.push([0, 1, 0, C.RB], [0, -1, 0, C.RB]); for (i = 0; i <= 13; i++) eight(C["S" + i], out); }
+    else if (kind === 2) { out.push([0, 1, 0, C.GT], [0, -1, 0, C.BOT]); for (i = 0; i < 96; i++) { var a = 2 * Math.PI * (i + 0.5) / 96; out.push([Math.cos(a), 0, Math.sin(a), 1 / Math.cos(Math.PI / 96)]); }
+      ["G0", "G1", "G2", "G3", "B0", "B1", "B2", "B3", "B4", "B5"].forEach(function (k) { eight(C[k], out); }); }
+    else { out.push([0, 1, 0, C.GT]); for (i = 0; i <= 8; i++) eight(C["G" + i], out); }
+    return out;
+  }
+  function stone(kind, C) {
+    var B = Builder(), one = function () { return 1; };
+    if (kind === 1) {   /* the smooth dome: round from the front, HD deep on each side of its girdle (a little outside it, as the faces are flat) */
+      var prof = [], k = 1.004; for (var i = 0; i <= 32; i++) { var a = Math.PI * i / 32; prof.push([k * Math.sin(a), k * C.HD * Math.cos(a), Math.sin(a), Math.cos(a) / C.HD]); }
+      lathe(B, prof, 64, ID, one); return B.done();
+    }
+    var Pl = planes(kind, C);
+    Pl.forEach(function (pl, k) {
+      var n = [pl[0], pl[1], pl[2]], o = [n[0] * pl[3], n[1] * pl[3], n[2] * pl[3]], t = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+      var u = nz([t[1] * n[2] - t[2] * n[1], t[2] * n[0] - t[0] * n[2], t[0] * n[1] - t[1] * n[0]]), v = [n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]];
+      var poly = [[-3, -3], [3, -3], [3, 3], [-3, 3]].map(function (s) { return [o[0] + u[0] * s[0] + v[0] * s[1], o[1] + u[1] * s[0] + v[1] * s[1], o[2] + u[2] * s[0] + v[2] * s[1]]; });
+      for (var j = 0; j < Pl.length && poly.length; j++) { if (j === k) continue; var q = Pl[j], res = [];
+        for (var m = 0; m < poly.length; m++) { var A = poly[m], Bq = poly[(m + 1) % poly.length], da = A[0] * q[0] + A[1] * q[1] + A[2] * q[2] - q[3], db = Bq[0] * q[0] + Bq[1] * q[1] + Bq[2] * q[2] - q[3];
+          if (da <= 1e-9) res.push(A);
+          if ((da < -1e-9 && db > 1e-9) || (da > 1e-9 && db < -1e-9)) { var f = da / (da - db); res.push([A[0] + (Bq[0] - A[0]) * f, A[1] + (Bq[1] - A[1]) * f, A[2] + (Bq[2] - A[2]) * f]); } }
+        poly = res; }
+      if (poly.length < 3) return;
+      var ids = poly.map(function (p) { return B.v(p, n, 1); });
+      for (var z = 1; z + 1 < ids.length; z++) B.t(ids[0], ids[z], ids[z + 1]);
+    });
+    return B.done();
+  }
+  /* the stone's measures, read from the drawing's own code, so the two never differ */
+  function stoneConsts() {
+    var C = {}, re = /\b([GBS]\d+)=vec4\(([^)]*)\)/g, m;
+    while ((m = re.exec(LIB))) C[m[1]] = m[2].split(",").map(Number);
+    function f(k) { var x = new RegExp("\\b" + k + "=([0-9.]+)").exec(LIB); return x ? +x[1] : NaN; }
+    C.RB = f("RB"); C.GT = f("GT"); C.BOT = f("BOT"); C.HD = f("HD");
+    return C;
+  }
+  function geo(k) {
+    if (GEO[k]) return GEO[k];
+    var t0 = performance.now();
+    if (k.indexOf("knot_") === 0) GEO[k] = knot(THICK, aoLogo, LOD[k.slice(5)]);
+    else if (k === "slim") GEO[k] = knot(SLIM, aoSlim, LOD.m);
+    else if (k === "sphere") GEO[k] = sphereParts();
+    else { var kind = +k.slice(5); GEO[k] = stone(kind === 4 ? 3 : kind, GEO.C || (GEO.C = stoneConsts())); }
+    STAT.ms[k] = Math.round(performance.now() - t0);
+    return GEO[k];
+  }
+
+  /* ---- the programs ----
+     The shadows (how much of the key light reaches a point past the rest of the gold) change as the knot and the cage turn, so they are found
+     for each picture, by the drawing's own search along the light; but once for each point of a shape (in its vertex program), and only for
+     the points that face her, not for every pixel: a piece of a shape takes the shadows of its corners, blended. */
+  function vsm(head, shadow) { return head + "\n" + [
+    "attribute vec3 aP;attribute vec3 aN;attribute float aO;",
+    "uniform mat3 uM;uniform vec3 uT3;uniform float uS,uLS,uGrow;uniform vec2 uZ;",
+    "varying vec3 vW,vN,vL;varying float vO,vSh;",
+    /* uGrow widens a ring about its upright (a jewel's collar, as its jewel grows), keeping its own thickness */
+    "void main(){vec3 a=aP;if(uGrow!=0.0)a+=uGrow*normalize(vec3(aP.x,0.0,aP.z)+vec3(1e-7,0.0,0.0));",
+    "  vec3 w=uM*(a*uS)+uT3;vW=w;vN=uM*aN;vL=a*uLS;vO=aO;vec3 v=w-uCP;float z=dot(v,uCF);",
+    "  gl_Position=vec4(2.0*uFoc*dot(v,uCR)*uRes.y/uRes.x,2.0*uFoc*dot(v,uCU),uZ.x*z+uZ.y,z);",
+    "  vSh=1.0;if(dot(normalize(vN),normalize(v))<0.3){" + shadow + "}}"].join("\n"); }
+  /* the stone's: no shadow, and only what placing it needs */
+  var VSG = ["attribute vec3 aP;attribute vec3 aN;attribute float aO;",
+    "uniform mat3 uM;uniform vec3 uT3;uniform float uS,uLS,uGrow;uniform vec2 uZ;uniform vec2 uRes;uniform float uFoc;uniform vec3 uCP,uCF,uCR,uCU;",
+    "varying vec3 vW,vN,vL;varying float vO,vSh;",
+    "void main(){vec3 w=uM*(aP*uS)+uT3;vW=w;vN=uM*aN;vL=aP*uLS;vO=aO;vSh=1.0;vec3 v=w-uCP;float z=dot(v,uCF);",
+    "  gl_Position=vec4(2.0*uFoc*dot(v,uCR)*uRes.y/uRes.x,2.0*uFoc*dot(v,uCU),uZ.x*z+uZ.y,z);}"].join("\n");
+  var VSQ = "attribute vec2 aQ;void main(){gl_Position=vec4(aQ,0.0,1.0);}";
+  var VAR = "varying vec3 vW,vN,vL;varying float vO,vSh;\n";
+  function between(s, a, b) { var i = s.indexOf(a), j = s.indexOf(b, i + 1); if (i < 0 || j < 0) throw new Error("mesh: the drawing's code has changed"); return s.slice(i, j); }
+  /* the sphere's own code (its parts, their shadows and their colours), all but the stone's colouring (drawn on its own) */
+  function armBody() { return between(ARM_FS, "uniform mat3 uRot,uCage", "void main(){").split("\n").filter(function (l) { return l.indexOf("gemShade") < 0; }).join("\n"); }
+  var VS = {
+    logo: function () { return vsm(LIB + "\nuniform mat3 uRot;\nvec3 g2w(vec3 g){return g;}\n" + between(LOGO_FS, "float shadow(", "void main(){"),
+      "vec3 Ls=normalize(vec3(uKey.x*0.7,uKey.y*0.7,uKey.z+0.55));vec3 Lw=uCR*Ls.x-uCU*Ls.y-uCF*Ls.z;vSh=shadow(a*uLS+normalize(aN)*0.4,Lw*uRot);"); },
+    arm: function (k) { return vsm("#define THIN\n" + fsFor(LIB + "\n" + armBody(), k),
+      "vec3 Ls=normalize(vec3(uKey.x*0.8,uKey.y*0.8,uKey.z+0.35));vec3 Lw=uCR*Ls.x-uCU*Ls.y-uCF*Ls.z;vSh=sshadow(w*uRot+(normalize(vN)*uRot)*0.003,Lw*uRot);"); }
+  };
+  var FS = {
+    logo: function () { return LIB + "\n" + VAR + "uniform mat3 uRot;\nvec3 g2w(vec3 g){return g;}\n" +
+      "void main(){vec3 rdW=normalize(vW-uCP);vec3 nW=normalize(vN);float ao=vO*(0.56+0.44*vSh);gl_FragColor=vec4(fin(gold(nW,rdW,0.05,ao)),1.0);}"; },
+    gemLogo: function (k) { return fsFor(LIB, k) + "\n" + VAR + "uniform mat3 uRot;uniform vec2 uJw;uniform vec4 uHs;\nvec3 g2w(vec3 g){return uRot*gdirI(g,uJw,uHs);}\n" +
+      "void main(){vec3 rdW=normalize(vW-uCP);gl_FragColor=vec4(fin(gemShade(vL,gdir(rdW*uRot,uJw,uHs))),1.0);}"; },
+    arm: function (k) { return "#define THIN\n" + fsFor(LIB + "\n" + VAR + armBody() + "\nuniform float uId;\n" +
+      "void main(){vec3 rdW=normalize(vW-uCP);vec3 nW=normalize(vN);float ao=vO*(0.56+0.44*vSh);" +
+      "vec3 col=shade(vW*uRot,nW,rdW,uId,vL,ao);col*=1.0-0.16*smoothstep(5.0,6.7,length(vW-uCP));gl_FragColor=vec4(fin(col),1.0);}", k); },
+    gemArm: function (k) { return fsFor(LIB, k) + "\n" + VAR + "uniform mat3 uRot,uKR;uniform vec2 uKJ;uniform vec4 uKH;\nvec3 g2w(vec3 g){return uRot*(uKR*gdirI(g,uKJ,uKH));}\n" +
+      "void main(){vec3 rdW=normalize(vW-uCP);vec3 col=gemShade(vL,gdir((rdW*uRot)*uKR,uKJ,uKH));col*=1.0-0.16*smoothstep(5.0,6.7,length(vW-uCP));gl_FragColor=vec4(fin(col),1.0);}"; },
+    /* the shadow on the desk below the sphere, soft, and by night a quiet light behind it (the drawing's own lines) */
+    bg: function () { return LIB + "\nuniform vec3 uFoot;\nvec3 g2w(vec3 g){return g;}\nvoid main(){vec2 fc=gl_FragCoord.xy;vec2 uv=(fc-0.5*uRes)/uRes.y;vec3 rdW=rayD(uv);\n" +
+      between(ARM_FS, "  vec4 bg=vec4(0.0);", "  vec4 o=vec4(0.0);") + "  gl_FragColor=bg;}"; },
+    /* the stone's sparkles, over all: Ingenium's star */
+    spark: function () { return LIB + "\nuniform vec4 uSp[4];\nvec3 g2w(vec3 g){return g;}\nvoid main(){vec2 fc=gl_FragCoord.xy;vec4 r=vec4(0.0);" +
+      "for(int i=0;i<4;i++){vec4 s=uSp[i];if(s.z>0.003){float v=clamp(star(fc-s.xy,s.w)*s.z,0.0,1.0);r=vec4(vec3(1.0,0.985,0.96)*v,v)+r*(1.0-v);}}gl_FragColor=r;}"; }
+  };
+  function compile(gl, vs, fs, attrs) {
+    function sh(t, s) { var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; }
+    var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
+    attrs.forEach(function (a, i) { gl.bindAttribLocation(pr, i, a); }); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+    var U = {}; return { pr: pr, u: function (n) { return U[n] !== undefined ? U[n] : (U[n] = gl.getUniformLocation(pr, n)); } };
+  }
+
+  /* ---- one drawing's own: its programs and its shapes on the chip ---- */
+  function ctx(gl) {
+    if (!gl || W.__nxRay) return null;
+    try { if (!gl.getContextAttributes().depth) return null; } catch (e) { return null; }
+    var PR = {}, BUF = {}, quad = null;
+    function prog(k, arg) {
+      var key = k + (arg === undefined ? "" : arg);
+      if (PR[key] === undefined) {
+        try { PR[key] = k === "bg" || k === "spark" ? compile(gl, VSQ, FS[k](), ["aQ"]) : compile(gl, VS[k] ? VS[k](arg) : VSG, FS[k](arg), ["aP", "aN", "aO"]); }
+        catch (e) { W.__nxWhy = "mesh " + key + ": " + String(e).slice(0, 600); PR[key] = null; }
+      }
+      return PR[key];
+    }
+    function buf(key, g) {
+      if (!BUF[key]) { var vb = gl.createBuffer(), ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, g.v, gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.i, gl.STATIC_DRAW); BUF[key] = { vb: vb, ib: ib, n: g.n }; }
+      return BUF[key];
+    }
+    function draw(b) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, b.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.ib);
+      gl.enableVertexAttribArray(0); gl.enableVertexAttribArray(1); gl.enableVertexAttribArray(2);
+      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 12); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 28, 24);
+      gl.drawElements(gl.TRIANGLES, b.n, gl.UNSIGNED_SHORT, 0);
+    }
+    function full() {
+      if (!quad) { quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); }
+      gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2); gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    /* the camera and the light, as the drawing sets them; zn, zf: how near and how far the shapes can be */
+    function look(P, cam, cw, ch, ratio, pal, nt, key, sw, t, light, zn, zf) {
+      gl.useProgram(P.pr); setCam(gl, P, cam, cw, ch, ratio); setLook(gl, P, pal, nt);
+      gl.uniform3fv(P.u("uKey"), key); gl.uniform1f(P.u("uSweep"), sw); gl.uniform1f(P.u("uT"), t); gl.uniform1f(P.u("uCon"), 1); gl.uniform1f(P.u("uLift"), light ? 0.1 : 0);
+      gl.uniform4fv(P.u("uGF"), [0, 0, 1, 0]); gl.uniform2f(P.u("uZ"), (zf + zn) / (zf - zn), -2 * zf * zn / (zf - zn));
+    }
+    function place(P, M, s, T, ls, grow) {
+      var d = M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]) - M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0]) + M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0]);
+      gl.frontFace(d < 0 ? gl.CW : gl.CCW); gl.uniformMatrix3fv(P.u("uM"), false, cols(M)); gl.uniform1f(P.u("uS"), s); gl.uniform3fv(P.u("uT3"), T || [0, 0, 0]); gl.uniform1f(P.u("uLS"), ls === undefined ? 1 : ls); gl.uniform1f(P.u("uGrow"), grow || 0); }
+    function begin(cw, ch) {
+      gl.viewport(0, 0, cw, ch); gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.frontFace(gl.CCW);
+    }
+    function sparks(sp, cw, ch) {
+      if (!sp) return; var any = false; for (var i = 0; i < 4; i++) if (sp[i * 4 + 2] > 0.003) any = true; if (!any) return;
+      var P = prog("spark"); if (!P) return;
+      gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(P.pr); gl.uniform2f(P.u("uRes"), cw, ch); gl.uniform4fv(P.u("uSp"), sp); full(); gl.disable(gl.BLEND);
+    }
+    /* the stone's own turn against the gold, as axes (the drawing's gdirI) */
+    function gemAxes(jw, hs) {
+      var jc = Math.cos(jw), js = Math.sin(jw);
+      function gI(g) { var q = [g[0], -g[2], g[1]]; q = [hs[2] * q[0] + hs[3] * q[1], -hs[3] * q[0] + hs[2] * q[1], q[2]]; return [jc * q[0] + js * q[2], q[1], -js * q[0] + jc * q[2]]; }
+      return [gI([1, 0, 0]), gI([0, 1, 0]), gI([0, 0, 1])];
+    }
+    return {
+      /* whether this drawing can be drawn this way for a stone (its programs made now, so a chip that cannot is known at once) */
+      ready: function (kind, sphere) {
+        try { return !!(sphere ? prog("arm", kind) && prog("gemArm", kind) && prog("bg") : prog("logo") && prog("gemLogo", kind)) && !!(geo(sphere ? "sphere" : "knot_m") && geo("stone" + kind) && (!sphere || geo("slim"))); }
+        catch (e) { W.__nxWhy = "mesh: " + String(e).slice(0, 600); return false; }
+      },
+      /* the logo: R, its turn; jw and hs, the heart's turn and motion; c, the camera (with the knot's zoom in its lens) */
+      logo: function (cw, ch, ratio, c, R, jw, hs, key, sw, t, pal, nt, heart, light, sp, kind) {
+        if (gl.isContextLost()) return false;
+        var PK = prog("logo"), PG = heart ? prog("gemLogo", kind) : null;
+        if (!PK || (heart && !PG)) return false;
+        begin(cw, ch);
+        look(PK, c, cw, ch, ratio, pal, nt, key, sw, t, light, 270, 490); gl.uniformMatrix3fv(PK.u("uRot"), false, cols(R));
+        var lv = cw <= 160 ? "s" : cw <= 720 ? "m" : "l";
+        place(PK, R, 1); draw(buf("knot_" + lv, geo("knot_" + lv)));
+        if (heart) {
+          look(PG, c, cw, ch, ratio, pal, nt, key, sw, t, light, 270, 490);
+          gl.uniformMatrix3fv(PG.u("uRot"), false, cols(R)); gl.uniform2f(PG.u("uJw"), Math.cos(jw), Math.sin(jw)); gl.uniform4fv(PG.u("uHs"), hs);
+          place(PG, mm(R, gemAxes(jw, hs)), RG * hs[1], mulM(R, [0, 0, GZ + hs[0]])); draw(buf("stone" + kind, geo("stone" + kind)));
+        }
+        sparks(sp, cw, ch);
+        return true;
+      },
+      /* the sphere: G, its parts' axes (R, C, E); OK, jw and hk: the knot at its heart (its turn, the stone's turn and motion); ks: the knot's size
+         there and zoom its share of it; JA: the jewels' four numbers each (size, chosen, pointed at, late); n: how many jewels; foot: the stand's foot */
+      sphere: function (cw, ch, ratio, cam, G, OK, jw, hk, ks, zoom, key, pal, nt, light, t, JA, n, foot, sp, kind) {
+        if (gl.isContextLost()) return false;
+        var PA_ = prog("arm", kind), PG = prog("gemArm", kind), PB = prog("bg");
+        if (!PA_ || !PG || !PB) return false;
+        var S = geo("sphere"), i;
+        begin(cw, ch);
+        /* the desk's shadow and the night's light, behind everything */
+        gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.useProgram(PB.pr); setCam(gl, PB, cam, cw, ch, ratio); setLook(gl, PB, pal, nt); gl.uniform3fv(PB.u("uFoot"), foot); full();
+        gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+        look(PA_, cam, cw, ch, ratio, pal, nt, key, -9, t, light, 3.4, 8.0);
+        gl.uniformMatrix3fv(PA_.u("uRot"), false, cols(G.R)); gl.uniformMatrix3fv(PA_.u("uCage"), false, cols(G.C)); gl.uniformMatrix3fv(PA_.u("uEcl"), false, cols(G.E));
+        gl.uniformMatrix3fv(PA_.u("uKR"), false, cols(OK)); gl.uniform2f(PA_.u("uKJ"), Math.cos(jw), Math.sin(jw)); gl.uniform4fv(PA_.u("uKH"), hk); gl.uniform1f(PA_.u("uKZ"), zoom);
+        gl.uniform4fv(PA_.u("uJA"), JA);
+        var RCg = mm(G.R, G.C), RE = mm(G.R, G.E), RK = mm(G.R, OK);
+        gl.uniform1f(PA_.u("uId"), 1); place(PA_, RCg, 1); draw(buf("cage", S.cage));
+        place(PA_, G.R, 1); draw(buf("fix", S.fix));
+        for (i = 0; i < 6; i++) { var js = JA[i * 4], at = mulM(RE, JV[i]);
+          gl.uniform1f(PA_.u("uId"), 1); place(PA_, RE, 1, at, 1, i < n ? (js - JR) * 0.97 : 0);
+          /* a place with no device: the drawing's collar about a jewel of no size is a bead of gold */
+          if (i >= n) { place(PA_, RE, (js * 0.97 + 0.0115) / JR, at, 1); draw(buf("jw" + i, S.jw[i])); continue; }
+          draw(buf("co" + i, S.co[i]));
+          gl.uniform1f(PA_.u("uId"), 10 + i); place(PA_, RE, js / JR, at, js / JR); draw(buf("jw" + i, S.jw[i])); }
+        gl.uniform1f(PA_.u("uId"), 3); place(PA_, RE, 1); draw(buf("ecl", S.ecl));
+        gl.uniform1f(PA_.u("uId"), 2); place(PA_, G.R, 1); draw(buf("mer", S.mer));
+        gl.uniform1f(PA_.u("uId"), 4); draw(buf("hor", S.hor));
+        gl.uniform1f(PA_.u("uId"), 7); draw(buf("stand", S.stand));
+        /* the knot at the heart, and its stone */
+        gl.uniform1f(PA_.u("uId"), 6); place(PA_, RK, ks); draw(buf("slim", geo("slim")));
+        look(PG, cam, cw, ch, ratio, pal, nt, key, -9, t, light, 3.4, 8.0);
+        gl.uniformMatrix3fv(PG.u("uRot"), false, cols(G.R)); gl.uniformMatrix3fv(PG.u("uKR"), false, cols(OK)); gl.uniform2f(PG.u("uKJ"), Math.cos(jw), Math.sin(jw)); gl.uniform4fv(PG.u("uKH"), hk);
+        place(PG, mm(RK, gemAxes(jw, hk)), RG * hk[1] * ks, mulM(RK, [0, 0, (GZ + hk[0]) * ks])); draw(buf("stone" + kind, geo("stone" + kind)));
+        sparks(sp, cw, ch);
+        return true;
+      }
+    };
+  }
+  /* the traced drawing, after shapes were drawn in the same canvas: its one square again, and the chip's settings as it wants them */
+  function flat(gl, P) {
+    if (!P || !P.b) return;
+    gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.disableVertexAttribArray(1); gl.disableVertexAttribArray(2);
+    gl.bindBuffer(gl.ARRAY_BUFFER, P.b); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  }
+  return { ctx: ctx, geo: geo, flat: flat, stats: function () { var v = {}; for (var k in GEO) if (GEO[k] && GEO[k].nv) v[k] = GEO[k].nv; return { ms: STAT.ms, verts: v }; } };
+})();
+
 /* ================= the logo ================= */
 /* the box the logo hops in (R175's hop), with nothing else in it: put into the page once */
 var fxDone = false;
@@ -783,11 +1250,13 @@ function Logo(cv, opt) {
   if (!gl) return null;
   var PS = {};   /* its programs, one for each stone it has shown (while she chooses, the stone can change) */
   var gid = "logo" + (++Logo.n);   /* its name for Gpu */
-  try { P = PS[stoneOf(opt)] = program(gl, fsFor(LOGO_FS, stoneOf(opt))); } catch (e) { W.__nxWhy = String(e).slice(0, 400); return null; }
+  var MX = Mesh.ctx(gl); if (MX && !MX.ready(stoneOf(opt), false)) MX = null;   /* the shapes (Mesh); the traced drawing only where the chip cannot draw them */
+  if (!MX) try { P = PS[stoneOf(opt)] = program(gl, fsFor(LOGO_FS, stoneOf(opt))); } catch (e) { W.__nxWhy = String(e).slice(0, 400); return null; }
   /* when the browser takes its drawing back, it waits, and is made again when the browser gives it back */
   var lost = false;
   cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); lost = true; }, false);
-  cv.addEventListener("webglcontextrestored", function () { lost = false; PS = {}; try { P = PS[stoneOf(opt)] = program(gl, fsFor(LOGO_FS, stoneOf(opt))); } catch (e) { return; } last = 0; kick(); }, false);
+  cv.addEventListener("webglcontextrestored", function () { lost = false; PS = {}; P = null; MX = Mesh.ctx(gl); if (MX && !MX.ready(stoneOf(opt), false)) MX = null;
+    if (!MX) try { P = PS[stoneOf(opt)] = program(gl, fsFor(LOGO_FS, stoneOf(opt))); } catch (e) { return; } last = 0; kick(); }, false);
   function prog(k) { if (!PS[k]) { try { PS[k] = program(gl, fsFor(LOGO_FS, k)); } catch (e) { W.__nxWhy = String(e).slice(0, 400); PS[k] = P; } } return PS[k]; }
   /* the camera: as close as a hand holds a jewel (380 of the knot's units away, where it stood at 620), its lens widened so the knot fills the
      frame as before. Up close the near side of the knot is larger than the far side as it turns, as it is for a real thing; from far off it
@@ -807,9 +1276,11 @@ function Logo(cv, opt) {
      the app accordingly": the logo is drawn in the sphere's deeper gold (the room of stronger contrast), and in its lighter gold when Gold: Light is chosen */
   function gold(light) { gl.uniform1f(P.u("uCon"), 1); gl.uniform1f(P.u("uLift"), light ? 0.1 : 0); }
   /* hs: the heart's lift, size and turn (hsOf); zoom: the whole knot's size (the camera's lens draws in, so the knot never leaves its bound) */
-  /* gf: the light passing through the stone (gf in SealMotion); sp: its sparkles (GemFx) */
+  /* gf: the light passing through the stone (gf in SealMotion: none now); sp: its sparkles (GemFx) */
   function render(cw, ch, ratio, R, jw, hs, zoom, key, sw, t, pal, nt, heart, light, gf, sp, stone) {
-    var c = zcam(zoom); P = prog(stone === undefined ? stoneOf(opt) : stone); if (!P || gl.isContextLost()) return;
+    var c = zcam(zoom), k = stone === undefined ? stoneOf(opt) : stone;
+    if (MX && MX.logo(cw, ch, ratio, c, R, jw, hs, key, sw, t, pal, nt, heart, light, sp, k)) { Gpu.drew(gl, gid); return; }
+    P = prog(k); if (!P || gl.isContextLost()) return; Mesh.flat(gl, P);
     gl.viewport(0, 0, cw, ch); gl.useProgram(P.pr); setCam(gl, P, c, cw, ch, ratio); setLook(gl, P, pal, nt);
     gl.uniform4fv(P.u("uGF"), gf || [0, 0, 1, 0]); gl.uniform4fv(P.u("uSp"), sp || NOSP);
     gl.uniformMatrix3fv(P.u("uRot"), false, cols(R)); gl.uniform1f(P.u("uHeart"), heart ? 1 : 0); gl.uniform2f(P.u("uJw"), Math.cos(jw), Math.sin(jw)); gl.uniform4fv(P.u("uHs"), hs);
@@ -861,7 +1332,7 @@ function Logo(cv, opt) {
     Snd.seal(); var now = performance.now(); if (now - lastPress < 250) return ""; lastPress = now;
     var name = sm.press(motion() === "minimal"); play(name, true); kick(); return name;
   }
-  /* a press on the stone: its own turn, its light and its sparkles */
+  /* a press on the stone: its own turn and its sparkles */
   function gemPress() {
     Snd.seal(); var now = performance.now(); if (now - lastPress < 250) return ""; lastPress = now;
     var name = sm.gem(motion() === "minimal"); gfx.burst((now - T0) / 1000); kick(); return name;
@@ -907,7 +1378,7 @@ function Logo(cv, opt) {
   }
   /* the turn worked out in advance, for filming it: n states, dt seconds apart, from a press at the start */
   function film(n, dt) { var w = Weight(), out = []; w.press(); for (var i = 0; i < n; i++) { w.step(dt); var M = w.s; out.push({ yaw: M.th, nod: M.nod, roll: M.roll, jw: M.ga - M.th }); } return out; }
-  return { kick: kick, still: still, film: film, glisten: function () { sweepT = (performance.now() - T0) / 1000; kick(); }, flourish: press, gem: gemPress, state: function () { return sm.state(); }, seal: sm };
+  return { mesh: function () { return !!MX; }, kick: kick, still: still, film: film, glisten: function () { sweepT = (performance.now() - T0) / 1000; kick(); }, flourish: press, gem: gemPress, state: function () { return sm.state(); }, seal: sm };
 }
 
 /* ================= the armillary sphere ================= */
@@ -916,11 +1387,13 @@ function Sphere(cv, opt) {
   var gl = makeGL(cv), P = null;
   if (!gl) return null;
   var PS = {};   /* its programs, one for each stone it has shown */
-  try { P = PS[stoneOf(opt)] = program(gl, "#define THIN\n" + fsFor(ARM_FS, stoneOf(opt))); } catch (e) { W.__nxWhy = String(e).slice(0, 600); return null; }
+  var MX = Mesh.ctx(gl); if (MX && !MX.ready(stoneOf(opt), true)) MX = null;   /* the shapes (Mesh); the traced drawing only where the chip cannot draw them */
+  if (!MX) try { P = PS[stoneOf(opt)] = program(gl, "#define THIN\n" + fsFor(ARM_FS, stoneOf(opt))); } catch (e) { W.__nxWhy = String(e).slice(0, 600); return null; }
   /* when the browser takes its drawing back (it may, when a device runs short), it waits, and is made again when the browser gives it back */
   var lost = false;
   cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); lost = true; }, false);
-  cv.addEventListener("webglcontextrestored", function () { lost = false; PS = {}; try { P = PS[stoneOf(opt)] = program(gl, "#define THIN\n" + fsFor(ARM_FS, stoneOf(opt))); } catch (e) { return; } last = 0; kick(); }, false);
+  cv.addEventListener("webglcontextrestored", function () { lost = false; PS = {}; P = null; MX = Mesh.ctx(gl); if (MX && !MX.ready(stoneOf(opt), true)) MX = null;
+    if (!MX) try { P = PS[stoneOf(opt)] = program(gl, "#define THIN\n" + fsFor(ARM_FS, stoneOf(opt))); } catch (e) { return; } last = 0; kick(); }, false);
   function prog(k) { if (!PS[k]) { try { PS[k] = program(gl, "#define THIN\n" + fsFor(ARM_FS, k)); } catch (e) { W.__nxWhy = String(e).slice(0, 600); PS[k] = P; } } return PS[k]; }
   var cam = camera([0, 0.62, 5.6], [0, -0.22, 0], 1.72);
   var S = { yaw: -0.52, pitch: 0, ty: 0, tp: 0, theta: 0, thV: 0, settle: null, hk: false, fl: 0, sweep: -9, sweepT: -1, hi: -1, sel: -1, drag: null, over: false, ptX: 0, ptY: 0, lastIn: 0 };
@@ -931,7 +1404,7 @@ function Sphere(cv, opt) {
   function cageM(th) { var c = Math.cos(th), s = Math.sin(th), x = ad(sc(X0, c), sc(Z0, s)), z = ad(sc(X0, -s), sc(Z0, c)); return [x, PA, z]; }
   function eclM(C) { var x = C[0], y = ad(sc(C[1], Math.cos(EPS)), sc(C[2], Math.sin(EPS))), z = ad(sc(C[1], -Math.sin(EPS)), sc(C[2], Math.cos(EPS))); return [x, y, z]; }
   function jewels(E) { var out = []; for (var i = 0; i < 6; i++) { var a = i * Math.PI / 3 + 0.35; out.push(sc(ad(sc(E[0], Math.cos(a)), sc(E[2], Math.sin(a))), 0.86)); } return out; }
-  var n = opt.devices || 6;
+  var n = opt.devices || 6, JA4 = new Float32Array(24);   /* the jewels' four numbers each, for the shapes */
   function geometry() {
     var R = rotYX(S.yaw + S.ty * 0.55, S.pitch + S.tp * 0.16), C = cageM(S.theta), E = eclM(C), J = jewels(E);
     return { R: R, C: C, E: E, J: J };
@@ -990,13 +1463,18 @@ function Sphere(cv, opt) {
     var dpr = Math.min(crisp ? 2 : Pace.pix(), W.devicePixelRatio || 1), cw = Math.round(r.width * dpr), ch = Math.round(r.height * dpr);
     if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     var G = geometry(), pal = D.documentElement.getAttribute("data-pal") || "lapis", nt = D.documentElement.getAttribute("data-mode") === "night";
-    var kind = stoneOf(opt); P = prog(kind);
+    var kind = stoneOf(opt), o = sm.pose(amp(), motion() === "minimal"), OK = orient(o), hk = hsOf(o); hk[1] *= GS;
+    /* the stone's sparkles */
+    var kl = keyLight(S.ty * 0.9, S.tp * 0.9), gw = gemW(mm(G.R, OK), KSJ * o.zoom, o, GS);
+    var sp = gfx.sprites(T, gw, cam, cw, ch, v2w(cam, kl), o.gf[3] > 0 ? { d: v2w(cam, o.gf), w: o.gf[3] } : null, gw.r * project(cam, gw.mid(), cw, ch).s, motion() !== "minimal", SPK[kind]);
+    for (var j = 0; j < 6; j++) { JA4[j * 4] = j < n ? 0.078 + 0.012 * JH[j] : 0.0001; JA4[j * 4 + 1] = JS[j]; JA4[j * 4 + 2] = JH[j]; JA4[j * 4 + 3] = LATE[j] || 0; }
+    if (MX && MX.sphere(cw, ch, dpr, cam, G, OK, o.jw, hk, KSJ * o.zoom, o.zoom, kl, pal, nt, D.documentElement.getAttribute("data-gold") === "light", T, JA4, n, mulM(G.R, [0, -1.66, 0]), sp, kind)) {
+      Gpu.drew(gl, "sphere"); lastKey = pal + nt; if (opt.onDraw) opt.onDraw(screen(G), S); return; }
+    P = prog(kind); if (!P || gl.isContextLost()) return; Mesh.flat(gl, P);
     gl.viewport(0, 0, cw, ch); gl.useProgram(P.pr); setCam(gl, P, cam, cw, ch, dpr); setLook(gl, P, pal, nt);
     gl.uniformMatrix3fv(P.u("uRot"), false, cols(G.R)); gl.uniformMatrix3fv(P.u("uCage"), false, cols(G.C)); gl.uniformMatrix3fv(P.u("uEcl"), false, cols(G.E));
-    var o = sm.pose(amp(), motion() === "minimal"), OK = orient(o); gl.uniformMatrix3fv(P.u("uKR"), false, cols(OK)); gl.uniform2f(P.u("uKJ"), Math.cos(o.jw), Math.sin(o.jw)); var hk = hsOf(o); hk[1] *= GS; gl.uniform4fv(P.u("uKH"), hk); gl.uniform1f(P.u("uKZ"), o.zoom);
-    /* the stone: the light passing through it, and its sparkles */
-    var kl = keyLight(S.ty * 0.9, S.tp * 0.9), gw = gemW(mm(G.R, OK), KSJ * o.zoom, o, GS);
-    gl.uniform4fv(P.u("uGF"), o.gf); gl.uniform4fv(P.u("uSp"), gfx.sprites(T, gw, cam, cw, ch, v2w(cam, kl), o.gf[3] > 0 ? { d: v2w(cam, o.gf), w: o.gf[3] } : null, gw.r * project(cam, gw.mid(), cw, ch).s, motion() !== "minimal", SPK[kind]));
+    gl.uniformMatrix3fv(P.u("uKR"), false, cols(OK)); gl.uniform2f(P.u("uKJ"), Math.cos(o.jw), Math.sin(o.jw)); gl.uniform4fv(P.u("uKH"), hk); gl.uniform1f(P.u("uKZ"), o.zoom);
+    gl.uniform4fv(P.u("uGF"), o.gf); gl.uniform4fv(P.u("uSp"), sp);
     gl.uniform1f(P.u("uFl"), S.fl); gl.uniform1f(P.u("uSweep"), -9); gl.uniform1f(P.u("uCon"), 1); gl.uniform1f(P.u("uLift"), D.documentElement.getAttribute("data-gold") === "light" ? 0.1 : 0);   /* her words (3 December 2026): "I kind of like the darker gold, you can keep it as the default option and have the lighter one as an option" */ gl.uniform1f(P.u("uT"), T);
     gl.uniform3fv(P.u("uKey"), kl);
     gl.uniform3fv(P.u("uFoot"), mulM(G.R, [0, -1.66, 0]));
@@ -1033,16 +1511,16 @@ function Sphere(cv, opt) {
   function select(i, fromHead) { S.sel = i; wave(i, 3); if (fromHead && opt.onSelect) opt.onSelect(i); kick(); }
   /* the knot's own flourish: one of Ingenium's, as the logo's (a second press within a quarter of a second is the same press) */
   function flourish() { Snd.seal(); var now = performance.now(); if (now - lastPress < 250) return; lastPress = now; sm.press(motion() === "minimal"); S.thV = 7; kick(); }
-  /* the stone's own press: it turns, the light passes through it, it sparkles, and it sounds its own note */
+  /* the stone's own press: it turns, it sparkles, and it sounds its own note */
   function gemPress() { Snd.seal(); var now = performance.now(); if (now - lastPress < 250) return; lastPress = now; sm.gem(motion() === "minimal"); gfx.burst(T); kick(); }
   Still.wake(kick); Vis.watch(cv, kick);
   new MutationObserver(function () { kick(); }).observe(D.documentElement, { attributes: true, attributeFilter: ["data-pal", "data-mode", "data-motion", "data-gold", "data-stone"] });
   W.addEventListener("resize", kick);
   kick();
-  return { select: function (i) { select(i, false); }, flourish: flourish, gem: gemPress, seal: sm, glisten: function () { kick(); }, wave: function (i) { wave(i, 3); kick(); },
+  return { mesh: function () { return !!MX; }, select: function (i) { select(i, false); }, flourish: flourish, gem: gemPress, seal: sm, glisten: function () { kick(); }, wave: function (i) { wave(i, 3); kick(); },
     waveAll: function () { for (var i = 0; i < n; i++) (function (i) { setTimeout(function () { wave(i, 2); kick(); }, i * 260); })(i); }, kick: kick, state: function () { return S; },
     setDevices: function (k) { n = Math.max(1, Math.min(6, k)); kick(); }, setLate: function (a) { LATE = a.slice(); kick(); }, turnTo: function (i) { var step = Math.PI / 3; S.settle = { a: S.theta, b: Math.round(S.theta / step) * step - 0, t0: T }; kick(); } };
 }
 
-W.NX3 = { Logo: Logo, Sphere: Sphere, Still: Still, Snd: Snd, PAL: PAL }; W.NX3.Gpu = Gpu; W.NX3.Pace = Pace;
+W.NX3 = { Logo: Logo, Sphere: Sphere, Still: Still, Snd: Snd, PAL: PAL }; W.NX3.Gpu = Gpu; W.NX3.Pace = Pace; W.NX3.Mesh = Mesh;
 })();
