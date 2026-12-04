@@ -1,0 +1,36 @@
+# NEXUS  |  Copyright (c) 2026 Yannie D. Forest. All rights reserved.
+# NO LICENCE IS GRANTED. See LICENCE.txt.
+#
+# The iPhone and iPad app, described for XcodeGen (https://github.com/yonaskolb/XcodeGen).
+# The cloud build copies the page (nexus.html) into Nexus/, then runs
+# `xcodegen generate` to make Nexus.xcodeproj.
+name: Nexus
+options:
+  bundleIdPrefix: com.yannieforest
+  deploymentTarget:
+    iOS: "16.4"
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+targets:
+  Nexus:
+    type: application
+    platform: iOS
+    sources:
+      - path: Nexus
+    dependencies:
+      - sdk: WebKit.framework
+      - sdk: AVFoundation.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yannieforest.nexus
+        PRODUCT_NAME: Nexus
+        INFOPLIST_FILE: Nexus/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        DEAD_CODE_STRIPPING: YES
+        CODE_SIGN_STYLE: Manual

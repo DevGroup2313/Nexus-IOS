@@ -1,0 +1,86 @@
+# NEXUS  |  Copyright (c) 2026 Yannie D. Forest. All rights reserved.
+# NO LICENCE IS GRANTED. See LICENCE.txt.
+#
+# Builds Nexus for iPhone and iPad on a Mac in the cloud, tests it in the
+# iPhone simulator (the page must load inside the app), and puts
+# Nexus-iPhone-iPad-unsigned.ipa on this repository's Releases page. Apple
+# requires every app to be signed before it installs; you sign this one
+# yourself with your Apple ID (see INSTALL_MOBILE.md).
+name: Build Nexus for iPhone and iPad
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'nexus.html'
+      - 'app.json'
+      - 'nexus_ios_project/**'
+      - 'tools/**'
+      - '.github/workflows/build-ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: Build, test in the simulator, publish
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - name: Get the project
+        uses: actions/checkout@v5
+
+      - name: Read who the app is (app.json)
+        run: |
+          python3 - >> "$GITHUB_ENV" <<'EOF'
+          import json, re
+          a = json.load(open("app.json"))
+          assert re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", a["file_name"]), "app.json: file_name may hold only letters, digits, dots, dashes and underscores"
+          print("APP_NAME=" + a["name"])
+          print("APP_FILE=" + a["file_name"])
+          print("APP_ID=" + a["app_id"])
+          print("APP_VERSION=" + str(a.get("version") or "0.1"))
+          EOF
+          # the build number: the version, the day and this repository's run number
+          V="$(python3 -c 'import json;print(json.load(open("app.json")).get("version","0.1"))')"
+          echo "NEXUS_BUILD=$V.$(date -u +%Y%m%d).${{ github.run_number }}" >> "$GITHUB_ENV"
+          echo "NEXUS_RUNS_ON=iOS and iPadOS 16.4 or newer" >> "$GITHUB_ENV"
+
+      - name: Tools on this Mac
+        run: |
+          xcodebuild -version
+          brew install xcodegen
+
+      - name: Put the current page into the app, and make the Xcode project
+        run: |
+          cp nexus.html nexus_ios_project/Nexus/nexus.html
+          echo "Fingerprint (SHA-256) of the page inside this build: $(shasum -a 256 nexus.html | cut -d' ' -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
+          cd nexus_ios_project && xcodegen generate
+
+      - name: Build for the simulator and check the page loads inside the app
+        run: bash nexus_ios_project/simulator_selftest.sh
+
+      - name: Build for iPhone and iPad (unsigned)
+        working-directory: nexus_ios_project
+        run: |
+          set -o pipefail
+          xcodebuild -project Nexus.xcodeproj -scheme Nexus -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            MARKETING_VERSION="$APP_VERSION" CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > device-build.log 2>&1 \
+            || { grep -E "error:" device-build.log | sort -u | head -8 | while IFS= read -r l; do echo "::error::$l"; done; tail -40 device-build.log; exit 1; }
+          rm -rf Payload && mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Nexus.app Payload/
+          test -f Payload/Nexus.app/nexus.html || { echo "::error::the page is not inside the app"; exit 1; }
+          zip -qry -1 "${APP_FILE}-iPhone-iPad-unsigned.ipa" Payload
+          ls -la ./*.ipa
+
+      - name: Publish to the Releases page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/publish_release.sh "iPhone and iPad" "nexus_ios_project/${APP_FILE}-iPhone-iPad-unsigned.ipa" "${APP_FILE}-iPhone-iPad-unsigned.ipa"

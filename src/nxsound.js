@@ -18,7 +18,8 @@
 "use strict";
 if(window.NXSound)return;
 var W=window,D=document;
-var KEY="nexus_sound_1";
+/* a fresh key (4 December 2026): an Off kept by an earlier preview is no longer read, so the sound starts On; the level starts at 80 */
+var KEY="nexus_sound_2";
 var AC=W.AudioContext||W.webkitAudioContext;
 var OAC=W.OfflineAudioContext||W.webkitOfflineAudioContext;
 var GAP=60;
@@ -40,7 +41,7 @@ var ROLES=[
   ["keys","Pressing a key","When a raised key goes down under your finger or pointer.",["keyPress","softKey","keysOff"],"for pressing a key"],
   ["cards","A card opening","When a panel or a card rises onto the screen.",["cardLift","cardChime","cardsOff"],"for a card opening"],
   ["hover","Touching a key","When the pointer comes onto a raised key. A finger does not touch a key without pressing it, so a touch screen has only the press.",["keyTouch","lightTouch","touchOff"],"for touching a key"]];
-var DEF={ver:4,on:true,vol:0.55,notify:"studyChime",confirm:"sealMark",room:"firstLight",paper:"pageSet",keys:"keyPress",cards:"cardLift",hover:"keyTouch",
+var DEF={ver:5,on:true,vol:0.8,notify:"studyChime",confirm:"sealMark",room:"firstLight",paper:"pageSet",keys:"keyPress",cards:"cardLift",hover:"keyTouch",
   trim:{notify:1,confirm:1,room:1,paper:1,keys:1,cards:1,hover:1}};
 
 function copy(o){return JSON.parse(JSON.stringify(o));}
@@ -76,7 +77,8 @@ function engine(c){var e={c:c};e.master=c.createGain();e.master.gain.value=1;
   return e;}
 function ctxLive(){if(!AC)return null;
   if(!live){var c=null;try{c=new AC();}catch(x){return null;}
-    try{live=engine(c);}catch(x){live=null;return null;}}
+    try{live=engine(c);}catch(x){live=null;return null;}
+    try{c.onstatechange=function(){if(live&&live.c===c&&c.state==="running"){held=false;fails=0;}paint();};}catch(x){}}
   if(live.c.state!=="running"){try{var pr=live.c.resume();if(pr&&pr.catch)pr.catch(function(){});}catch(x){}}
   return live;}
 function restore(e){if(!faded)return;faded=false;try{var t=e.c.currentTime;e.master.gain.cancelScheduledValues(t);e.master.gain.setValueAtTime(1,t);}catch(x){}}
@@ -135,6 +137,34 @@ var V={
   touchOff:function(){}
 };
 
+/* ---------- the second way: the same sounds, made beforehand on this device and played as short recordings ----------
+   Her words (4 December 2026): "the sound DOES NOT WORK THE DAMN NEXUS PREVIEW ON MY MAC". Tried the same day in Chrome's engine, inside
+   Claude's own viewer as well, the sounds played from the first press; her Mac holds them back in a way that could not be tried here
+   (Safari's engine was not to hand). So the live sound is watched: if a press has not let it start (still held 350 ms later), each
+   sound in use is made beforehand on this device (the same voice at its level, rendered away from the speakers, as the checks render
+   it) and played as a short recording through an audio element, the other way a browser lets a page sound after a press. The live
+   way is asked again at every press, made afresh after two refusals, and taken back the moment it runs. Nothing is fetched. */
+var held=false,fails=0,BAK={},URLS={},POOL={};
+function wavOf(buf){var d=buf.getChannelData(0),n=d.length;while(n>1&&Math.abs(d[n-1])<0.00008)n--;n=Math.min(d.length,n+64);
+  var sr=buf.sampleRate,ab=new ArrayBuffer(44+n*2),v=new DataView(ab);
+  function w(o,t){for(var i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));}
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  for(var i=0;i<n;i++){var x=d[i]<-1?-1:d[i]>1?1:d[i];v.setInt16(44+i*2,x<0?x*32768:x*32767,true);}
+  return new Blob([ab],{type:"audio/wav"});}
+function bkey(v,L){return v+"@"+Math.round(L*1000);}
+function bake(v,L){var k=bkey(v,L);if(BAK[k])return;
+  BAK[k]=render(v,{level:L,seconds:2.6,keep:true}).then(function(r){if(r&&r.buf){try{URLS[k]=URL.createObjectURL(wavOf(r.buf));}catch(x){}}paint();},function(){});}
+function bakeAll(){ROLES.forEach(function(r){var v=cfg[r[0]]||DEF[r[0]],L=lvl(r[0]);if(V[v]&&L>0)bake(v,L);});}
+function viaMedia(v,L){var k=bkey(v,L),u=URLS[k];if(!u){bake(v,L);return false;}
+  var list=POOL[k]||(POOL[k]=[]),a=null;for(var i=0;i<list.length;i++)if(list[i].paused||list[i].ended){a=list[i];break;}
+  if(!a){if(list.length>=4)a=list[0];else{try{a=new Audio(u);a.preload="auto";list.push(a);}catch(x){return false;}}}
+  try{a.currentTime=0;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});}catch(x){return false;}
+  return true;}
+function checkHeld(){if(!cfg.on)return;var e=live,was=held;held=!!AC&&!(e&&e.c.state==="running");if(held){fails++;bakeAll();}else fails=0;if(was!==held)paint();}
+function stateWord(){if(!cfg.on)return "Off";if(!woke())return "Press anything to start";if(hostQuiet)return "Muted by the Claude app";var e=live;
+  if(e&&e.c.state==="running")return "Playing";if(held)return Object.keys(URLS).length?"Playing another way":"Your browser is holding it back";return "Starting";}
+
 /* ---------- when a sound may play at all ---------- */
 var gestured=false,gestureAt=0;
 function woke(){if(gestured)return true;try{return !!(navigator.userActivation&&navigator.userActivation.hasBeenActive);}catch(e){return false;}}
@@ -143,7 +173,10 @@ function recent(ms){return gestureAt&&Date.now()-gestureAt<ms;}
 
 /* ---------- playing ---------- */
 var lastAt=0,lastRole={},roomAt=0,last=null,played=0,hist=[];
-function sound(voice,L){var e=ctxLive();if(!e||!V[voice])return false;
+function sound(voice,L){var e=ctxLive();
+  if(held&&V[voice]&&!(e&&e.c.state==="running")){if(!viaMedia(voice,L==null?1:L))return false;
+    played++;last={voice:voice,role:roleOf(voice),level:L,at:Date.now(),way:"second"};hist.push(last);if(hist.length>24)hist.shift();return true;}
+  if(!e||!V[voice])return false;
   try{restore(e);E=e;OUT=e.master;V[voice](e.c.currentTime+0.02,L==null?1:L);}catch(x){return false;}finally{E=null;OUT=null;}
   played++;last={voice:voice,role:roleOf(voice),level:L,at:Date.now()};hist.push(last);if(hist.length>24)hist.shift();return true;}
 function play(role,o){o=o||{};if(!isRole(role)||!allowed())return false;
@@ -203,6 +236,8 @@ function trimWord(v){var p=pct(v);return p<=0?"Silent":p<80?"Softer":p<=120?"Sam
 function trimText(v){var p=pct(v);return (p<=0?"Silent":p<80?"Softer than the others":p<=120?"The same as the others":"Louder than the others")+", "+p+" percent";}
 function idle(only){if(!cfg.on)return "Sounds are off.";
   if(!(cfg.vol>0))return "The volume is at Silent. Turn it up to hear the sounds.";
+  if(hostQuiet)return "The Claude app has muted this preview, so its sounds cannot be heard here. They play in the installed Nexus app.";
+  if(held)return Object.keys(URLS).length?"Your browser held the live sound back, so Nexus plays the same sounds another way.":"Your browser is holding the sound back. Press any key again.";
   return only?"":"Sounds made on this device, as each thing happens.";}
 var sayT=0,saying="";
 function note(n){var t=saying||idle(n.getAttribute("data-snd-note")==="only");if(n.textContent!==t)n.textContent=t;}
@@ -217,7 +252,7 @@ var SPEAKER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 
 /* ---------- the settings change, and every key shows it ---------- */
 function set(p){if(!p||typeof p!=="object")return config();
-  if("on" in p){cfg.on=!!p.on;if(!cfg.on)hush();}
+  if("on" in p){cfg.on=!!p.on;if(!cfg.on)hush();throughSilent(cfg.on);}
   if("vol" in p&&num(+p.vol))cfg.vol=clamp(+p.vol,0,1);
   ROLES.forEach(function(r){var k=r[0];if(typeof p[k]==="string"&&r[3].indexOf(p[k])>=0)cfg[k]=p[k];
     if(p.trim&&typeof p.trim==="object"&&p.trim[k]!=null&&p.trim[k]!==""&&num(+p.trim[k]))cfg.trim[k]=clamp(+p.trim[k],0,1.5);});
@@ -230,6 +265,7 @@ function paint(){
   qa("[data-snd-vol]").forEach(function(r){var v=pct(cfg.vol);if(+r.value!==v)r.value=String(v);r.setAttribute("aria-valuetext",volText(cfg.vol));});
   qa("[data-snd-word]").forEach(function(s){s.textContent=volWord(cfg.vol);});
   qa("[data-snd-note]").forEach(note);
+  qa("[data-snd-state]").forEach(function(n){var t=stateWord();if(n.textContent!==t)n.textContent=t;});
   paintChoices();}
 
 /* one set of keys, wherever they are */
@@ -246,7 +282,7 @@ function bind(root){
 var NM=0;
 function mount(box){if(!box||box.__nxsm)return;box.__nxsm=1;var id="nxSndVol"+(++NM);box.classList.add("snd");
   box.innerHTML='<div class="seg" role="group" aria-label="Sounds"><button type="button" data-snd-on="1" aria-pressed="false">On</button><button type="button" data-snd-on="0" aria-pressed="false">Off</button></div>'
-    +'<div class="snd-vol"><label class="snd-lab" for="'+id+'">Volume</label><input type="range" id="'+id+'" data-snd-vol min="0" max="100" step="5" value="55"><span class="snd-word" aria-hidden="true" data-snd-word></span></div>'
+    +'<div class="snd-vol"><label class="snd-lab" for="'+id+'">Volume</label><input type="range" id="'+id+'" data-snd-vol min="0" max="100" step="5" value="80"><span class="snd-word" aria-hidden="true" data-snd-word></span></div>'
     +'<div class="snd-keys"><button type="button" class="key small" data-snd-more aria-haspopup="dialog">More sound choices</button><button type="button" class="key small" data-snd-test>'+SPEAKER+'Test the sounds</button></div>'
     +'<p class="snd-note" role="status" aria-live="polite" data-snd-note></p>';
   bind(box);paint();}
@@ -325,11 +361,34 @@ function current(){var b=D.querySelector('nav button[aria-current="page"]');retu
    touch screen a finger coming down is not yet such a touch: only its lifting is (pointerup, touchend). So the sound is woken at each of them
    until it runs, and each time with one silent sample started inside the touch, which Safari and some tablets' browsers need besides the
    waking itself (older Safari only, before). A sound held back by the device (an iPhone or iPad set to silent) cannot be woken by a page. */
+/* Her words (4 December 2026): "Nexus is still really quiet". On an iPhone or iPad the side switch set to silent holds back every sound a
+   page makes, because a page's sounds are treated as a game's, not as music's. Measured the same day, Nexus's sounds left the page as loud
+   as Ingenium's (a key's press peaking at 0.15 of the speakers' range in both, a room's at 0.15), inside Claude's viewer as well; so on
+   an iPhone or iPad Nexus now asks to be heard as music is, and its sounds play through the silent switch, as the Nexus app's own do. The
+   system decides one thing more: music playing in another app may pause while Nexus sounds. Only on an iPhone or iPad, only where the
+   system offers the choice, never inside the Nexus app (which asks the system itself, letting other music play on), and given back
+   when the sound is turned off. */
+var IOS=false;try{IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);}catch(e){}
+function throughSilent(on){if(!IOS||W.__nexusApp)return;try{var s=navigator.audioSession;if(!s)return;var want=on?"playback":"auto";if(s.type!==want)s.type=want;}catch(e){}}
+/* ---------- when the app showing the page keeps it quiet ----------
+   The Claude app's viewer can keep an artifact quiet. Its own code (read 4 December 2026) puts a volume of its own between the page's
+   sound and the speakers, and while it keeps the page quiet it sets that volume to nothing; the page's live sound still reads as
+   running. So the preview said "Playing" while nothing could be heard. Nexus cannot undo that, and does not try. It only sees it, so it
+   never says "Playing" when the sound cannot be heard: in that state the viewer also takes over the "muted" property of each sound the
+   page plays, which it does nowhere else. A silent sound started inside each press shows it. */
+var hostQuiet=false,quietEl=null,QWAV="data:audio/wav;base64,UklGRmQAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+function checkQuiet(){try{if(!quietEl){quietEl=new Audio(QWAV);quietEl.volume=0;}var p=quietEl.play();if(p&&p.catch)p.catch(function(){});
+  var q=Object.prototype.hasOwnProperty.call(quietEl,"muted");if(q!==hostQuiet){hostQuiet=q;paint();}}catch(e){}}
+
 function wake(e){if(e&&e.isTrusted===false)return;gestured=true;gestureAt=Date.now();
   if(!cfg.on)return;
-  var lv=ctxLive();
+  checkQuiet();
+  throughSilent(true);
+  if(live&&live.c.state!=="running"&&fails>=2){try{live.c.close();}catch(x){}live=null;fails=0;}
+  var lv=ctxLive();clearTimeout(heldT);heldT=setTimeout(checkHeld,350);
   if(lv&&lv.c.state!=="running"){try{var c=lv.c,b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);(s.start||s.noteOn).call(s,0);}catch(x){}}}
-["pointerdown","pointerup","keydown","click"].forEach(function(t){D.addEventListener(t,wake,true);});
+var heldT=0;
+["pointerdown","mousedown","pointerup","keydown","click"].forEach(function(t){D.addEventListener(t,wake,true);});
 try{D.addEventListener("touchend",wake,{capture:true,passive:true});}catch(e){D.addEventListener("touchend",wake,true);}
 
 D.addEventListener("click",function(e){if(!e.isTrusted)return;var t=e.target;if(!t||!t.closest)return;
@@ -344,7 +403,7 @@ D.addEventListener("click",function(e){if(!e.isTrusted)return;var t=e.target;if(
 /* a raised key going down sounds as it moves (pointer, or Enter and Space on it); never for typing, never inside the sound choices (Listen
    must be heard alone), never the sound's own On and Off and Test keys. It never holds back the other sounds: a key's press is not counted
    as the last sound. Nexus's raised keys are its buttons, its swatches and its links. */
-var KEYSEL='button,[role="button"],.sw,a[href],summary',keyAt=0;
+var KEYSEL='button,[role="button"],.sw,a[href],summary,.count,.copy,.bar,.word,.fm,.hc',keyAt=0;
 function keyDown(k,e){if(!k||k.disabled||k.getAttribute("aria-disabled")==="true"||!allowed())return false;
   if(k.closest("#nxSoundChoices,#introDoor,[data-snd-test],[data-snd-on]"))return false;
   var now=Date.now();if(now-keyAt<(ROLE_GAP.keys||35))return false;var L=lvl("keys");if(!(L>0))return false;keyAt=now;
@@ -356,13 +415,39 @@ D.addEventListener("keydown",function(e){if(!e.isTrusted||e.repeat||(e.key!=="En
 /* a raised key ticks faintly as the pointer comes onto it (a mouse or a pen; a touch is a press). The same key does not tick twice in a row;
    never inside the sound choices. Nexus draws some of its keys afresh where they stand (the rooms along the side, when a room is chosen): a
    key drawn afresh under a pointer that has not moved was not touched, so it does not tick (Ingenium's keys stay where they are drawn) */
-var HOVERSEL=KEYSEL,hoverAt=0,lastHover=null,lastXY="";
+var HOVERSEL='button,[role="button"],.sw,a[href],summary,.count,.copy,.bar,.word,.fm',hoverAt=0,lastHover=null,lastXY="";
 function hoverOn(k){if(!k||k.disabled||k.getAttribute("aria-disabled")==="true"||!allowed())return false;
   if(k.closest("#nxSoundChoices,#introDoor,[data-snd-test],[data-snd-on]"))return false;
   var now=Date.now();if(now-hoverAt<(ROLE_GAP.hover||40))return false;var L=lvl("hover");if(!(L>0))return false;hoverAt=now;
   return sound(cfg.hover||DEF.hover,L);}
 D.addEventListener("pointerover",function(e){if(!e.isTrusted||e.pointerType==="touch")return;var t=e.target;if(!t||!t.closest)return;
   try{var xy=e.clientX+","+e.clientY,moved=xy!==lastXY;lastXY=xy;var k=t.closest(HOVERSEL);if(!k||k===lastHover)return;lastHover=k;if(moved)hoverOn(k);}catch(x){}},true);
+/* ---------- the press, seen and felt ----------
+   Her words (4 December 2026): "the buttons feel empty with no heavy press or sound". A phone or tablet shows a key's pressed look only once
+   it is sure a finger is not starting to scroll, and an iPhone or iPad shows none at all on a page that does not listen for touches, so a
+   quick tap left no trace. Now every key is marked as down the moment a finger or a pointer comes onto it (data-nx-down: "touch" or
+   "pointer"), stays down at least 150 ms however quick the tap, and is let up when the finger or button lifts, leaves the key or starts
+   to scroll. The page's styles draw a key that is down as a pressed key, deeper under a finger (which has no lift before it). Under a
+   finger the device answers too, where it can: the Nexus app's own tap (an iPhone's or an Android tablet's), or a short pulse on a
+   phone that offers one to pages. */
+var MINDOWN=150,downK=null,downAt=0,upT=0;
+function letUp(k){try{if(k)k.removeAttribute("data-nx-down");}catch(e){}}
+function buzz(){try{var h=W.webkit&&W.webkit.messageHandlers&&W.webkit.messageHandlers.nxTouch;if(h){h.postMessage("press");return;}}catch(e){}
+  try{if(W.NexusNative&&typeof W.NexusNative.touch==="function"){W.NexusNative.touch();return;}}catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate(9);}catch(e){}}
+function pressDown(k,how){if(!k||k.disabled||k.getAttribute("aria-disabled")==="true")return;
+  clearTimeout(upT);if(downK&&downK!==k)letUp(downK);downK=k;downAt=Date.now();k.setAttribute("data-nx-down",how);if(how==="touch")buzz();}
+function pressUp(){var k=downK;if(!k)return;downK=null;var wait=MINDOWN-(Date.now()-downAt);clearTimeout(upT);
+  if(wait>0)upT=setTimeout(function(){letUp(k);},wait);else letUp(k);}
+D.addEventListener("pointerdown",function(e){if(!e.isTrusted||(e.button!=null&&e.button!==0))return;var t=e.target;if(!t||!t.closest)return;
+  try{pressDown(t.closest(KEYSEL),e.pointerType==="mouse"?"pointer":"touch");}catch(x){}},true);
+["pointerup","pointercancel","dragstart","blur"].forEach(function(t){(t==="blur"?W:D).addEventListener(t,pressUp,true);});
+D.addEventListener("pointerout",function(e){var k=downK;if(!k)return;var to=e.relatedTarget;if(to&&k.contains(to))return;if(e.target===k||k.contains(e.target))pressUp();},true);
+D.addEventListener("keydown",function(e){if(!e.isTrusted||e.repeat||(e.key!=="Enter"&&e.key!==" "))return;var t=e.target;
+  try{if(t&&t.matches&&t.matches(KEYSEL)){pressDown(t,"pointer");setTimeout(pressUp,0);}}catch(x){}},true);
+/* an iPhone or iPad draws a pressed look only on a page that listens for touches */
+try{D.addEventListener("touchstart",function(){},{capture:true,passive:true});}catch(e){D.addEventListener("touchstart",function(){},true);}
+
 /* the Display panel rising onto the screen is lifted onto the desk */
 var cardAt=0;
 function cardUp(el){if(!allowed())return false;var now=Date.now();if(now-cardAt<(ROLE_GAP.cards||300)||now-roomAt<1200)return false;
@@ -398,7 +483,8 @@ function styles(){if($("nxs-css"))return;var s=mk("style");s.id="nxs-css";s.text
   ".isc-head h2:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}",
   ".isc-x{width:32px;height:32px;border-radius:50%;font-size:20px;line-height:1;color:var(--ink2);background:linear-gradient(var(--keyA),var(--keyB));box-shadow:var(--key);transition:transform .2s ease,box-shadow .2s ease}",
   ".isc-x:hover{transform:translateY(-2px);box-shadow:var(--keyhi)}",
-  ".isc-x:active{transform:translateY(1px);box-shadow:var(--press)}",
+  ".isc-x:active,.isc-x[data-nx-down]{transform:translateY(1px);box-shadow:var(--press)}",
+  ".isc-x[data-nx-down=touch]{transform:translateY(2px) scale(.94);filter:brightness(.95)}",
   ".isc-lede{margin:6px 0 2px;font-size:13.5px;line-height:1.5;color:var(--ink2)}",
   ".isc-status{margin:2px 0 6px;font-size:12.5px;line-height:1.45;color:var(--ink3);min-height:1.45em}",
   ".isc-role{margin:0;padding:12px 0 12px;border:0;border-top:1px solid rgba(var(--amb),.12);min-width:0}",
@@ -411,7 +497,8 @@ function styles(){if($("nxs-css"))return;var s=mk("style");s.id="nxs-css";s.text
   ".isc-pill{flex:1 1 auto;min-width:0;justify-content:flex-start;text-align:left}",
   ".isc-listen{flex:0 0 auto;gap:5px;padding:6px 11px}",
   ".isc-pill:hover,.isc-listen:hover{transform:translateY(-2px);box-shadow:var(--keyhi);color:var(--ink1)}",
-  ".isc-pill:active,.isc-listen:active{transform:translateY(1px);box-shadow:var(--press)}",
+  ".isc-pill:active,.isc-listen:active,.isc-pill[data-nx-down],.isc-listen[data-nx-down]{transform:translateY(1px);box-shadow:var(--press)}",
+  ".isc-pill[data-nx-down=touch],.isc-listen[data-nx-down=touch]{transform:translateY(2px) scale(.97);filter:brightness(.95)}",
   ".isc-pill.on{color:var(--ink1)}",
   ".isc-pill input{position:absolute;left:8px;top:50%;width:1px;height:1px;opacity:0;margin:0;pointer-events:none}",
   ".isc-dot{flex:0 0 auto;width:14px;height:14px;border-radius:50%;border:2px solid currentColor;box-sizing:border-box}",
@@ -438,6 +525,7 @@ W.NXSound={version:1,from:"Ingenium R176",
   mount:mount,bind:function(el){bind(el);paint();},
   last:function(){return last?copy(last):null;},count:function(){return played;},history:function(){return copy(hist);},
   allowed:allowed,
+  status:function(){var e=live;return {on:cfg.on,woke:woke(),state:e?e.c.state:(AC?"not made yet":"no live sound in this browser"),held:held,hostQuiet:hostQuiet,second:Object.keys(URLS).length,played:played,word:stateWord()};},
   roles:ROLES.map(function(r){return {id:r[0],name:r[1],when:r[2],voices:r[3].slice()};}),
   names:copy(NAMES),defaults:copy(DEF)};
 })();
