@@ -6,12 +6,13 @@ NO LICENCE IS GRANTED. See LICENCE.txt.
 Each app file is built in the cloud from this repository and put on its
 **Releases** page (on the right of the repository's main page, or add
 `/releases/latest` to its address). Each new build replaces the files there.
-Nexus 0.3 is the third build to install: the app's look, its live 3D logo and
+Nexus 0.4 is the fourth build to install: the app's look, its live 3D logo and
 sphere, its sounds and its keys, with the example home it shows; the family's
-top bar, a side bar that folds away, an About card, and a sphere that answers
-the hand over the whole of its surface. New in 0.3: its door at the start, in
-three designs (the constellation, the sphere and the vault). It runs on
-the device alone and sends nothing anywhere.
+top bar, a side bar that folds away, an About card, a sphere that answers the
+hand over the whole of its surface, and its door at the start, in three designs
+(the constellation, the sphere and the vault). New in 0.4: the door's design is
+chosen under Display alone, and pressing the knot on the sphere shows no card.
+It runs on the device alone and sends nothing anywhere.
 
 | App file | For | Repository |
 | --- | --- | --- |
