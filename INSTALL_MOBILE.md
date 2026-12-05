@@ -6,15 +6,18 @@ NO LICENCE IS GRANTED. See LICENCE.txt.
 Each app file is built in the cloud from this repository and put on its
 **Releases** page (on the right of the repository's main page, or add
 `/releases/latest` to its address). Each new build replaces the files there.
-Nexus 0.6 is the sixth build to install: the app's look, its live 3D logo and
+Nexus 0.7 is the seventh build to install: the app's look, its live 3D logo and
 sphere, its sounds and its keys, with the example home it shows; the family's
 top bar, a side bar that folds away, an About card, a sphere that answers the
 hand over the whole of its surface, its door at the start, in three designs
-(the constellation, the sphere and the vault), chosen under Display, and each
-room in the side bar drawn whole, as Home is, with Home's keys leading to them.
-New in 0.6: under Alerts, the name beside each switch turns it, as a label
-does; in Backups, the device a restore comes from leads to the devices. It runs
-on the device alone and sends nothing anywhere.
+(the constellation, the sphere and the vault), chosen under Display, each room
+in the side bar drawn whole, as Home is, with Home's keys leading to them, and
+under Alerts, the name beside each switch turning it, as a label does.
+New in 0.7: the sphere door and the vault door stand whole on the screen,
+without scrolling, on a phone held upright and on a tablet either way up (on a
+phone turned on its side the door still scrolls, as before); and the page
+carries the licence of its letters. It runs on the device alone and sends
+nothing anywhere.
 
 | App file | For | Repository |
 | --- | --- | --- |
