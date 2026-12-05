@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-pal="lapis" data-mode="day" data-app="1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nexus</title><meta name="version" content="0.7"><meta name="nexus-build" content="0.7"><style>/* THE LETTERS (from 0.7). The page carries, inside it, the letters its words are set in, the work of others under new names:
+<!doctype html><html lang="en" data-pal="lapis" data-mode="day" data-app="1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nexus</title><meta name="version" content="0.8"><meta name="nexus-build" content="0.8"><style>/* THE LETTERS (from 0.7). The page carries, inside it, the letters its words are set in, the work of others under new names:
 Doc Garamond, in regular, semibold and italic, made from Cormorant, version 4.001; and Doc Capitals, made from Cinzel,
 version 2.000. In the styles below they are called "Nx Serif" and "Nx Caps". Both are under the SIL Open Font License,
 version 1.1, which follows in full for each, with each one's copyright notice, so that the letters never travel without
@@ -887,6 +887,115 @@ html[data-motion="minimal"] .nd .lines .ln.on,html[data-motion="minimal"] .nd .d
   .nd .nd-whoseg button{padding:0 10px;font-size:14px}
   .nd .star b{font-size:13px}
   .nd .star .st span{display:none}}
+</style><style>/* ---- Nexus's sign-in, profiles and levels of access (from Nexus 0.8). The card on the door, the person key in the top bar and its panel,
+   and the household in People. Made from the page's own parts: the door's plates and medallions, the family's keys, the wells of its
+   switches, the slab of its panels. ---- */
+/* the card on the door: in the place of the door's keys (under the figure; in the constellation, in the left column), raised as the door's
+   plates are, with a hairline of gold */
+.sg-card{position:relative;width:min(100%,400px);margin:14px auto 0;padding:18px 20px 16px;border-radius:20px;text-align:left;color:var(--ink1);
+  background:linear-gradient(var(--keyA),var(--keyB));box-shadow:inset 0 0 0 1px var(--hair),var(--key);
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease;animation:sgIn .35s cubic-bezier(.2,.8,.2,1) both}
+.sg-card:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px var(--hair),var(--keyhi)}
+@keyframes sgIn{from{opacity:0;transform:translateY(8px)}}
+.nd .s-keys .sg-card{margin:6px 0 0}
+.nd.sg-on .nd-keys,.nd.sg-on .nd-tour,.nd.sg-on .nd-straight{display:none}
+html.sg-signed .nd .nd-straight{display:none}
+.sg-card h3{margin:0;font:500 26px/1.1 var(--serif);color:var(--ink1)}
+.sg-card .sg-lede{margin:6px 0 0;font:italic 500 16px/1.4 var(--serif);color:var(--ink2)}
+.sg-head{display:flex;align-items:center;gap:12px}
+.sg-head .med{--m:46px;flex:0 0 auto}
+.sg-head b{display:block;font:600 21px/1.1 var(--serif);color:var(--ink1)}
+.sg-head small{display:inline-flex;align-items:center;gap:4px;margin-top:3px;font:600 11px/1.2 var(--sans);color:var(--ink3)}
+.sg-head small svg{width:10px;height:10px;stroke:currentColor}
+/* a field: sunk into the card, as the switches' wells are; the key at its end shows the passkey as it is typed (as Ingenium's r351) */
+.sg-f{display:block;margin:12px 0 0}
+.sg-f>span:first-child{display:block;margin:0 0 5px;font:600 10.5px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--ink3)}
+.sg-in{display:flex;align-items:center;gap:6px;height:42px;padding:0 6px 0 14px;border-radius:14px;background:color-mix(in srgb,var(--lo) 80%,transparent);box-shadow:var(--well);
+  transition:box-shadow .2s ease}
+.sg-in:focus-within{box-shadow:var(--well),0 0 0 2px var(--acc)}
+.sg-in input{flex:1 1 auto;min-width:0;height:100%;border:0;outline:0;background:transparent;font:500 16px/1 var(--sans);color:var(--ink1);letter-spacing:.02em}
+.sg-in input::placeholder{color:var(--ink3);opacity:.8}
+.sg-eye{display:grid;place-items:center;width:32px;height:32px;flex:0 0 auto;border-radius:10px;color:var(--ink3);cursor:pointer;transition:transform .16s ease,color .16s ease,box-shadow .2s ease}
+.sg-eye:hover{transform:translateY(-1px);color:var(--acc);box-shadow:var(--key)}
+.sg-eye:active{transform:translateY(1px);box-shadow:var(--press)}
+.sg-eye svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sg-eye[aria-pressed="true"]{color:var(--acc)}
+.sg-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.sg-two .sg-f{margin-top:12px;min-width:0}
+.sg-msg{min-height:1.3em;margin:9px 0 0;font:500 13px/1.35 var(--sans);color:var(--ink2)}
+/* a refusal is said in garnet ink, never in the violet of what can be pressed */
+.sg-msg.bad{color:#9a1d36}
+html[data-mode="night"] .sg-msg.bad{color:#f2b3b9}
+.sg-keys{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 0}
+.sg-card .key.nd-big{height:44px;padding:0 24px}
+.sg-link{margin:12px 0 0;font:500 15px/1.3 var(--serif);color:var(--ink2)}
+/* pressable words are violet and underlined (her rule) */
+.sg-u{padding:0;border:0;background:none;font:inherit;color:var(--acc);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;cursor:pointer;
+  transition:transform .16s ease;display:inline-block}
+.sg-u:hover{transform:translateY(-1px)}
+.sg-u:active{transform:translateY(1px)}
+.sg-note{margin:10px 0 0;font:500 12.5px/1.45 var(--sans);color:var(--ink3)}
+/* the ten words: each a raised chip with its number */
+.sg-words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0 0;padding:0;list-style:none;counter-reset:w}
+.sg-words li{display:flex;align-items:baseline;gap:8px;padding:7px 10px;border-radius:12px;background:linear-gradient(var(--keyA),var(--keyB));box-shadow:inset 0 0 0 1px var(--hair),var(--key);
+  font:600 15px/1.1 var(--sans);color:var(--ink1);counter-increment:w;transition:transform .2s ease,box-shadow .2s ease}
+.sg-words li:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px var(--hair),var(--keyhi)}
+.sg-words li::before{content:counter(w);min-width:16px;font:600 11px/1 var(--sans);color:var(--gold)}
+/* a choice inside the card (a level, how a person opens) */
+.sg-card .seg{flex-wrap:wrap;max-width:100%;border-radius:18px}
+.sg-card .seg button{white-space:nowrap}
+.sg-card .seg button[disabled],#rv-household .seg button[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.sg-reach{margin:8px 0 0;padding:0;list-style:none;font:500 12.5px/1.45 var(--sans);color:var(--ink2)}
+.sg-reach li{display:flex;align-items:center;gap:7px}
+.sg-reach .jewel{width:8px;height:8px}
+.sg-busy{display:flex;align-items:center;gap:10px;margin:12px 0 0;font:500 13.5px/1.35 var(--sans);color:var(--ink2)}
+.sg-busy i{width:16px;height:16px;border-radius:50%;border:2px solid color-mix(in srgb,var(--gold) 30%,transparent);border-top-color:var(--gold);animation:sgSpin .9s linear infinite}
+@keyframes sgSpin{to{transform:rotate(1turn)}}
+.sg-shake{animation:sgShake .38s ease}
+@keyframes sgShake{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+html[data-motion="minimal"] .sg-card,html[data-motion="minimal"] .sg-words li,html[data-motion="minimal"] .sg-u,html[data-motion="minimal"] .sg-eye{transform:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){.sg-card,.sg-shake{animation:none}.sg-busy i{animation-duration:2.4s}}
+/* the person key in the top bar: their medallion's initial and their name */
+.cl-key.sg-key{gap:6px;padding-left:3px}
+.sg-dot{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;font:600 9.5px/1 var(--serif);color:var(--ndmi,#f1dca2);
+  background:radial-gradient(circle at 40% 34%,var(--ndm1,#5f7cd8),var(--ndm2,#2d4cab) 58%,var(--ndm3,#1a2f7e));box-shadow:0 0 0 1px var(--goldEdge)}
+.sg-key[hidden]{display:none}
+/* its panel: Display's own (the slab, the heads, the switches) */
+.sg-menu .title{font-size:26px}
+.sg-menu .sg-rows{display:grid;gap:7px;margin:12px 0 0}
+.sg-row{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:14px;text-align:left;font:600 13.5px/1.2 var(--sans);color:var(--ink1);
+  background:linear-gradient(var(--keyA),var(--keyB));box-shadow:var(--key);cursor:pointer;transition:transform .18s ease,box-shadow .2s ease}
+.sg-row:hover{transform:translateY(-2px);box-shadow:var(--keyhi)}
+.sg-row:active{transform:translateY(1px);box-shadow:var(--press)}
+.sg-row svg{width:16px;height:16px;flex:0 0 auto;stroke:var(--acc);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sg-row small{margin-left:auto;font:500 11.5px/1.2 var(--sans);color:var(--ink3)}
+/* People: the person chosen in the household, and what they may reach */
+.sg-who .med{--m:40px}
+.sg-ctl{display:grid;gap:10px;margin:12px 0 0}
+.sg-ctl .frow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sg-ctl .frow>span{font:600 12.5px/1.2 var(--sans);color:var(--ink2)}
+.sg-ctl .row{display:flex;gap:8px;flex-wrap:wrap}
+.sg-seal{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--lo) 80%,transparent);box-shadow:var(--well);
+  font:500 11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink2);word-break:break-all}
+@media (max-width:600px){.sg-two{grid-template-columns:minmax(0,1fr)}.sg-card{padding:16px 16px 14px}}
+/* a person's medallion outside the door (the household in People): the door's own, at the size of the rooms' orbs, and it turns as they do */
+.sg-m{display:grid;place-items:center;width:40px;height:40px;flex:0 0 auto;border-radius:50%;font:500 18px/1 var(--serif);color:var(--ndmi,#f1dca2);
+  background:radial-gradient(circle at 40% 34%,var(--ndm1,#5f7cd8),var(--ndm2,#2d4cab) 58%,var(--ndm3,#1a2f7e));text-shadow:0 1px 0 rgba(0,0,0,.3);
+  box-shadow:0 0 0 1.5px var(--goldEdge),0 3px 0 rgba(var(--amb),.26),0 7px 12px rgba(var(--amb),.2);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.dev:hover .sg-m{transform:translateY(-2px) rotate(-8deg)}
+html[data-motion="minimal"] .sg-m{transform:none!important}
+/* with a household, the door's Guide key waits until someone is in (the Guide is inside, and the door lets no one past unannounced) */
+html.sg-signed:not(.sg-who-in) .nd .nd-tour{display:none}
+/* with the whole household in the vault (six keys round the knot), a key's empty corners, beside its medallion and above its long plate, lie
+   over its neighbour's plate at a small vault: only a key's medallion and its plate take a press */
+.nd .v-who{pointer-events:none}
+.nd .v-who .med,.nd .v-who .plate{pointer-events:auto}
+/* the card kept short, so the sphere and the vault still stand whole in the window: the underlined word at the end of the keys' row; the
+   message line takes room only when there is something to say; while the card is open, the door's lede and the vault's reading line step
+   aside (the card says the same) */
+.sg-keys .sg-u{margin-left:auto;font:500 15px/1.3 var(--serif)}
+.sg-msg:empty{min-height:0;margin:0}
+.nd.sg-on .nd-col .nd-lede,.nd.sg-on .nd-col .v-read{display:none}
 </style></head><body>
 <div class="pv" role="region" aria-label="The preview's choices">
   <h2><b>Nexus</b> · Stage 0 · the look, made again</h2>
@@ -976,7 +1085,7 @@ html[data-motion="minimal"] .nd .lines .ln.on,html[data-motion="minimal"] .nd .d
       </div>
     </div>
     <div id="room" hidden></div>
-    <footer class="foot" id="foot"><span class="fw"><span id="footName">NEXUS</span> · <span id="footVer">0.7</span></span><i>Designed and built by Yannie D. Forest</i><small>© 2026 Yannie D. Forest. All rights reserved.</small></footer>
+    <footer class="foot" id="foot"><span class="fw"><span id="footName">NEXUS</span> · <span id="footVer">0.8</span></span><i>Designed and built by Yannie D. Forest</i><small>© 2026 Yannie D. Forest. All rights reserved.</small></footer>
   </main>
 </div>
 <div class="slab menu" id="menu" role="dialog" aria-label="Display">
@@ -1066,11 +1175,11 @@ html[data-motion="minimal"] .nd .lines .ln.on,html[data-motion="minimal"] .nd .d
       <p class="nd-tour">New here? <button type="button" class="key small" data-nd-guide>Read the Guide</button></p>
       <label class="nd-straight"><span class="eswitch"><input type="checkbox" data-nd-straight><span class="etrack"></span></span><span>Open straight to the app from now on</span></label>
     </div>
-    <footer class="foot nd-foot" id="ndFoot"><span class="fw"><span id="ndWord">NEXUS</span> · <span id="ndVer">0.7</span></span><i>Designed and built by Yannie D. Forest</i><small>© 2026 Yannie D. Forest. All rights reserved.</small></footer>
+    <footer class="foot nd-foot" id="ndFoot"><span class="fw"><span id="ndWord">NEXUS</span> · <span id="ndVer">0.8</span></span><i>Designed and built by Yannie D. Forest</i><small>© 2026 Yannie D. Forest. All rights reserved.</small></footer>
   </section>
 </div>
 <script>/* before the page is first drawn: the door stays shut for anyone who chose to open straight to the app, and shows the door chosen */
-try{(function(){var sv=JSON.parse(localStorage.getItem("nexus-preview-2")||"{}"),d=document.getElementById("introDoor");if(sv.doorSkip===true){d.hidden=true;return;}
+try{(function(){var sv=JSON.parse(localStorage.getItem("nexus-preview-2")||"{}"),d=document.getElementById("introDoor");if(sv.doorSkip===true&&!localStorage.getItem("nexus-signin-people")){d.hidden=true;return;}
   if(sv.door==="sphere"||sv.door==="vault"){var n=sv.door==="sphere"?1:2;d.setAttribute("data-design",String(n));document.getElementById("ndD3").hidden=true;document.getElementById("ndD"+n).hidden=false;}})();}catch(e){}</script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>/* NEXUS, the drawings in true 3D: the knot (its logo) and the armillary sphere (its head), drawn live with WebGL.
@@ -3574,14 +3683,14 @@ function rvDevices(){var i=st.sel,d=DEV[i],late=d.state==="late",away=/away/.tes
 
 /* ---- People ---- */
 function rvPeople(){var LV={little:["Their own private space","Their own devices' copies"],some:["Their own private space","Their own devices' copies","The folders you share with them","The family photos"],all:["Everything, as you have it","Only you can give this"]};
-  var hh=rvRow({at:rvSay("You: the owner of this home, with all of it."),orb:"lapis",path:RI.person,b:"You",s:"The owner · all of it",j:"lapis"})
+  var hh=rvRow({at:rvSay("You: the owner of this home, with all of it, once you make Nexus yours on its door."),orb:"lapis",path:RI.person,b:"You",s:"Makes Nexus yours",j:"lapis"})
     +rvRow({at:'data-a="addp"',orb:"pearl",path:RI.plus,b:"Someone else",s:"Add their profile",j:"pearl"});
   var lv=rvSeg("lvl",[["little","A little"],["some","Some"],["all","All of it"]],RS.lvl,"The level of access")+'<div class="lvl">'+LV[RS.lvl].map(function(t){return rvLine("lapis",t,"",rvSay(t+"."));}).join("")+'</div>'
     +rvNote("Each person is given a level by you alone, and you can change it at any moment.");
-  var priv=rvWord(rvSay("Each person's space is sealed with their own key. This comes with Stage 4."),"Sealed for its owner","Each person has a space of their own, sealed with their own key, kept apart from everyone else's.");
-  var door=rvWord('data-a="door"',"Each person on the door","Nexus opens on its door, with a place for each person. Until the sign-in, it shows You, and Someone else.")
+  var priv=rvWord(rvSay("Each person's space is sealed with their own key, from the moment Nexus is made yours."),"Sealed for its owner","Each person has a space of their own, sealed with their own key, kept apart from everyone else's.");
+  var door=rvWord('data-a="door"',"Each person on the door","Nexus opens on its door, with a star for each person. Until Nexus is made yours, it shows one: You.")
     +'<div class="row"><button type="button" class="key small" data-a="door">Open the door</button></div>';
-  return rvHead("people",{counts:[["1","person now","Until the sign-in, the home has one person: you."],["3","levels of access","A little, some, or all of it."],["0","shared without your word","Nothing is shared with anyone unless you say so."]],
+  return rvHead("people",{counts:[["0","people yet","No one has made Nexus theirs yet: the star You, on the door, does it."],["3","levels of access","A little, some, or all of it."],["0","shared without your word","Nothing is shared with anyone unless you say so."]],
       keys:[["Add someone",RI.plus,'data-a="addp"'],["Open the door",RI.door,'data-a="door"']]})
     +'<div class="panels two">'+rvPanel("household","The household","Who is here",hh)+rvPanel("levels","Levels","What each may reach",lv)
     +rvPanel("private","Private spaces","Each person's own",priv)+rvPanel("pdoor","The door","Who opens Nexus",door)+'</div>';}
@@ -3660,7 +3769,7 @@ function rvRecord(){var f=RS.rec;
 /* ---- Security: Praesidium, the guard ---- */
 function rvSecurity(){var sign=rvLine("lapis","A passkey","on your phone and your Mac",rvSay("Your passkey opens Nexus on your phone and your Mac. It never leaves them."))
     +rvLine("lapis","A passphrase","kept on paper, at home",rvSay("Your passphrase is for the day a passkey is lost. Keep it on paper, at home."))
-    +rvLine("pearl","Each person's own","with the sign-in, Stage 4",rvSay("A sign-in of their own for each person comes with Stage 4."));
+    +rvLine("pearl","Each person's own","once Nexus is made yours",rvSay("Each person has a sign-in of their own once Nexus is made yours, on its door."));
   var seal=rvRow({at:rvSay("The Mac mini's store is sealed: without your key it is unreadable."),orb:"lapis",path:RI.mini,b:"The Mac mini's store",s:"Sealed with your key",j:"lapis"})
     +rvRow({at:rvSay("The second drive is sealed: without your key it is unreadable."),orb:"lapis",path:RI.drive,b:"The second drive",s:"Sealed with your key",j:"lapis"})
     +rvRow({at:rvSay("The family home keeps your copy sealed, and does not have your key: it cannot read it."),orb:"pearl",path:RI.home,b:"The family home's copy",s:"Sealed before it leaves",j:"lapis"});
@@ -3674,15 +3783,15 @@ function rvSecurity(){var sign=rvLine("lapis","A passkey","on your phone and you
 /* ---- the Guide: every part of Nexus, in plain words (each part opens and closes) ---- */
 var GUIDE=[["home","Home","The whole house at a glance.",["Home shows the sphere, the four steps, your devices, the device you chose, the copy away from home, and the health of each part.","Press a device to choose it. The round key at the head of each panel, and each card at the foot, open the room it belongs to."]],
   ["sphere","The sphere","Your home as an armillary sphere.",["The knot at its heart is Nexus's logo; each jewel is a device.","Point at the sphere and it lifts and turns to you. Press it anywhere to open the next device, or press a jewel to open its own, and turn its rings with your hand. On the keyboard, the left and right arrows turn it from one device to the next, and Enter plays the knot's flourish."]],
-  ["door","The door","Where Nexus opens.",["Nexus opens on its door. Press your star (or your jewel, or your medallion), or Enter, to go in. Someone else is the place for a new person, which comes with the sign-in.","Choose the door under Display, Door: the constellation, the sphere or the vault. The switch on the door opens Nexus straight to Home instead. The knot in the top bar opens the door at any time."]],
-  ["top","The top bar","The knot, and a row of keys.",["At the left, the knot and the name: press the knot to open the door.","At the right, in turn: the fold key; At home, which opens Devices; Tunnel, which opens Away; Last copy, which opens Backups; the clock; Display; About; Help, which opens this Guide. The fold key folds the row away, all but itself and Help."]],
+  ["door","The door","Where Nexus opens.",["Nexus opens on its door. Press your star (or your jewel, or your medallion), or Enter, then give your passkey, to go in. At the first start the door has one star, You: it makes Nexus yours, and you become its owner. Someone else is the place for a new person, whom the owner adds.","The owner chooses the door under Display, Door: the constellation, the sphere or the vault. Until Nexus is made yours, the switch on the door opens it straight to Home instead. The knot in the top bar opens the door at any time."]],
+  ["top","The top bar","The knot, and a row of keys.",["At the left, the knot and the name: press the knot to open the door.","At the right, in turn: the fold key; At home, which opens Devices; Tunnel, which opens Away; Last copy, which opens Backups; the clock; the person key, with the name of who is in, to lock Nexus, sign out or let someone else in; Display; About; Help, which opens this Guide. The fold key folds the row away, all but itself and Help."]],
   ["side","The side bar","The rooms, in four groups.",["Keep, Join, Watch and Help. Press a group's name to fold its rooms away, or to show them again.","The small key at the head of the side folds the whole side away; the key at the left edge brings it back. Both are kept as you leave them."]],
   ["display","Display","How Nexus looks.",["The palette, the light (Day, Follow the system, Night), the door, the logo, the stone, the gold, the name, the motion and the sound. Every choice is kept on this device. Settings holds the main choices too, with the start and a way to forget them."]],
   ["sound","Sound","As Ingenium sounds.",["A soft sound when the pointer comes onto a key, another when a key goes down, a page turning between rooms, a chime for a notice, and Nexus's own sound for going in through the door. Turn the sound off, or choose each sound, under Display, Sound."]],
   ["rooms","The rooms","What each room holds.",["Backups: each device's copies, the three copies of each, and how to bring a file back. Files and sync: the folders kept the same, their older versions, and what was deleted. Storage: what is kept, by kind and by device, and how fast it grows. Photos: the library of every device.","Devices: each device, its access, and how to add one. People: the household and its levels of access. Away: the tunnel home, and who may join from away. Services: what the Mac mini keeps for your apps. Models: the models kept at home.","Alerts: how you are told, and of what. Record: who reached what, and when. Security: your passkey, the sealed drives, and the weekly report. Settings: the choices Nexus offers today."]],
   ["keys","Keys on the keyboard","For those who use the keyboard.",["F1 opens this Guide. Escape closes About and Display. Tab moves from key to key, and Enter or Space presses the key in hand. On the sphere, the left and right arrows turn it."]],
-  ["example","What is an example","And what is real.",["This build shows an example home: its devices, sizes and times are invented. Nexus's services (the copies, the files, the tunnel, the models) are being built, stage by stage. Nothing pressed in a room reaches your devices; the mark Example home says so in each room.","What is real: the look, the door, the sounds, and every choice under Display and Settings."]],
-  ["data","Your data","What Nexus keeps, and where.",["Nexus runs on this device alone. It keeps your choices here (the look, the door, the sound) and sends nothing anywhere. Settings, This device, forgets them."]]];
+  ["example","What is an example","And what is real.",["This build shows an example home: its devices, sizes and times are invented. Nexus's services (the copies, the files, the tunnel, the models) are being built, stage by stage. Nothing pressed in a room reaches your devices; the mark Example home says so in each room.","What is real: the look, the door, the sign-in with its people and their levels, the sounds, and every choice under Display and Settings."]],
+  ["data","Your data","What Nexus keeps, and where.",["Nexus runs on this device alone. It keeps your choices here (the look, the door, the sound) and sends nothing anywhere. Settings, This device, forgets them.","Once Nexus is made yours, each person's own look and choices are sealed in a space of their own, with a key of their own that only their passkey (or their ten words) opens. The household's list, signed with the owner's key, stays on this device until the owner removes each person."]]];
 /* each part's sign: the room's own where there is one, else a plain drawing of the part */
 var GICO={home:rPath("home"),sphere:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3.2 3 3.2 15 0 18",door:RI.door,top:"M3 5h18v5H3zM6 7.5h.01M3 14h18M3 18h12",
   side:"M4 4h6v16H4zM13 6h7M13 10h7M13 14h7",display:"M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 3.5v17",sound:RI.tone,
@@ -3766,7 +3875,7 @@ var RA={home:function(){room("home");},ex:function(){say(XNOTE);},jump:function(
   dtab:function(t){RS.dtab=t.getAttribute("data-v");rvRedo();},
   find:function(){var d=DEV[st.sel];say(d.state==="late"?d.name+" is asleep: it sounds its tone when it wakes.":/away/.test(d.sub)?d.name+" is away: it sounds its tone through the tunnel.":d.name+" sounds a soft tone for ten seconds.");},
   withdraw:function(){var d=DEV[st.sel];say("In the example home nothing is withdrawn. Nexus would ask for your passkey; then the "+d.name+" could reach nothing until it joins again.");},
-  addp:function(){say("A profile for each person comes with Nexus's sign-in, which is not built yet.");},
+  addp:function(){say("Make Nexus yours first: the knot in the top bar opens the door, and You, on it, begins. Then add each person here.");},
   door:function(){try{doorOpen(true);}catch(e){}},
   tunnel:function(){rvWave($("room").querySelector("#rv-tunnel svg.wv"));say("The tunnel answered the iPhone in 38 milliseconds. In the example home this is shown, not measured.");},
   mayjoin:function(t){var k=+t.getAttribute("data-i");RS.join[k]=RS.join[k]?0:1;rvRedo();say(DEV[k].name+(RS.join[k]?" may join from away.":" may not join from away now."));},
@@ -4008,9 +4117,9 @@ function ndSetFront(i){var p=NDWHO[i];if(!p)return;ND.front=i;if(!p.add)ND.real=
   ndAim(i);
   ndAll("#ndLines .ln").forEach(function(l){l.classList.toggle("sel",+l.getAttribute("data-i")===i);});}
 function ndAim(i){var d=((ND.angles[i]-ND.bez)%360+540)%360-180;ND.bez+=d;$("ndBezel").style.transform="rotate("+ND.bez+"deg)";$("ndVread").innerHTML=ndReads(NDWHO[i]);}
-/* going in: each door opens in its own way, then fades to Home. A profile for someone else comes with the sign-in, which is not built yet */
+/* going in: each door opens in its own way, then fades to Home. Someone else (a new person) is the sign-in's to add (from 0.8), below */
 function ndGoIn(i){var p=NDWHO[i],d=$("introDoor");if(!p)return;
-  if(p.add){say("A profile for each person comes with Nexus's sign-in, which is not built yet.");return;}
+  if(p.add){say("Only the owner adds someone: make Nexus yours first.");return;}
   if(ND.busy||!ndShown()||d.classList.contains("leaving"))return;ndSetFront(i);var t=0;
   if(!ndStill()){if(ND.design==="vault"){$("ndVault").classList.add("open");t=1300;}else t=420;}
   ND.busy=setTimeout(function(){ND.busy=0;doorClose();},t);}
@@ -4099,5 +4208,405 @@ function ndShut(){var d=$("introDoor");d.classList.remove("leaving","opening");$
 function ndFromBar(){if(!ND)return;clearTimeout(ND.barT);ND.barT=setTimeout(function(){doorOpen(true);},ndStill()?0:280);}
 ndBuild();if(ndShown())doorOpen(false);
 window.__nx={st:st,sphere:function(){return sphere;},pick:pick,room:room,apply:apply,door:{open:doorOpen,close:doorClose,show:ndShow,state:function(){return ND;}}};
+/* ---- Nexus's sign-in, profiles and levels of access (from Nexus 0.8), as the preview she approved on 5 December 2026 has them.
+   Her words (3 December 2026): "I want Nexus to have its own sign-in/introduction door and different profiles and different tiers of access".
+   Carried from Ingenium's own (its record 02, the sign-in; 04, profiles; 08, carrying them into another app), in Nexus's door and words:
+   each person a star (a jewel, a medallion); a passkey of their own, or none; a passphrase of ten words for the day a passkey is lost; three
+   levels, A little, Some and All of it, given by the owner alone. The keys are Ingenium's, unchanged: PBKDF2-SHA-256 of at least 600,000
+   rounds, set to about three quarters of a second on the device; AES-GCM-256 with a fresh 12 byte nonce and a 128 bit tag; one random data
+   key for each person, wrapped by each way in; the person bound into every seal as additional data; the data keys held in this closure only.
+   New for Nexus: the household's list is signed with the owner's own key (ECDSA P-256), so no one but the owner can add a person or raise a
+   level. One who opens straight away (offered at A little only) has their data key wrapped by a key this device keeps beside the records:
+   anyone at the device can open them, as the owner is told when choosing it. Everything the sign-in keeps is in the app's own store, under
+   names that begin "nexus-signin". ---- */
+(function(){
+var SG=W.__sg={},P="nexus-signin",LIST=P+"-people",TE=new TextEncoder(),TD=new TextDecoder();
+var WORDS="actor adobe agate agent alarm album alley anchor angle ankle anvil apple apron arbor arena argon armor arrow ash aspen atlas auburn autumn award axle badge bagel baker bamboo banjo barley barn basil basket baton beak bean beard beaver bell belt bench berry bishop bison blade blanket blaze bloom blossom boat bolt bonnet book booth border bottle bowl box brass bread breeze brick bridge bugle bulb bundle burrow cabin cable cactus cake candle canoe canvas canyon cape carbon card carpet carrot castle cedar cellar chalk chapel cherry chime cider cinder circle citrus clay cloak clock cloud clover coach coast cobalt coin collar comet compass copper coral cord cork cotton cradle crane crate crayon creek crest crown crumb crystal cup curtain cushion cymbal dancer dawn deer delta denim desert dial dinner dolphin dome donkey door dough dragon drawer drum duck dune dust eagle earth easel eclipse eel elbow elder elm ember emerald ermine essay evening ewe fable falcon farm fence fennel fern ferry fiddle field finch flag flame flask fleece flint flock flour flute fog forest fork fossil fox frame freckle fudge gable galaxy garden garlic gate gazelle gem giant ginger glacier glass globe glove goblet goose gourd grain granite grape grass grove guitar gull hammer harbor harp harvest hatch hazel heather hedge helmet heron hill hinge honey hook horizon horn horse hotel hour hummer ice igloo ink inlet iris iron ivory ivy jacket jade jar jasmine jelly jigsaw juniper kayak kernel kettle key kite kitten knot koala label lace ladder ladle lagoon lamp lantern lark latch laurel lava lawn ledger lemon lens lentil letter lever lilac linen lion lizard lobster locket lodge loft lotus lute lynx magnet mango mantle maple marble marsh mask meadow medal melon mesa meteor mint mirror mitten moat monkey moose morning moss moth motor mug mule mural music napkin nectar needle nest net newt nickel night north notch nutmeg oak oar oasis oat octave olive onion opal orange orbit organ oven owl oyster paddle page paint palace panda pansy paper parcel parrot patch pebble pedal pelican pencil penguin pepper petal pewter piano picnic pier pigeon pillow pilot pine pistol plaster plate plum pocket poem pond pony poppy porch potato pouch prairie prism pudding pumpkin puppet puzzle quail quartz quiver rabbit radio raft rain raisin raven reed ribbon rice ring river road robin rocket roof rope rowan ruby rudder rug saddle sage sail salt satin saucer scarf school scroll seal shadow shawl sheep shield ship shore shovel silk skate sketch skirt sled sleeve slipper snail soap sofa spade sparrow spice spider spindle spoon spring spruce stable stair stamp star steel stem stone stool stove straw string summer sun swan sweater sword syrup table tailor tassel teapot temple tent thimble thistle thread thunder ticket tiger timber tin toast tomato torch tower train tray tree tribe trout tulip tunnel turnip turtle twig uncle unicorn valley vase velvet vessel vine volcano voyage wafer wallet walnut walrus wand warren water wave weaver wedge whale wheat wheel whistle willow winter wire wolf wood wool wren yacht yarn yew yogurt zebra zenith zephyr zinc zipper".split(" "),MIN_PW=8,N_WORDS=10,CHECK="nexus-lock-check v1",MAXP=5,MAXN=24;
+var LVN={little:"A little",some:"Some",all:"All of it"};
+/* what each level reaches: the People room's own words, and the rooms of the side bar they open */
+var LVR={little:["Their own private space","Their own devices' copies"],some:["Their own private space","Their own devices' copies","The folders you share with them","The family photos"],all:["Everything, as you have it","Only you can give this"]};
+var AT={little:["home","backups","files","devices","guide","settings"],some:["home","backups","files","photos","devices","guide","settings"]};
+/* each person's own look, kept sealed in their own space; the door wears the owner's (it is drawn before anyone is in) */
+var MINE=["pal","mode","logo","stone","stoneSet","gold","name","motion","fold","navCollapsed","topCollapsed"];
+var KI={key:"M14.5 9.5a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0zM13.2 12.7L20 19.5M17 16.5l2-2M19 18.5l1.5-1.5",
+  eye:"M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+  shut:"M3 3l18 18M10.6 5.6c.5-.1.9-.1 1.4-.1 6.4 0 10 6.5 10 6.5a17 17 0 0 1-3.1 3.9M6.6 6.6C3.7 8.4 2 12 2 12s3.6 6.5 10 6.5c1.6 0 3-.4 4.2-1M9.9 9.9a3 3 0 0 0 4.2 4.2",
+  lock:"M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z",out:"M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",swap:"M7 7h11l-3-3M17 17H6l3 3",
+  people:"M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c.5-3.5 3-5.5 6-5.5s5.5 2 6 5.5M16 11a2.5 2.5 0 1 0 0-5M18 14.5c2 .6 3.4 2.4 3.8 5.5",
+  open:"M5 12.5l4 4 10-10",plus:"M12 5v14M5 12h14"};
+function svg(d){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';}
+function qa(s,r){return Array.prototype.slice.call((r||D).querySelectorAll(s));}
+/* ---------- the stores (each read and write checked: a refused write is said, and nothing is left half done) ---------- */
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}}
+function lsDel(k){try{localStorage.removeItem(k);}catch(e){}}
+function ssGet(k){try{return sessionStorage.getItem(k);}catch(e){return null;}}
+function ssSet(k,v){try{sessionStorage.setItem(k,v);}catch(e){}}
+function ssDel(k){try{sessionStorage.removeItem(k);}catch(e){}}
+function jget(k){try{return JSON.parse(lsGet(k)||"null");}catch(e){return null;}}
+/* the rules the preview let one change to try them: Straight away at A little only; the lock after time away as each person chose */
+var PV={any:false,fast:false};
+/* ---------- WebCrypto, as Ingenium's r197 has it, with Nexus's names ---------- */
+function sub(){return (W.crypto&&W.crypto.subtle)||null;}
+function rnd(n){var u=new Uint8Array(n);W.crypto.getRandomValues(u);return u;}
+function b64e(u){var s="";for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s);}
+function b64d(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+function kdf(secret,salt,iter){var s=sub();return s.importKey("raw",TE.encode(String(secret).normalize("NFC")),"PBKDF2",false,["deriveKey"])
+  .then(function(k){return s.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:salt,iterations:iter},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);});}
+function importDek(raw){return sub().importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"]);}
+function enc(key,iv,aad,bytes){return sub().encrypt({name:"AES-GCM",iv:iv,additionalData:TE.encode(aad),tagLength:128},key,bytes).then(function(b){return new Uint8Array(b);});}
+function dec(key,iv,aad,bytes){return sub().decrypt({name:"AES-GCM",iv:iv,additionalData:TE.encode(aad),tagLength:128},key,bytes).then(function(b){return new Uint8Array(b);});}
+/* the rounds: about three quarters of a second on this device, never below 600,000, never above 2,000,000 (set once for each person) */
+var ITER=0;
+function calibrate(){if(ITER)return Promise.resolve(ITER);var salt=rnd(16),t0=Date.now();
+  return kdf("calibration",salt,600000).then(function(){var ms=Math.max(Date.now()-t0,40),it=Math.round(600000*750/ms/10000)*10000;ITER=Math.max(600000,Math.min(2000000,it));return ITER;});}
+function normPhrase(s){return String(s||"").normalize("NFC").toLowerCase().replace(/[^a-z\s]/g," ").trim().split(/\s+/).filter(Boolean).join(" ");}
+function makePhrase(){var w=[],seen={};while(w.length<N_WORDS){var u=new Uint16Array(8);W.crypto.getRandomValues(u);for(var i=0;i<u.length&&w.length<N_WORDS;i++){var x=WORDS[u[i]&511];if(!seen[x]){seen[x]=1;w.push(x);}}}return w;}
+/* every seal names the person it belongs to, so one person's record can never be passed off as another's */
+function ad(what,id){return "nexus-lock "+what+" @"+id;}
+function recKey(id){return P+"-lock@"+id;}
+function deskKey(id){return P+"-desk@"+id;}
+function readRec(id){var o=jget(recKey(id));return o&&o.v===1&&o.check&&(o.dek||o.dev)?o:null;}
+function writeRec(id,r){return lsSet(recKey(id),JSON.stringify(r));}
+/* a person's record: their data key wrapped by their passkey and by their ten words (with the existing key, where they had one) */
+function makeRecord(id,pass,phrase,raw0){var dekRaw=raw0||rnd(32),salt=rnd(16),rsalt=rnd(16),ph=normPhrase(phrase);
+  return calibrate().then(function(iter){return Promise.all([kdf(pass,salt,iter),kdf(ph,rsalt,iter)]).then(function(ks){var iv1=rnd(12),iv2=rnd(12);
+    return Promise.all([enc(ks[0],iv1,ad("dek",id),dekRaw),enc(ks[1],iv2,ad("recovery",id),dekRaw),importDek(dekRaw)]).then(function(r){var dek=r[2],iv3=rnd(12),iv4=rnd(12);
+      return Promise.all([enc(dek,iv3,ad("check",id),TE.encode(CHECK)),enc(dek,iv4,ad("phrase",id),TE.encode(ph))]).then(function(c){
+        return {rec:{v:1,id:id,made:Date.now(),changed:Date.now(),idle:15,kdf:{name:"PBKDF2",hash:"SHA-256",iter:iter,salt:b64e(salt)},dek:{iv:b64e(iv1),ct:b64e(r[0])},
+          rec:{iter:iter,salt:b64e(rsalt),iv:b64e(iv2),ct:b64e(r[1])},check:{iv:b64e(iv3),ct:b64e(c[0])},phr:{iv:b64e(iv4),ct:b64e(c[1])}},raw:dekRaw,key:dek};});});});});}
+/* one who opens straight away: their data key wrapped by a key this device keeps (in the app's own store, beside the records) */
+function makeOpenRecord(id){var dekRaw=rnd(32);return Promise.all([devKey(true),importDek(dekRaw)]).then(function(r){var iv1=rnd(12),iv2=rnd(12);
+  return Promise.all([enc(r[0],iv1,ad("device",id),dekRaw),enc(r[1],iv2,ad("check",id),TE.encode(CHECK))]).then(function(c){
+    return {rec:{v:1,id:id,made:Date.now(),changed:Date.now(),idle:15,dev:{iv:b64e(iv1),ct:b64e(c[0])},check:{iv:b64e(iv2),ct:b64e(c[1])}},raw:dekRaw,key:r[1]};});});}
+function checked(id,rec){return function(raw){return importDek(raw).then(function(key){return dec(key,b64d(rec.check.iv),ad("check",id),b64d(rec.check.ct)).then(function(c){
+  if(TD.decode(c)!==CHECK)throw new Error("check");return {raw:raw,key:key};});});};}
+/* the data key, from the passkey ("dek") or the ten words ("rec"); a wrong one is refused before anything is read */
+function openWith(id,rec,secret,which){var w=which==="rec"?rec.rec:rec.dek;if(!w)return Promise.reject(new Error("none"));
+  var salt=b64d(which==="rec"?rec.rec.salt:rec.kdf.salt),iter=which==="rec"?rec.rec.iter:rec.kdf.iter;
+  return kdf(which==="rec"?normPhrase(secret):secret,salt,iter).then(function(k){return dec(k,b64d(w.iv),ad(which==="rec"?"recovery":"dek",id),b64d(w.ct));}).then(checked(id,rec));}
+function openDevice(id,rec){return devKey(false).then(function(k){if(!k)throw new Error("nodevice");return dec(k,b64d(rec.dev.iv),ad("device",id),b64d(rec.dev.ct));}).then(checked(id,rec));}
+/* a new passkey seals the same data key again: nothing else needs sealing again */
+function rewrap(id,rec,raw,pass){var salt=rnd(16),iter=rec.kdf.iter;return kdf(pass,salt,iter).then(function(k){var iv=rnd(12);return enc(k,iv,ad("dek",id),raw).then(function(ct){
+  var r=JSON.parse(JSON.stringify(rec));r.kdf={name:"PBKDF2",hash:"SHA-256",iter:iter,salt:b64e(salt)};r.dek={iv:b64e(iv),ct:b64e(ct)};r.changed=Date.now();
+  if(!writeRec(id,r))throw new Error("store");return r;});});}
+/* the device's own key, for those who open straight away: 32 random bytes in the app's own store, imported for each use. (A key kept in the
+   web view's own database can be lost, or call on the system's keychain, in Apple's web views, so it is kept as bytes.) A key there that
+   cannot be read is never written over: those it opens would be lost */
+function devKey(make){var k=P+"-device",s=lsGet(k),raw=null;
+  if(s){try{raw=b64d(s);}catch(e){raw=null;}if(!raw||raw.length!==32)return Promise.reject(new Error("device"));return importDek(raw);}
+  if(!make)return Promise.resolve(null);raw=rnd(32);if(!lsSet(k,b64e(raw)))return Promise.reject(new Error("store"));return importDek(raw);}
+/* ---------- the household: its list, signed with the owner's key ---------- */
+function canon(o){return JSON.stringify({v:o.v,pub:o.pub,list:o.list.map(function(p){return [p.id,p.name,p.lvl,p.pw,p.added];})});}
+function verifyList(o){if(!o||!o.pub||!o.sig||!sub())return Promise.resolve(false);
+  return sub().importKey("spki",b64d(o.pub),{name:"ECDSA",namedCurve:"P-256"},false,["verify"]).then(function(pk){return sub().verify({name:"ECDSA",hash:"SHA-256"},pk,b64d(o.sig),TE.encode(canon(o)));}).catch(function(){return false;});}
+/* the owner's signing key is kept sealed with the owner's own data key: only the owner's passkey (or ten words) reaches it. A copy of its public
+   half is sealed beside it, so the owner's own sign-in finds a list signed with another key (one put in the list's place outside Nexus) */
+function ownPub(ownerKey){var r=readRec("owner");if(!r||!r.pk)return Promise.reject(new Error("nopk"));return dec(ownerKey,b64d(r.pk.iv),ad("pub","owner"),b64d(r.pk.ct)).then(b64e);}
+function signWith(ownerKey,o){var r=readRec("owner");if(!r||!r.sk)return Promise.reject(new Error("nosk"));
+  return ownPub(ownerKey).then(function(pub){o.pub=pub;return dec(ownerKey,b64d(r.sk.iv),ad("sign","owner"),b64d(r.sk.ct));})
+    .then(function(pk8){return sub().importKey("pkcs8",pk8,{name:"ECDSA",namedCurve:"P-256"},false,["sign"]);})
+    .then(function(sk){return sub().sign({name:"ECDSA",hash:"SHA-256"},sk,TE.encode(canon(o)));}).then(function(sig){o.sig=b64e(new Uint8Array(sig));
+      if(!lsSet(LIST,JSON.stringify(o)))throw new Error("store");L=o;return o;});}
+function today(){try{return new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});}catch(e){return new Date().toDateString();}}
+function newId(){var u=rnd(6),s="";for(var i=0;i<6;i++)s+=(u[i]%36).toString(36);return "p"+Date.now().toString(36)+s;}
+function makeOwner(name,pass,phrase){return makeRecord("owner",pass,phrase).then(function(m){
+  return sub().generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]).then(function(kp){
+    return Promise.all([sub().exportKey("pkcs8",kp.privateKey),sub().exportKey("spki",kp.publicKey)]).then(function(x){var iv=rnd(12),iv2=rnd(12);
+      return Promise.all([enc(m.key,iv,ad("sign","owner"),new Uint8Array(x[0])),enc(m.key,iv2,ad("pub","owner"),new Uint8Array(x[1]))]).then(function(c){
+        m.rec.sk={iv:b64e(iv),ct:b64e(c[0])};m.rec.pk={iv:b64e(iv2),ct:b64e(c[1])};if(!writeRec("owner",m.rec))throw new Error("store");
+        var o={v:1,pub:b64e(new Uint8Array(x[1])),list:[{id:"owner",name:name,lvl:"all",pw:"always",added:today()}]};return signWith(m.key,o).then(function(){return m;});});});});});}
+function changed(fn){var o=JSON.parse(JSON.stringify(L));delete o.sig;fn(o);return o;}
+/* ---------- who is here, and who is in ---------- */
+var L=jget(LIST);if(!(L&&L.v===1&&Array.isArray(L.list)&&L.list.some(function(p){return p&&p.id==="owner";})&&readRec("owner")))L=null;
+var BAD=false,IN=null,OWNTMP=null;
+/* five wrong passkeys in a row bring half a minute's wait for that person: the count and the wait are kept in the app's own store, so a
+   new start of the page (a sign-out, a lock, a switch) does not end them; a wait longer than half a minute (a clock set back) is not kept */
+function triesKey(id){return P+"-tries@"+id;}
+function triesOf(id){var f=jget(triesKey(id));if(!f||typeof f.n!=="number"||typeof f.until!=="number")return {n:0,until:0};if(f.until-Date.now()>30000)f.until=0;return f;}
+function triesSet(id,f){lsSet(triesKey(id),JSON.stringify({n:f.n,until:f.until}));}
+function person(id){if(!L)return null;for(var i=0;i<L.list.length;i++)if(L.list[i].id===id)return L.list[i];return null;}
+function me(){return IN?person(IN.id):null;}
+function isOwner(){return !!(IN&&IN.id==="owner");}
+function allowed(r){var p=me();if(!p||p.lvl==="all")return true;return (AT[p.lvl]||AT.little).indexOf(r)>=0;}
+/* whether a person has chosen their passkey yet (one the owner set to a passkey of their own chooses it the first time they go in) */
+function chosen(p){var r=readRec(p.id);return !!(r&&r.dek);}
+function opens(p){return p.pw==="none"?"Opens straight away":!chosen(p)?"Chooses a passkey the first time":"Asks for a passkey";}
+function doorSt(p){return p.pw==="none"?"Opens straight away":!chosen(p)?"Chooses a passkey":"Asks for a passkey";}
+SG.state=function(){return {list:L,bad:BAD,in:IN?IN.id:null,iter:ITER};};
+/* ---------- the door's people ---------- */
+NDICO.key=KI.key;
+function doorPeople(){NDWHO.length=0;
+  if(!L){NDWHO.push({id:"first",name:"You",st:"Make Nexus yours",first:1});return;}
+  L.list.forEach(function(p){if(BAD&&p.id!=="owner")return;NDWHO.push({id:p.id,name:p.name,st:doorSt(p),lock:p.pw!=="none"});});
+  NDWHO.push({id:"add",name:"Someone else",st:"Add their profile",add:1});}
+function lower(s){return s.charAt(0).toLowerCase()+s.slice(1);}
+var ico0=ndIcoOf;ndIcoOf=function(p){return p.first?ndIco(KI.key):ico0(p);};
+ndAria=function(p){return p.first?"You: make Nexus yours. Press to begin":p.add?"Someone else: add their profile":p.name+": "+lower(p.st)+". Go in as "+p.name;};
+ndReads=function(p){return p.first?"<b>You</b>: make Nexus yours.":p.add?"<b>Someone else</b>: add their profile.":"<b>"+esc(p.name)+"</b> "+esc(lower(p.st))+".";};
+ndEnterText=function(p){return p.first?"Make Nexus yours":p.add?"Add someone else":"Enter as "+p.name;};
+function initial(n){return String(n||"?").trim().charAt(0).toUpperCase()||"?";}
+/* the door drawn again for the household as it is now (ndBuild draws it once): the same markup, the same keys */
+function redrawPeople(){if(!ND)return;ND.spots=ndSpots();ND.angles=ndAngles();
+  $("ndTags").innerHTML=NDWHO.map(function(p,i){return '<button type="button" class="tag" data-nd-who="'+i+'" tabindex="-1">'+ndPlate2(p)+'</button>';}).join("");
+  ND.tags=qa("#ndTags .tag");
+  $("ndWho").innerHTML=NDWHO.map(function(p,i){return '<button type="button" data-nd-pick="'+i+'" aria-pressed="false" aria-label="'+esc(ndAria(p))+'">'
+    +(p.add?ndIco(NDICO.plus)+'<span class="wide">Someone else</span><span class="narrow">Add</span>':esc(p.name))+'</button>';}).join("");
+  $("ndVwho").innerHTML=NDWHO.map(function(p,i){return '<button type="button" class="who v-who'+(p.add?" add":"")+'" data-nd-who="'+i+'" style="--a:'+ND.angles[i]+'deg" aria-label="'+esc(ndAria(p))+'"><span class="med">'+esc(p.add?"+":initial(p.name))+'</span>'+ndPlate1(p)+'</button>';}).join("");
+  $("ndStars").innerHTML=NDWHO.map(function(p,i){var sp=ND.spots[i];return '<button type="button" class="star'+(p.add?" add":"")+(sp[1]<40?" up":"")+'" data-nd-who="'+i+'" data-i="'+i+'" style="--i:'+i+';left:'+sp[0]+'%;top:'+sp[1]+'%" aria-label="'+esc(ndAria(p))+'"><span class="core"></span>'+ndPlate2(p)+'</button>';}).join("");
+  ND.stars=qa("#ndStars .star");
+  ND.stars.forEach(function(b){var i=b.getAttribute("data-i");function on(v){var l=$("ndLines").querySelector('.ln[data-i="'+i+'"]');if(l)l.classList.toggle("on",v);}
+    b.addEventListener("pointerenter",function(){on(true);});b.addEventListener("pointerleave",function(){on(false);});b.addEventListener("focus",function(){on(true);});b.addEventListener("blur",function(){on(false);});});
+  qa("#ndVwho .v-who").forEach(function(b){var i=+b.getAttribute("data-nd-who");
+    b.addEventListener("pointerenter",function(){ndAim(i);});b.addEventListener("focus",function(){ndAim(i);});
+    b.addEventListener("pointerleave",function(){if(!ND.busy)ndAim(ND.front);});b.addEventListener("blur",function(){if(!ND.busy)ndAim(ND.front);});});
+  if(ND.sphere)try{ND.sphere.setDevices(NDWHO.length);ND.sphere.setLate(NDWHO.map(function(p){return p.add?1:0;}));}catch(e){}
+  if(!NDWHO[ND.real]||NDWHO[ND.real].add)ND.real=0;if(!NDWHO[ND.front])ND.front=ND.real;
+  ndSetFront(ND.front);if(ndShown()&&ND.design==="stars")ndDrawLines();if(ndShown())ndFit();}
+function indexOf(id){for(var i=0;i<NDWHO.length;i++)if(NDWHO[i].id===id)return i;return -1;}
+/* ---------- the card on the door, in the place of its keys ---------- */
+var CARD=null;
+function cardEl(){if(CARD)return CARD;CARD=D.createElement("form");CARD.className="sg-card";CARD.id="sgCard";CARD.setAttribute("novalidate","");
+  CARD.addEventListener("submit",function(e){e.preventDefault();if(CARD.__go&&!CARD.__busy)CARD.__go();});
+  CARD.addEventListener("click",function(e){var t=e.target.closest?e.target.closest("[data-sg]"):null;if(!t||!CARD.contains(t))return;var a=t.getAttribute("data-sg");if(CARD.__busy&&a!=="eye")return;if(ACT[a])ACT[a](t);});
+  return CARD;}
+function placeCard(){if(!CARD||!CARD.__on||!ND)return;var n=NDNUM[ND.design]||3,sec=$("ndD"+n);
+  if(n===3){var k=sec.querySelector(".s-keys");if(CARD.parentNode!==k)k.insertBefore(CARD,k.firstChild);}
+  else{var keys=sec.querySelector(".nd-keys");if(CARD.nextSibling!==keys)sec.insertBefore(CARD,keys);}
+  $("introDoor").classList.add("sg-on");}
+function card(mode,p,x){var c=cardEl();c.__on=true;c.__mode=mode;c.__p=p||null;c.__x=x||{};c.__busy=false;c.innerHTML=VIEW[mode](p,c.__x);
+  c.__go=GO[mode]?function(){GO[mode](p,c.__x);}:null;c.setAttribute("aria-label",(c.querySelector("h3,.sg-head b")||{}).textContent||"Sign-in");
+  placeCard();ndFit();var f=c.querySelector("input");if(f)setTimeout(function(){if(c.contains(D.activeElement)||!c.contains(f))return;try{f.focus({preventScroll:true});}catch(e){}},80);
+  try{c.scrollIntoView({block:"nearest"});}catch(e){}}
+function closeCard(){OWNTMP=null;if(!CARD)return;CARD.__on=false;if(CARD.parentNode)CARD.parentNode.removeChild(CARD);var d=$("introDoor");if(d)d.classList.remove("sg-on");if(ndShown())ndFit();}
+function msg(t,bad){if(!CARD)return;var m=CARD.querySelector(".sg-msg");if(m){m.textContent=t||"";m.classList.toggle("bad",!!bad);}
+  if(bad&&!ndStill()){CARD.classList.remove("sg-shake");void CARD.offsetWidth;CARD.classList.add("sg-shake");}}
+function busy(t){if(!CARD)return;CARD.__busy=true;var k=CARD.querySelector(".sg-keys");if(k)k.outerHTML='<div class="sg-busy" role="status"><i></i><span>'+esc(t)+'</span></div>';qa("input",CARD).forEach(function(i){i.disabled=true;});}
+function val(n){var i=CARD&&CARD.querySelector('[name="'+n+'"]');return i?i.value:"";}
+/* the pieces of a card */
+function head(p,st2){return '<div class="sg-head"><span class="med">'+esc(initial(p.name))+'</span><div><b>'+esc(p.name)+'</b><small>'+svg(p.pw==="none"?KI.open:KI.lock).replace("<svg",'<svg fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"')+esc(st2||opens(p))+'</small></div></div>';}
+function fld(label,name,type,auto,ph,extra){var pw=type==="password";return '<label class="sg-f"><span>'+esc(label)+'</span><span class="sg-in"><input name="'+name+'" type="'+type+'" autocomplete="'+auto+'" spellcheck="false" autocapitalize="off" autocorrect="off"'
+  +(ph?' placeholder="'+esc(ph)+'"':'')+(pw?'':' maxlength="'+(extra||MAXN)+'"')+'>'+(pw?'<button type="button" class="sg-eye" data-sg="eye" aria-pressed="false" aria-label="Show it as it is typed" title="Show it as it is typed">'+svg(KI.eye)+'</button>':'')+'</span></label>';}
+function keys(main,back,more){return '<div class="sg-keys"><button type="submit" class="key primary nd-big">'+esc(main)+'</button>'+(back?'<button type="button" class="key" data-sg="'+(back[1]||"back")+'">'+esc(back[0])+'</button>':'')+(more||'')+'</div>';}
+var MSG='<p class="sg-msg" role="status" aria-live="polite"></p>';
+function lvSeg(cur,dis){return '<div class="seg" role="group" aria-label="Their level">'+["little","some","all"].map(function(k){return '<button type="button" data-sg="lvl" data-v="'+k+'" aria-pressed="'+(cur===k)+'">'+LVN[k]+'</button>';}).join("")+'</div>';}
+function pwSeg(cur,lvl){var ok=PV.any||lvl==="little";return '<div class="seg" role="group" aria-label="How they open"><button type="button" data-sg="pw" data-v="own" aria-pressed="'+(cur!=="none")+'">A passkey of their own</button>'
+  +'<button type="button" data-sg="pw" data-v="none" aria-pressed="'+(cur==="none")+'"'+(ok?'':' disabled aria-disabled="true"')+'>Straight away</button></div>';}
+function reach(lvl){return '<ul class="sg-reach">'+LVR[lvl].map(function(t){return '<li><i class="jewel lapis"></i>'+esc(t)+'</li>';}).join("")+'</ul>';}
+function owner(){return person("owner");}
+/* ---------- the cards ---------- */
+var VIEW={
+  first:function(p,x){return '<h3>Make Nexus yours</h3><p class="sg-lede">You are the owner of this home: you add each person, and give each their level. Your passkey opens Nexus, and seals what it keeps for you.</p>'
+    +fld("Your name","name","text","off","As it should stand on your star")+'<div class="sg-two">'+fld("A passkey","p1","password","new-password","Eight characters or more")+fld("The passkey again","p2","password","new-password","")+'</div>'+MSG+keys("Next",["Back"],'<button type="button" class="sg-u" data-sg="later">Not now: look around first</button>');},
+  own:function(p,x){return head(p,"Chooses a passkey now")+'<p class="sg-lede">Welcome, '+esc(p.name)+'. Choose your passkey: it opens your own space, and no one else\'s passkey opens it, not even the owner\'s.</p>'
+    +'<div class="sg-two">'+fld("A passkey","p1","password","new-password","Eight characters or more")+fld("The passkey again","p2","password","new-password","")+'</div>'+MSG+keys("Next",["Back"]);},
+  words:function(p,x){return '<h3>Your passphrase</h3><p class="sg-lede">Ten words, shown this once. Write them on paper and keep them at home, apart from this device. If '+(x.who==="first"?"you forget your passkey":"your passkey is ever forgotten")+', they open your space.</p>'
+    +'<ol class="sg-words">'+x.words.map(function(w){return '<li>'+esc(w)+'</li>';}).join("")+'</ol>'+keys("I have written them down",["Back","wback"]);},
+  check:function(p,x){return '<h3>Two of your words</h3><p class="sg-lede">To be sure they are on paper: your word '+x.a+' and your word '+x.b+'.</p><div class="sg-two">'+fld("Word "+x.a,"w1","text","off","",20)+fld("Word "+x.b,"w2","text","off","",20)+'</div>'+MSG
+    +keys("Seal and go in",["See the words again","words"]);},
+  pass:function(p,x){return head(p)+fld("Passkey","p","password","current-password","")+MSG+keys("Enter",["Back"],'<button type="button" class="sg-u" data-sg="forgot">Forgot your passkey?</button>');},
+  recover:function(p,x){var mine=p.id==="owner";return head(p)+'<p class="sg-lede">Your passphrase: the ten words you wrote down when you chose your passkey.</p>'+fld("Your ten words","ph","text","off","With a space between each",200)+MSG+keys("Open with my words",["Back","pass"])
+    +'<p class="sg-note">'+(mine?"Lost the words as well? Nothing can open your space without one of them: that is what keeps it yours.":"Lost the words as well? The owner can start your space again, empty, under People.")+'</p>';},
+  newpass:function(p,x){return head(p,"Opened with the ten words")+'<p class="sg-lede">Your words opened your space. Choose a new passkey.</p><div class="sg-two">'+fld("A new passkey","p1","password","new-password","Eight characters or more")+fld("The passkey again","p2","password","new-password","")+'</div>'+MSG+keys("Seal and go in");},
+  ownerAsk:function(p,x){var o=owner();return head(o)+'<p class="sg-lede">Only the owner adds someone to the household. '+esc(o.name)+', your passkey first.</p>'+fld("Your passkey","p","password","current-password","")+MSG+keys("Go on",["Back"]);},
+  add:function(p,x){x.lvl=x.lvl||"little";x.pw=x.pw||"own";if(x.pw==="none"&&!(PV.any||x.lvl==="little"))x.pw="own";
+    return '<h3>Someone new</h3><p class="sg-lede">They take the next place on the door, at the level you give them.</p>'+fld("Their name","name","text","off","As it should stand on their star")
+      +'<div class="sg-f"><span>Their level</span>'+lvSeg(x.lvl)+reach(x.lvl)+'</div><div class="sg-f"><span>How they open</span>'+pwSeg(x.pw,x.lvl)+'</div>'
+      +'<p class="sg-note">'+(x.pw==="none"?"They open straight away: anyone at this device can go in as them. What they keep is still sealed, with a key this device holds.":"They choose their passkey, and get their own ten words, the first time they go in.")
+      +(PV.any?"":" Straight away is offered at A little only, so that no one opens more than a little without a passkey.")+'</p>'+MSG+keys("Add them",["Back"]);},
+  added:function(p,x){return head(p)+'<p class="sg-lede">'+esc(p.name)+' is on the door now, at '+LVN[p.lvl]+'. '+(p.pw==="none"?esc(p.name)+" opens straight away.":esc(p.name)+" chooses a passkey the first time they go in.")+'</p>'+keys(IN?"Back to Nexus":"Done");},
+  full:function(p,x){return '<h3>The door is full</h3><p class="sg-lede">The door has room for five people. To add another, the owner removes someone under People.</p>'+keys("Back");},
+  notOwner:function(p,x){var o=owner();return '<h3>Someone new</h3><p class="sg-lede">Only the owner adds someone to the household. Ask '+esc(o?o.name:"the owner")+'.</p>'+keys("Back");},
+  switch:function(p,x){var m=me();return head(p)+'<p class="sg-lede">'+esc(m.name)+' is in now. To go in as '+esc(p.name)+', '+esc(m.name)+' signs out first.</p>'+keys("Sign out and go on",["Back"]);},
+  wait:function(p,x){return head(p)+'<p class="sg-lede">Five wrong passkeys in a row. Wait half a minute, then try again.</p>'+MSG+keys("Try again",["Back"]);}};
+function passOk(){var a=val("p1"),b=val("p2");if(a.length<MIN_PW){msg("A passkey has eight characters or more.",true);return null;}if(a!==b){msg("The two passkeys are not the same.",true);return null;}return a;}
+function nameOk(n,self){n=String(n||"").replace(/\s+/g," ").trim();if(!n){msg("A name, please.",true);return null;}if(n.length>MAXN){msg("A name of 24 characters at most.",true);return null;}
+  if(L&&L.list.some(function(q){return q.id!==self&&q.name.toLowerCase()===n.toLowerCase();})||/^someone else$/i.test(n)){msg("That name is on the door already.",true);return null;}return n;}
+function two(){var a=1+Math.floor(Math.random()*N_WORDS),b;do{b=1+Math.floor(Math.random()*N_WORDS);}while(b===a);return a<b?[a,b]:[b,a];}
+var GO={
+  first:function(p,x){var n=nameOk(val("name"));if(!n)return;var pw=passOk();if(!pw)return;card("words",null,{who:"first",name:n,pass:pw,words:makePhrase()});},
+  own:function(p,x){var pw=passOk();if(!pw)return;card("words",p,{who:p.id,pass:pw,words:makePhrase()});},
+  words:function(p,x){var t=two();x.a=t[0];x.b=t[1];card("check",p,x);},
+  check:function(p,x){var w1=normPhrase(val("w1")),w2=normPhrase(val("w2"));
+    if(w1!==x.words[x.a-1]||w2!==x.words[x.b-1]){msg(w1!==x.words[x.a-1]?"Word "+x.a+" is not the word shown.":"Word "+x.b+" is not the word shown.",true);return;}
+    busy("Sealing with your passkey: about a second.");
+    if(x.who==="first"){makeOwner(x.name,x.pass,x.words.join(" ")).then(function(m){IN={id:"owner",raw:m.raw,key:m.key};H.classList.add("sg-signed");st.doorSkip=false;doorPeople();redrawPeople();
+        return sealDesk();}).then(function(){x.pass="";goInto("owner",true);},failed);return;}
+    var r0=readRec(x.who),pre=r0&&r0.dev?openDevice(x.who,r0).then(function(o){return o.raw;}):Promise.resolve(null);
+    pre.then(function(raw){return makeRecord(x.who,x.pass,x.words.join(" "),raw);}).then(function(m){if(!writeRec(x.who,m.rec))throw new Error("store");IN={id:x.who,raw:m.raw,key:m.key};x.pass="";
+      doorPeople();redrawPeople();goInto(x.who,true);},failed);},
+  pass:function(p,x){var f=triesOf(p.id);if(Date.now()<f.until){card("wait",p);return;}var pw=val("p");if(!pw){msg("Your passkey, please.",true);return;}
+    var r=readRec(p.id);if(!r){msg("No passkey is kept here for "+p.name+".",true);return;}busy("Opening "+p.name+"'s space.");
+    openWith(p.id,r,pw,"dek").then(function(o){lsDel(triesKey(p.id));IN={id:p.id,raw:o.raw,key:o.key};goInto(p.id);},function(){f.n++;if(f.n>=5){f.n=0;f.until=Date.now()+30000;triesSet(p.id,f);card("wait",p);return;}
+      triesSet(p.id,f);card("pass",p);msg("That passkey does not open "+p.name+"'s space.",true);});},
+  recover:function(p,x){var ph=normPhrase(val("ph"));if(ph.split(" ").length!==N_WORDS){msg("Ten words, please, with a space between each.",true);return;}var r=readRec(p.id);busy("Opening with your ten words.");
+    openWith(p.id,r,ph,"rec").then(function(o){card("newpass",p,{raw:o.raw,key:o.key});},function(){card("recover",p);msg("Those words do not open "+p.name+"'s space.",true);});},
+  newpass:function(p,x){var pw=passOk();if(!pw)return;busy("Sealing with your new passkey.");rewrap(p.id,readRec(p.id),x.raw,pw).then(function(){IN={id:p.id,raw:x.raw,key:x.key};goInto(p.id);},failed);},
+  ownerAsk:function(p,x){var pw=val("p"),r=readRec("owner");if(!pw){msg("Your passkey, please.",true);return;}busy("Opening the household.");
+    openWith("owner",r,pw,"dek").then(function(o){OWNTMP=o;card("add",null,{});},function(){card("ownerAsk",null);msg("That passkey does not open the owner's space.",true);});},
+  add:function(p,x){var n=nameOk(val("name"));if(!n)return;var k=IN&&IN.id==="owner"?IN.key:OWNTMP&&OWNTMP.key;if(!k){card("ownerAsk",null);return;}
+    if(L.list.length>=MAXP){card("full");return;}var id=newId(),q={id:id,name:n,lvl:x.lvl,pw:x.pw,added:today()};busy("Adding "+n+", signed with the owner's key.");
+    var made=q.pw==="none"?makeOpenRecord(id).then(function(m){if(!writeRec(id,m.rec))throw new Error("store");}):Promise.resolve();
+    made.then(function(){return signWith(k,changed(function(o){o.list.push(q);}));}).then(function(){if(!IN)OWNTMP=null;doorPeople();redrawPeople();var i=indexOf(id);if(i>=0)ndSetFront(i);card("added",q);},failed);},
+  added:function(){closeCard();if(IN)doorClose();},full:function(){closeCard();},notOwner:function(){closeCard();},
+  switch:function(p){leave("switch",p.id);},
+  wait:function(p){var f=triesOf(p.id);if(Date.now()<f.until){msg("Not yet: "+Math.ceil((f.until-Date.now())/1000)+" seconds more.",true);return;}card("pass",p);}};
+var ACT={back:function(){closeCard();},
+  /* before there is a household, Nexus can still be looked round as it opened before, with no one in and nothing sealed */
+  later:function(){closeCard();goIn0(ND.front);},eye:function(t){var i=t.parentNode.querySelector("input"),on=i.type==="password";i.type=on?"text":"password";t.setAttribute("aria-pressed",String(on));t.innerHTML=svg(on?KI.shut:KI.eye);t.setAttribute("aria-label",on?"Hide it":"Show it as it is typed");},
+  forgot:function(){card("recover",CARD.__p);},pass:function(){card("pass",CARD.__p);},words:function(){card("words",CARD.__p,CARD.__x);},wback:function(){var x=CARD.__x;card(x.who==="first"?"first":"own",CARD.__p,{});},
+  lvl:function(t){var x=CARD.__x;x.name=val("name");x.lvl=t.getAttribute("data-v");rekeep(x);},pw:function(t){if(t.disabled)return;var x=CARD.__x;x.name=val("name");x.pw=t.getAttribute("data-v");rekeep(x);}};
+/* the add card drawn again for a new choice, keeping what was typed */
+function rekeep(x){var o=OWNTMP;card("add",null,x);OWNTMP=o;var i=CARD.querySelector('[name="name"]');if(i){i.value=x.name||"";}}
+function failed(e){if(!CARD)return;var t=e&&e.message==="store"?"This browser's store refused the change: nothing was changed.":"Something went wrong, and nothing was changed.";
+  CARD.__busy=false;card(CARD.__mode==="check"?"check":CARD.__mode,CARD.__p,CARD.__x);msg(t,true);}
+function roomName(r){var n=r;ROOMS.forEach(function(g){g.items.forEach(function(it){if(it[0]===r)n=it[1];});});return n;}
+/* ---------- going in, and coming out ---------- */
+function goInto(id,fresh){var i=indexOf(id),p=person(id);closeCard();H.classList.add("sg-who-in");if(id==="owner")ownerCheck();
+  openDesk().then(function(ch){if(ch&&ch.choices)wear(ch.choices);else if(fresh||!jget(deskKey(id)))sealDesk().catch(function(){});afterIn();
+    say(fresh?"Welcome, "+p.name+". Nexus is yours, at "+LVN[p.lvl]+".":p.name+" is in, at "+LVN[p.lvl]+".");if(i>=0)goIn0(i);});}
+/* the owner's own sign-in checks that the list was signed with the owner's own key (its public half is sealed in the owner's space) */
+function ownerCheck(){ownPub(IN.key).then(function(pub){if(L&&pub!==L.pub&&!BAD){BAD=true;doorPeople();redrawPeople();if(st.room==="people")rvRedo();
+  say("The household's list was not signed by you: it was changed outside Nexus. See People.");}},function(){});}
+function wear(ch){MINE.forEach(function(k){if(k in ch)st[k]=ch[k];});if(!st.fold||typeof st.fold!=="object"||Array.isArray(st.fold))st.fold={};try{applyCollapse();}catch(e){}apply();nav();}
+/* a person's own space: their look, sealed with their own data key */
+function sealDesk(){if(!IN)return Promise.resolve();var o={v:1,choices:{}},id=IN.id,iv=rnd(12);MINE.forEach(function(k){o.choices[k]=st[k];});
+  return enc(IN.key,iv,"nexus-desk @"+id,TE.encode(JSON.stringify(o))).then(function(ct){lsSet(deskKey(id),JSON.stringify({v:1,iv:b64e(iv),ct:b64e(ct)}));});}
+var deskT=0;function sealSoon(){clearTimeout(deskT);deskT=setTimeout(function(){sealDesk().catch(function(){});},300);}
+function openDesk(){if(!IN)return Promise.resolve(null);var d=jget(deskKey(IN.id));if(!d||!d.iv)return Promise.resolve(null);
+  return dec(IN.key,b64d(d.iv),"nexus-desk @"+IN.id,b64d(d.ct)).then(function(b){return JSON.parse(TD.decode(b));}).catch(function(){return null;});}
+/* the app's own keep(): while someone is in, their look is sealed in their space; the device keeps in the clear only the owner's look, which the
+   door wears (it is drawn before anyone is in, as Ingenium's door reads its look from the desk's clear head) */
+var keep0=keep;keep=function(){if(!IN){keep0();return;}if(isOwner())keep0();sealSoon();};
+var goIn0=ndGoIn;
+ndGoIn=function(i){var p=NDWHO[i],d=$("introDoor");if(!p||!ndShown()||d.classList.contains("leaving")||ND.busy)return;ndSetFront(i);
+  if(p.first){card("first");return;}
+  if(p.add){if(!L)return;if(BAD){say("The household's list was changed outside Nexus: the owner goes in first.");return;}if(IN&&!isOwner()){card("notOwner");return;}if(L.list.length>=MAXP){card("full");return;}
+    card(IN?"add":"ownerAsk",null,{});return;}
+  var q=person(p.id);if(!q)return;
+  if(IN&&IN.id===q.id){closeCard();goIn0(i);return;}
+  if(IN){card("switch",q);return;}
+  if(q.pw==="none"){var r=readRec(q.id);if(!r||!r.dev){say("No key is kept on this device for "+q.name+".");return;}
+    ND.busy=-1;openDevice(q.id,r).then(function(o){ND.busy=0;IN={id:q.id,raw:o.raw,key:o.key};goInto(q.id);},function(){ND.busy=0;say("This device could not open "+q.name+"'s space.");});return;}
+  if(!chosen(q)){card("own",q,{});return;}
+  card("pass",q);};
+var show0=ndShow;ndShow=function(n){show0(n);if(CARD&&CARD.__on){placeCard();ndFit();}};
+var shut0=ndShut;ndShut=function(){closeCard();shut0();};
+/* once there is a household, no one passes the door without going in as themselves: not by the door's Guide key, nor by F1 */
+var close0=doorClose;doorClose=function(){if(L&&!IN){if(ndShown())say("Choose who you are, and go in: Nexus opens to the people of its household.");return;}close0();};
+var open0=doorOpen;doorOpen=function(fromBar){if(MENU)MENU.classList.remove("on");open0(fromBar);};
+try{W.__nx.door.open=doorOpen;W.__nx.door.close=doorClose;W.__nx.door.show=ndShow;}catch(e){}
+/* Lock now and the lock after time away keep the person chosen on the door; Sign out does not. Either way the page starts again, so no key and
+   nothing of the person stays in memory */
+function leave(why,front){var go=function(){ssSet(P+"-why",why);if(front)ssSet(P+"-front",front);else ssDel(P+"-front");IN=null;W.__sgLeaving=true;try{location.reload();}catch(e){}};
+  clearTimeout(deskT);sealDesk().then(go,go);}
+SG.leave=leave;
+var LAST=Date.now();["pointerdown","keydown","pointermove","wheel","touchstart","scroll"].forEach(function(t){D.addEventListener(t,function(){LAST=Date.now();},{passive:true,capture:true});});
+function idleMs(){if(PV.fast)return 30000;var r=IN&&readRec(IN.id);return ((r&&r.idle)||15)*60000;}
+/* one who opens straight away is not locked after time away: anyone at the device can open them again */
+setInterval(function(){var p=me();if(IN&&p&&p.pw!=="none"&&!W.__sgLeaving&&Date.now()-LAST>idleMs())leave("idle",IN.id);},2000);
+/* ---------- inside: the rooms each level reaches ---------- */
+var nav0=nav;nav=function(){nav0();if(!IN||allowed("security"))return;
+  qa("#nav button[data-room]").forEach(function(b){if(!allowed(b.getAttribute("data-room")))b.remove();});
+  qa("#nav h4.nx-fold").forEach(function(g){var k=g.getAttribute("data-grp"),n=qa('#nav button[data-grp="'+k+'"]').length;if(!n){g.remove();return;}var dt=g.querySelector(".dots");if(dt)dt.innerHTML=new Array(Math.min(6,n)+1).join("<i></i>");});};
+var room0=room;room=function(r){if(IN&&!allowed(r)){var p=me();say(p.name+"'s level, "+LVN[p.lvl]+", does not reach "+roomName(r)+". The owner can change it under People.");return;}room0(r);};
+try{W.__nx.room=room;}catch(e){}
+/* the door's own choices belong to the owner: Display's Door, and Settings' door, are the owner's alone; with a sign-in, Nexus always opens
+   on its door (a person who asks for a passkey cannot be gone past) */
+var choices0=choices;choices=function(){choices0();var m=$("mDoor");if(!m)return;var own=!IN||isOwner(),h=m.previousElementSibling,hint=m.nextElementSibling;
+  [m,h,hint].forEach(function(e){if(e&&(e===m||e.tagName==="H5"||e.classList.contains("mhint")))e.hidden=!own;});};
+var rvSettings0=RV.settings;RV.settings=function(){var h=rvSettings0();if(!L)return h;var t=D.createElement("template");t.innerHTML=h;
+  qa('[data-k="doorSkip"]',t.content).forEach(function(b){var f=b.closest(".frow");if(f)f.remove();});
+  if(IN&&!isOwner()){qa('[data-k="door"]',t.content).forEach(function(b){var f=b.closest(".frow");if(f)f.remove();});qa('[data-a="forget"]',t.content).forEach(function(b){b.remove();});}
+  var sd=t.content.querySelector("#rv-sdoor");if(sd)sd.insertAdjacentHTML("beforeend",rvNote(isOwner()||!IN?"With the sign-in, Nexus always opens on its door, so each person goes in as you chose.":"The door is the owner's to choose. Nexus always opens on it."));
+  var w=D.createElement("div");w.appendChild(t.content);return w.innerHTML;};
+/* ---------- the person key in the top bar, and its panel ---------- */
+var KEY=D.createElement("button");KEY.type="button";KEY.className="cl-key sg-key";KEY.id="sgKey";KEY.hidden=true;KEY.setAttribute("aria-haspopup","true");$("topTools").insertBefore(KEY,$("dispKey"));
+var MENU=D.createElement("div");MENU.className="slab menu sg-menu";MENU.id="sgMenu";MENU.setAttribute("role","dialog");MENU.setAttribute("aria-label","Who is in");D.body.appendChild(MENU);
+function drawKey(){var p=me();KEY.hidden=!p;if(!p)return;KEY.innerHTML='<span class="sg-dot" aria-hidden="true">'+esc(initial(p.name))+'</span><span class="kl">'+esc(p.name)+'</span>';
+  KEY.title=p.name+" is in, at "+LVN[p.lvl]+": lock Nexus, sign out, or let someone else in";KEY.setAttribute("aria-label",p.name+", "+LVN[p.lvl]+": who is in");}
+function row(a,ic,t,s){return '<button type="button" class="sg-row" data-sgm="'+a+'">'+svg(ic)+'<span>'+esc(t)+'</span>'+(s?'<small>'+esc(s)+'</small>':'')+'</button>';}
+function drawMenu(){var p=me();if(!p)return;var r=readRec(p.id),idle=(r&&r.idle)||15;
+  MENU.innerHTML='<div class="eyebrow ink">Who is in</div><div class="title">'+esc(p.name)+'</div><p class="mhint">'+esc(LVN[p.lvl])+' · '+esc(opens(p))+(p.id==="owner"?" · the owner":"")+'</p>'
+    +(p.pw==="none"?'':'<h5>Lock after time away</h5><div class="seg" role="group" aria-label="Lock after time away">'+[5,15,30].map(function(m){return '<button type="button" data-sgm="idle" data-v="'+m+'" aria-pressed="'+(idle===m)+'">'+m+' minutes</button>';}).join("")+'</div>')
+    +'<div class="sg-rows">'+(p.pw==="none"?'':row("lock",KI.lock,"Lock now","back to the door"))+row("out",KI.out,"Sign out","no one in")+row("other",KI.swap,"Someone else","to the door")
+    +(p.id==="owner"?row("people",KI.people,"Manage people","the household"):"")+'</div>'
+    +'<p class="mhint">Your look and your choices are kept sealed in your own space.</p>';}
+KEY.onclick=function(e){e.stopPropagation();var r=KEY.getBoundingClientRect();MENU.style.top=Math.round(r.bottom+10)+"px";MENU.style.right=Math.max(12,Math.round(innerWidth-r.right))+"px";drawMenu();
+  $("menu").classList.remove("on");MENU.classList.toggle("on");};
+MENU.addEventListener("click",function(e){var t=e.target.closest?e.target.closest("[data-sgm]"):null;if(!t)return;var a=t.getAttribute("data-sgm");
+  if(a==="idle"){var r=readRec(IN.id);if(r){r.idle=+t.getAttribute("data-v");r.changed=Date.now();if(!writeRec(IN.id,r)){say("This browser's store refused the change.");return;}}drawMenu();say("Nexus locks after "+t.getAttribute("data-v")+" minutes away.");return;}
+  MENU.classList.remove("on");
+  if(a==="lock")leave("lock",IN.id);else if(a==="out")leave("out");else if(a==="other")leave("other");else if(a==="people")room("people");});
+D.addEventListener("click",function(e){if(!MENU.classList.contains("on"))return;if(e.target.closest&&(e.target.closest("#sgMenu")||e.target.closest("#sgKey")))return;MENU.classList.remove("on");});
+D.addEventListener("keydown",function(e){if(e.key==="Escape"&&MENU.classList.contains("on")){MENU.classList.remove("on");try{KEY.focus({preventScroll:true});}catch(x){}}});
+$("dispKey").addEventListener("click",function(){MENU.classList.remove("on");});
+function afterIn(){CHO=Math.max(0,L.list.map(function(q){return q.id;}).indexOf(IN.id));drawKey();nav();choices();if(st.room&&st.room!=="home"&&!allowed(st.room))room0("home");else if(st.room!=="home")rvRedo();}
+/* ---------- People: the household as it is, and the owner's hand on it ---------- */
+var CHO=0;
+function rowP(q,i){var s=LVN[q.lvl]+" · "+opens(q)+(q.id==="owner"?" · the owner":"");return '<button type="button" class="dev sg-who" data-a="sgPick" data-i="'+i+'" aria-pressed="'+(i===CHO)+'"><span class="sg-m" aria-hidden="true">'+esc(initial(q.name))+'</span><span><b>'+esc(q.name)+(IN&&IN.id===q.id?" (in now)":"")+'</b><small>'+esc(s)+'</small></span><i class="jewel '+(q.pw==="none"?"pearl":"lapis")+'"></i></button>';}
+RV.people=function(){if(!L||!IN)return rvPeople();var own=isOwner(),list=L.list;if(CHO>=list.length)CHO=0;var q=list[CHO];
+  var hh=list.map(rowP).join("")+(own&&list.length<MAXP?rvRow({at:'data-a="sgAdd"',orb:"pearl",path:RI.plus,b:"Someone else",s:"Add their profile",j:"pearl"}):"");
+  var ctl='';
+  if(own&&q.id!=="owner"){ctl='<div class="sg-ctl"><div class="frow"><span>Level</span><div class="seg" role="group" aria-label="'+esc(q.name)+'\'s level">'+["little","some","all"].map(function(k){return '<button type="button" data-a="sgLvl" data-v="'+k+'" aria-pressed="'+(q.lvl===k)+'">'+LVN[k]+'</button>';}).join("")+'</div></div>'
+    +'<div class="frow"><span>Opens</span><div class="seg" role="group" aria-label="How '+esc(q.name)+' opens"><button type="button" data-a="sgPw" data-v="own" aria-pressed="'+(q.pw!=="none")+'">With a passkey</button><button type="button" data-a="sgPw" data-v="none" aria-pressed="'+(q.pw==="none")+'"'+(PV.any||q.lvl==="little"?'':' disabled aria-disabled="true"')+'>Straight away</button></div></div>'
+    +'<div class="row">'+(q.pw==="none"?'':'<button type="button" class="key small" data-a="sgReset">'+(RS.sgReset===q.id?"Press again to start it again":"Start their space again")+'</button>')+'<button type="button" class="key small" data-a="sgDrop">'+(RS.sgDrop===q.id?"Press again to remove "+esc(q.name):"Remove "+esc(q.name))+'</button></div></div>';}
+  else if(q.id==="owner")ctl=rvNote(own?"You are the owner: all of it, always with your passkey. Only you add someone, change a level or remove someone.":q.name+" is the owner, with all of it.");
+  else ctl=rvNote("Only the owner changes "+q.name+"'s level.");
+  if(own&&BAD)ctl=rvLine("amber","Changed outside Nexus","not signed by you",rvSay("This list was changed outside Nexus. Until you sign it again, only you can go in."))
+    +rvNote("Check each person and their level. Sign the list again only if it is as you want it; otherwise remove whoever should not be here.")
+    +'<div class="row"><button type="button" class="key small" data-a="sgResign">Sign it again as it stands</button></div>'+ctl;
+  var lv=rvSeg("lvl",[["little",LVN.little],["some",LVN.some],["all",LVN.all]],RS.lvl,"The levels")
+    +'<div class="lvl">'+LVR[RS.lvl].map(function(t){return rvLine("lapis",t,"",rvSay(t+"."));}).join("")+'</div>'
+    +rvNote(RS.lvl==="all"?"Every room of the side bar.":"Rooms in the side bar: "+AT[RS.lvl].map(roomName).join(", ")+".");
+  var d=jget(deskKey(IN.id)),r=readRec(IN.id),bytes=d&&d.ct?b64d(d.ct).length:0;
+  var mine=rvWord(rvSay("Your space is sealed with your own key: AES-GCM-256 under your own data key."),"Sealed for you","Your look and your choices, "+bytes+" bytes on this device, sealed with AES-GCM-256 under your own key"+(r&&r.kdf?", which your passkey opens after "+r.kdf.iter.toLocaleString("en-GB")+" rounds of PBKDF2-SHA-256.":", which this device's own key opens."))
+    +'<div class="row"><button type="button" class="key small" data-a="sgRaw">See it as the device keeps it</button></div>'+(RS.sgRaw&&d?'<div class="sg-seal">'+esc(d.ct.slice(0,120))+'…</div>':'');
+  var door=rvWord('data-a="door"',"Each person on the door","Nexus opens on its door, with a star for each person and how they open. The household's list is signed with the owner's key, so only the owner adds someone or changes a level.")
+    +'<div class="row"><button type="button" class="key small" data-a="door">Open the door</button></div>';
+  return rvHead("people",{real:1,now:1,lede:"The household: each person with a space of their own, sealed with their own key, at the level you give them.",stage:"The sign-in, the people and their levels are real. What the other rooms show is still the example home.",
+      counts:[[String(list.length),list.length===1?"person now":"people now","Each person has a star on the door."],["3","levels of access","A little, some, or all of it."],["0","shared without your word","Nothing is shared with anyone unless you say so."]],
+      keys:own?[["Add someone",RI.plus,'data-a="sgAdd"'],["Open the door",RI.door,'data-a="door"']]:[["Open the door",RI.door,'data-a="door"']]})
+    +'<div class="panels two">'+rvPanel("household","The household","Who is here",hh+ctl)+rvPanel("levels","Levels","What each may reach",lv)
+    +rvPanel("private","Your own space","Sealed for you",mine)+rvPanel("pdoor","The door","Who opens Nexus",door)+'</div>';};
+function relist(fn,say1){if(!isOwner())return;signWith(IN.key,changed(fn)).then(function(){doorPeople();redrawPeople();rvRedo();if(say1)say(say1);},function(e){say(e&&e.message==="store"?"This browser's store refused the change: nothing was changed.":"Nothing was changed.");});}
+RA.sgPick=function(t){CHO=+t.getAttribute("data-i");RS.sgReset=RS.sgDrop="";rvRedo();};
+RA.sgAdd=function(){if(!isOwner())return;if(L.list.length>=MAXP){say("The door has room for five people.");return;}doorOpen(true);card("add",null,{});};
+RA.sgLvl=function(t){var q=L.list[CHO],v=t.getAttribute("data-v");if(!q||q.id==="owner"||q.lvl===v)return;
+  relist(function(o){o.list[CHO].lvl=v;if(v!=="little"&&!PV.any&&o.list[CHO].pw==="none")o.list[CHO].pw="own";},q.name+" is now at "+LVN[v]+(v!=="little"&&!PV.any&&q.pw==="none"?", and will choose a passkey the next time they go in.":"."));};
+RA.sgPw=function(t){var q=L.list[CHO],v=t.getAttribute("data-v");if(!q||q.id==="owner"||t.disabled||q.pw===v)return;
+  if(v==="none"){/* their passkey's key cannot be had without them: their space starts again, sealed with this device's key */
+    makeOpenRecord(q.id).then(function(m){if(!writeRec(q.id,m.rec))throw new Error("store");lsDel(deskKey(q.id));relist(function(o){o.list[CHO].pw="none";},q.name+" now opens straight away. Their space starts again, empty.");},function(){say("Nothing was changed.");});}
+  else relist(function(o){o.list[CHO].pw="own";},q.name+" will choose a passkey the next time they go in, and keeps what their space holds.");};
+RA.sgReset=function(){var q=L.list[CHO];if(!q)return;if(RS.sgReset!==q.id){RS.sgReset=q.id;rvRedo();return;}RS.sgReset="";lsDel(recKey(q.id));lsDel(deskKey(q.id));lsDel(triesKey(q.id));
+  relist(function(o){o.list[CHO].pw="own";},q.name+"'s space starts again, empty: "+q.name+" chooses a new passkey the next time they go in.");};
+RA.sgDrop=function(){var q=L.list[CHO];if(!q||q.id==="owner")return;if(RS.sgDrop!==q.id){RS.sgDrop=q.id;rvRedo();return;}RS.sgDrop="";
+  relist(function(o){o.list.splice(CHO,1);},q.name+" is removed, with everything their space held.");lsDel(recKey(q.id));lsDel(deskKey(q.id));lsDel(triesKey(q.id));CHO=0;};
+RA.sgRaw=function(){RS.sgRaw=!RS.sgRaw;rvRedo();};
+RA.sgResign=function(){if(!isOwner())return;signWith(IN.key,changed(function(){})).then(function(){BAD=false;doorPeople();redrawPeople();rvRedo();
+  say("The household is signed again by you, as it stands now.");},function(){say("Nothing was changed.");});};
+/* Settings' Forget: the owner forgets the device's choices and the owner's own sealed look with them; it is the owner's alone */
+var forget0=RA.forget;RA.forget=function(t){if(IN&&!isOwner())return;if(IN&&RS.forget&&Date.now()-RS.forget<5000){lsDel(deskKey(IN.id));W.__sgLeaving=true;}forget0(t);};
+/* Security: its sign-in panel says what is so */
+var rvSec0=RV.security;RV.security=function(){var h=rvSec0();if(!IN)return h;var p=me(),r=readRec(IN.id),n=L.list.length,t=D.createElement("template");t.innerHTML=h;var s=t.content.querySelector("#rv-sign");
+  if(s){qa(".svc",s).forEach(function(e){e.remove();});s.insertAdjacentHTML("beforeend",(p.pw==="none"?rvLine("pearl","No passkey",p.name+" opens straight away",rvSay("Anyone at this device can go in as "+p.name+". What "+p.name+" keeps is sealed with this device's key.")):
+      rvLine("lapis","Your passkey","opens your space on this device",rvSay("Your passkey opens your space. It is never kept: only what it seals is."))+rvLine("lapis","Your passphrase","ten words, kept on paper",rvSay("Your ten words open your space if your passkey is forgotten. Keep them on paper, at home.")))
+    +rvLine("lapis","Each person's own",n+(n===1?" person, with their own key":" people, each with their own key"),rvSay("Each person's space is sealed with their own data key."))
+    +(r&&r.kdf?rvLine("lapis","Rounds of PBKDF2",r.kdf.iter.toLocaleString("en-GB"),rvSay("Your passkey is stretched by "+r.kdf.iter.toLocaleString("en-GB")+" rounds of PBKDF2-SHA-256: about three quarters of a second on this device.")):""));}
+  var w=D.createElement("div");w.appendChild(t.content);return w.innerHTML;};
+/* ---------- at the start ---------- */
+/* with a household, Nexus always opens on its door (the early script no longer shuts it then); before one, it opens as it did */
+if(L){H.classList.add("sg-signed");st.doorSkip=false;}
+doorPeople();redrawPeople();
+if(L&&$("introDoor").hidden)doorOpen(false);
+(function(){var f=ssGet(P+"-front"),why=ssGet(P+"-why"),goOnTo=-1;ssDel(P+"-why");ssDel(P+"-front");
+  if(f){var i=indexOf(f);if(i>=0){ND.real=i;ndSetFront(i);var q=person(f);if(q&&q.pw!=="none"&&(why==="lock"||why==="idle"||why==="switch")){if(chosen(q))card("pass",q);else if(why==="switch")card("own",q,{});}
+    else if(q&&q.pw==="none"&&why==="switch")goOnTo=i;}}
+  var w={lock:"Nexus is locked.",idle:"Nexus locked itself after time away.",out:"Signed out: no one is in.",other:"Signed out: choose who goes in.",switch:"Signed out."}[why];
+  if(w)setTimeout(function(){say(w);},400);if(goOnTo>=0)setTimeout(function(){ndGoIn(goOnTo);},450);})();
+if(L)verifyList(L).then(function(ok){if(ok)return;BAD=true;doorPeople();redrawPeople();say("The household's list was changed outside Nexus: only the owner can go in, to check it and sign it again.");});
+SG.ready=true;
+})();
+
 })();
 </script></body></html>
