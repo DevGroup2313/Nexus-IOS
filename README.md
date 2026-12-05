@@ -8,7 +8,7 @@ See LICENCE.txt.
 
 Nexus keeps a home's devices, backups, network and services safe in one place, on the home's own devices, and gives a family's businesses a side of their own, kept apart and joined only when its owner chooses. It is one of the apps of the Offline Project, with Ingenium, Phaistos and Clavis.
 
-Nexus 0.2 is the second build to install. It has the app's look, its live 3D logo and sphere, its sounds and its keys, with the example home it shows. New in 0.2: the family's top bar, made for Nexus; a side bar that folds away and comes back, as Ingenium's does; an About card, and a foot with the app's name and version; and a sphere that answers the hand over the whole of its surface. Its services (backups, devices, the family home) are being built. This repository holds the app for iPhone and iPad, with its logo and its sounds; the cloud build makes the app from these files, tests it, and puts it on the Releases page. The app runs on the device alone, keeps its settings on the device, and sends nothing anywhere.
+Nexus 0.3 is the third build to install. It has the app's look, its live 3D logo and sphere, its sounds and its keys, with the example home it shows; the family's top bar, made for Nexus; a side bar that folds away and comes back, as Ingenium's does; an About card, and a foot with the app's name and version; and a sphere that answers the hand over the whole of its surface. New in 0.3: its door at the start, in the owner's three designs (the constellation, which is the door unless another is chosen; the sphere; and the vault). Its services (backups, devices, the family home) are being built. This repository holds the app for iPhone and iPad, with its logo and its sounds; the cloud build makes the app from these files, tests it, and puts it on the Releases page. The app runs on the device alone, keeps its settings on the device, and sends nothing anywhere.
 
 ## Install Nexus on an iPhone or iPad
 
@@ -49,7 +49,7 @@ The knot and the sphere are drawn as shapes (the owner's words, 4 December 2026:
 | `tools/logo_art.js` | Paints the pictures above from `src/nx3d.js`. |
 | `nexus.html` | The whole app: one page, with its drawings, its sounds and its fonts inside it. The cloud build copies it into the app. |
 | `nexus_ios_project/` | The iPhone and iPad app (described for XcodeGen in `project.yml`): `Nexus/WebViewController.swift` serves the page from the app itself at `nexus://app/` and gives it the press felt under a finger; `Nexus/AppDelegate.swift` asks for Nexus's sounds to be heard as music is; `simulator_selftest.sh` checks the page loads inside the app in the iPhone simulator. |
-| `app.json` | Who the app is: its name, its id (`com.yannieforest.nexus`) and its version (0.2). |
+| `app.json` | Who the app is: its name, its id (`com.yannieforest.nexus`) and its version (0.3). |
 | `INSTALL_MOBILE.md` | How to install the app on an iPhone, an iPad or a Fire tablet. |
 | `.github/workflows/build-ios.yml` | The cloud build: the app, tested in the iPhone simulator, then published unsigned. |
 | `tools/publish_release.sh` | Puts a finished app on the Releases page. |
@@ -64,11 +64,27 @@ It needs Playwright's Chromium and, for the glisten strip, Python with Pillow.
 
 ## The top bar and the side bar
 
-Nexus has the family's top bar, as Ingenium, Phaistos and Clavis have it, made for Nexus. Its keys are raised, 21 pixels tall, in a row at the right of a bar 46 pixels tall. They are, in turn: the fold key; **At home**, which opens Devices; **Tunnel: ready**, which opens Away; **Last copy**, which opens Backups; the clock; **Display**, with the palette, the light, the logo, the stone, the gold, the name, the motion and the sound; **About**; and **Help**, which opens the Guide (F1 does the same). The fold key folds the row away, all but itself and Help, and brings it back. On a narrow screen the row gives up its readings in steps: Last copy first, then Tunnel (Display, About and Help then show their signs alone), then the clock.
+Nexus has the family's top bar, as Ingenium, Phaistos and Clavis have it, made for Nexus. Its keys are raised, 21 pixels tall, in a row at the right of a bar 46 pixels tall. They are, in turn: the fold key; **At home**, which opens Devices; **Tunnel: ready**, which opens Away; **Last copy**, which opens Backups; the clock; **Display**, with the palette, the light, the door, the logo, the stone, the gold, the name, the motion and the sound; **About**; and **Help**, which opens the Guide (F1 does the same). The fold key folds the row away, all but itself and Help, and brings it back. On a narrow screen the row gives up its readings in steps: Last copy first, then Tunnel (Display, About and Help then show their signs alone), then the clock.
 
 The side bar folds away from view as Ingenium's does (the owner's words, 4 December 2026: "I want to make the side navigation bar foldable from view the same way as Ingenium"). Its key at its top (‹) folds it; the page then takes its room, and a key (›) waits at the left under the top bar to bring it back. The focus goes to the key that undoes what was done. Nexus keeps both folds on the device, from one start to the next.
 
 **About** opens a card with the app's name, its version, where it runs (here, the Nexus app for iPhone and iPad), and who made it. The foot of the page gives the app's name, its version and its maker, as the foot of Ingenium and of Clavis does.
+
+## The door
+
+Nexus opens on its door, which fills the window, as Ingenium opens on its welcome door. The owner drew three doors and chose the constellation (her words, 5 December 2026: "I chose the constellation design, please build it into the app", and "I want you to also build the other options into the app as alternate options for the introduction door"). The constellation is the door unless another is chosen; the sphere and the vault are the others. The key at the door's upper left chooses among the three, and so does **Door** under Display. The choice is kept on the device, and the next start opens on the chosen door.
+
+Each door gives the date in Latin (pressed, it says the whole day), the app's name and its motto, a line on how it opens, **Enter**, a key to the Guide, and a switch to open the app straight to Home from then on. Its foot gives the app's name, its version and its maker.
+
+- **The constellation**: the household drawn as one figure, each person a star joined by a line to the knot, in a fine chart ring, among faint stars that twinkle slowly. A star pressed lets that person in.
+- **The sphere**: Nexus's own armillary sphere, with a jewel for each person. The hand turns it; the keys beneath it bring a person's jewel to the front; a jewel pressed lets that person in.
+- **The vault**: the home's vault, with a medallion for each person round the knot. The dial at its rim turns to the person under the pointer or the keyboard's focus; a medallion pressed draws back the six bolts, the door swings open, and Nexus comes in.
+
+Until Nexus has its sign-in, the household on the door is **You**, who opens straight away, and **Someone else**, the place to add a person. Pressed, Someone else says that a profile for each person comes with the sign-in, which is not built yet, and the door stays. The knot at the heart of each door, and the app's name above it, play the knot's flourish when pressed, and open nothing.
+
+The key at the door's upper right sets the light: day, the system's own, or night. Following the system is new in 0.3, and is offered under Display's Light too. The switch under the door's keys, once on, opens Nexus straight to Home at each start; the knot in the top bar still opens the door. From 0.3 the knot in the top bar plays its flourish and then opens the door, as Ingenium's seal opens its welcome door; before 0.3 it said the app's name and motto.
+
+While the door stands, nothing of the app behind it can be reached, by the pointer, the keyboard or a screen reader, and the app's drawings behind it rest; only the door's own knot or sphere draws. When the knot in the top bar is pressed from the keyboard, the door opens with Enter in hand, and going in gives the focus back to the knot. Help (F1) at the door goes in, to the Guide. With Motion: Still the door comes and goes at once. Where the window is shorter than the door, the door scrolls, with no scroll bar shown.
 
 ## The sphere under the hand
 
@@ -83,6 +99,8 @@ A press on the sphere itself (not on a jewel or the knot) opens the next device 
 Nexus sounds as Ingenium sounds (the owner's words, 4 December 2026: "I want you to add the same sound and 3D animation from Ingenium for Nexus. I want full and exact parity."). `src/nxsound.js` is Ingenium's sound module (its R176) carried over whole: the same voices with the same names, the same level (0.55 unless changed), the same gaps between sounds, the same rules for when a sound may play, the same controls (On and Off, a volume named in words, More sound choices, Test the sounds) and the same panel of choices. Only the names of the places, its storage key (`nexus_sound_1`, kept on the device) and the keys it listens to are Nexus's own. Each sound is made on the device as it plays; nothing is recorded or fetched. A browser lets no page sound before it has been touched, so the sound wakes at the first touch, click or key; on a touch screen also as the finger lifts, which is the moment a browser counts as the touch. Each time, until the sound runs, one silent sample is started inside the touch, which Safari and some tablets' browsers need. An iPhone or iPad set to silent keeps a web page's sounds silent; a page cannot wake a sound the device holds back.
 
 The logo pressed, or the knot or its stone at the heart of the sphere, makes the sound Ingenium makes for its logo (Page set). On the sphere, as on Ingenium's 3D heads, the pointer ticks once as it comes onto the sphere and again on each jewel it comes onto (Key touch), and a press anywhere on the sphere taps (Key press). As Ingenium's logo does, the logo lifts a little under a mouse, sinks and draws in when pressed (in 0.08 seconds), and comes back in 0.35 seconds on Ingenium's own curve. Under a finger, a key goes down the moment it is touched and stays down at least 0.15 seconds, however quick the tap; the device answers too, where it can: the Nexus app's own firm tap on an iPhone or an Android device, or a short pulse in a phone's browser that offers one to pages (the owner's words, 4 December 2026: "the buttons feel empty with no heavy press or sound").
+
+Going through the door sounds Entering Nexus (First light, unless another is chosen), as going through Ingenium's welcome door sounds; More sound choices offers it now that Nexus has a door. The sound module plays it when the door goes within a second and a half of the press that crossed it; the vault's bolts take longer, so the door sounds it itself as it goes, and never twice. As in Ingenium, the door's raised keys make no key sound of their own.
 
 ## The name
 

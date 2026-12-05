@@ -428,7 +428,11 @@ var Vis = (function () {
   try { io = new IntersectionObserver(function (es) { es.forEach(function (e) { var r = seen.get(e.target); if (!r) return; r.v = e.isIntersecting; if (r.v) r.f.forEach(function (f) { try { f(); } catch (x) {} }); }); }); } catch (e) { io = null; }
   return {
     watch: function (cv, f) { var r = seen.get(cv); if (!r) { r = { v: true, f: [] }; seen.set(cv, r); if (io) io.observe(cv); } r.f.push(f); },
-    on: function (cv) { var r = seen.get(cv); if (r && !r.v) return false; var b = cv.getBoundingClientRect(); return b.width >= 4 && b.height >= 4; }
+    on: function (cv) { var r = seen.get(cv); if (r && !r.v) return false;
+      /* Nexus's door fills the page (Nexus 0.3): while it stands, a drawing outside it is not seen, so it is not drawn; as the door fades away, the
+         page behind it is drawn again */
+      var dr = D.getElementById("introDoor"); if (dr && !dr.hidden && !dr.classList.contains("leaving") && !(cv.closest && cv.closest("#introDoor"))) return false;
+      var b = cv.getBoundingClientRect(); return b.width >= 4 && b.height >= 4; }
   };
 })();
 /* There was a rule here that one scene moved at a time: while a logo turned, the sphere's own turning waited. It was the fault she saw
