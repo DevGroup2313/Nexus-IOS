@@ -56,6 +56,11 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     /// the press felt under a finger (her words, 4 December 2026: "the buttons feel empty with no heavy press")
     private let tap = UIImpactFeedbackGenerator(style: .heavy)
     private var selfTestStarted = false
+    /// test mode only: a hidden window that tries other addresses, one after another
+    private var probeView: WKWebView?
+    private var probeBases: [URL]?
+    private var probeResults: [String] = []
+    private var probeTurn = 0
 
     override func loadView() {
         let config = WKWebViewConfiguration()
@@ -142,6 +147,10 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             }
         case "nxTest":
             print("NEXUS_SELFTEST PAGE \(message.body)")
+            if probeView == nil, probeBases == nil { probeOrigins() }
+        case "nxProbe":
+            probeResults.append((message.body as? String) ?? "{}")
+            nextProbe()
         default:
             break
         }
@@ -177,6 +186,42 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         if ProcessInfo.processInfo.arguments.contains("-nexus_selftest"), !selfTestStarted {
             selfTestStarted = true
             webView.evaluateJavaScript(WebViewController.selfTestJS, completionHandler: nil)
+        }
+    }
+
+    /// Test mode only: the same check at nexus://app/ (the app's address), nexus://localhost/, http://localhost/ and a
+    /// file address, each on a blank page in a hidden window, so one build shows which addresses give the sign-in what it needs.
+    private func probeOrigins() {
+        let config = WKWebViewConfiguration()
+        config.setURLSchemeHandler(AppSchemeHandler(), forURLScheme: AppSchemeHandler.scheme)
+        config.userContentController.add(WeakHandler(self), name: "nxProbe")
+        config.websiteDataStore = .default()
+        let v = WKWebView(frame: CGRect(x: 0, y: 0, width: 4, height: 4), configuration: config)
+        v.isHidden = true
+        view.addSubview(v)
+        probeView = v
+        probeBases = ["nexus://app/", "nexus://localhost/", "http://localhost/"].compactMap { URL(string: $0) } + [Bundle.main.bundleURL]
+        nextProbe()
+    }
+
+    private func nextProbe() {
+        guard let v = probeView, var bases = probeBases else { return }
+        probeTurn += 1
+        if bases.isEmpty {
+            print("NEXUS_SELFTEST ORIGINS [\(probeResults.joined(separator: ","))]")
+            v.removeFromSuperview()
+            probeView = nil
+            return
+        }
+        let base = bases.removeFirst()
+        probeBases = bases
+        let turn = probeTurn
+        v.loadHTMLString(WebViewController.probePageHTML, baseURL: base)
+        // a page that never answers is noted, and the next address is tried
+        DispatchQueue.main.asyncAfter(deadline: .now() + 30) { [weak self] in
+            guard let self = self, self.probeTurn == turn, self.probeView != nil else { return }
+            self.probeResults.append("{\"href\":\"\(base.absoluteString)\",\"error\":\"no answer\"}")
+            self.nextProbe()
         }
     }
 
@@ -224,10 +269,27 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     })();
     """
 
+    // What the sign-in needs from the web view (from 0.8): a secure context, the browser's own cryptography (PBKDF2,
+    // AES-GCM, ECDSA P-256 with its keys exported and taken back) and the page's storage. Run once, in test mode only.
+    static let probeJS = """
+    (function(){if(window.__nxProbe)return;var o={done:false};window.__nxProbe=o;var c=window.crypto,s=c&&c.subtle;o.href=String(location.href).slice(0,40);o.secure=!!window.isSecureContext;o.subtle=!!s;try{localStorage.setItem('nexus-selftest','1');o.storage=localStorage.getItem('nexus-selftest')==='1';localStorage.removeItem('nexus-selftest');}catch(e){o.storage=false;}if(!s){o.done=true;return;}var te=new TextEncoder(),ad=te.encode('nexus-selftest'),iv=c.getRandomValues(new Uint8Array(12)),t0=Date.now();function seal(k){return s.encrypt({name:'AES-GCM',iv:iv,additionalData:ad},k,te.encode('sealed')).then(function(x){return s.decrypt({name:'AES-GCM',iv:iv,additionalData:ad},k,x);}).then(function(p){return new TextDecoder().decode(p)==='sealed';});}s.importKey('raw',te.encode('selftest passkey'),'PBKDF2',false,['deriveKey']).then(function(b){return s.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:c.getRandomValues(new Uint8Array(16)),iterations:100000},b,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}).then(function(k){o.ms=Date.now()-t0;return seal(k);}).then(function(v){o.aes=v;return s.importKey('raw',c.getRandomValues(new Uint8Array(32)),{name:'AES-GCM'},false,['encrypt','decrypt']).then(seal);}).then(function(v){o.raw=v;return s.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);}).then(function(kp){var m=te.encode('household');return s.sign({name:'ECDSA',hash:'SHA-256'},kp.privateKey,m).then(function(g){return s.verify({name:'ECDSA',hash:'SHA-256'},kp.publicKey,g,m);}).then(function(v){o.ecdsa=v;return s.exportKey('pkcs8',kp.privateKey);}).then(function(p8){o.pkcs8=p8.byteLength>0;return s.importKey('pkcs8',p8,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);}).then(function(){o.reimport=true;return s.exportKey('spki',kp.publicKey);}).then(function(sp){return s.importKey('spki',sp,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);}).then(function(){o.spki=true;});}).catch(function(e){o.error=String(e&&e.name||e)+': '+String(e&&e.message||'').slice(0,80);}).then(function(){o.done=true;});})();
+    """
+
     static let selfTestJS = """
-    (function(){setTimeout(function(){try{var r={title:document.title,sound:typeof window.NXSound!=="undefined",
+    (function(){setTimeout(function(){var r;try{r={title:document.title,sound:typeof window.NXSound!=="undefined",
     drawing:typeof window.NX3!=="undefined",app:window.__nexusApp||"",chars:document.documentElement.outerHTML.length,
-    errors:(window.__nxErrors||[]).slice(0,3)};window.webkit.messageHandlers.nxTest.postMessage(JSON.stringify(r));}catch(e){
-    window.webkit.messageHandlers.nxTest.postMessage(JSON.stringify({error:String(e)}));}},3000);})();
+    errors:(window.__nxErrors||[]).slice(0,3)};}catch(e){r={error:String(e)};}
+    """ + probeJS + """
+    var n=0;(function wait(){var o=window.__nxProbe||{};if(o.done||n++>100){r.crypto=o;
+    window.webkit.messageHandlers.nxTest.postMessage(JSON.stringify(r));return;}setTimeout(wait,200);})();},3000);})();
+    """
+
+    /// The same check on a blank page at other addresses, in a hidden window: which addresses give the page what the sign-in needs.
+    static let probePageHTML = """
+    <!doctype html><meta charset="utf-8"><title>probe</title><script>
+    """ + probeJS + """
+    var n=0;(function wait(){var o=window.__nxProbe||{};if(o.done||n++>100){
+    window.webkit.messageHandlers.nxProbe.postMessage(JSON.stringify(o));return;}setTimeout(wait,200);})();
+    </script>
     """
 }
