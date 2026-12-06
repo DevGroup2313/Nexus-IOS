@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" data-pal="lapis" data-mode="day" data-app="1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nexus</title><meta name="version" content="0.8"><meta name="nexus-build" content="0.8"><style>/* THE LETTERS (from 0.7). The page carries, inside it, the letters its words are set in, the work of others under new names:
+<!doctype html><html lang="en" data-pal="lapis" data-mode="day" data-app="1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nexus</title><meta name="version" content="0.9"><meta name="nexus-build" content="0.9"><style>/* THE LETTERS (from 0.7). The page carries, inside it, the letters its words are set in, the work of others under new names:
 Doc Garamond, in regular, semibold and italic, made from Cormorant, version 4.001; and Doc Capitals, made from Cinzel,
 version 2.000. In the styles below they are called "Nx Serif" and "Nx Caps". Both are under the SIL Open Font License,
 version 1.1, which follows in full for each, with each one's copyright notice, so that the letters never travel without
@@ -996,7 +996,239 @@ html.sg-signed:not(.sg-who-in) .nd .nd-tour{display:none}
 .sg-keys .sg-u{margin-left:auto;font:500 15px/1.3 var(--serif)}
 .sg-msg:empty{min-height:0;margin:0}
 .nd.sg-on .nd-col .nd-lede,.nd.sg-on .nd-col .v-read{display:none}
-</style></head><body>
+</style><style id="guide-css">
+/* ---- Nexus's own Guide, and its guided tour (from 0.9). Made from the page's own parts: the room's plate and its desk, the raised keys,
+   the jewels and orbs, the gold eyebrows and the vault door's gold. At its head, an open golden book (her words, 6 December 2026: "I would
+   much rather the open golden book design over this ugly mess"); below, no long wide card (her words: "change those long and wide cards on
+   the "Chapter by chapter" section and the rest of the page"): the chapters are a contents, and the parts lie under divider tabs, as she
+   chose. Motion: Still, and a system that asks for less motion, keep the book open and still, and the ring and the card still. ---- */
+/* the Guide's head: the words at the left, the book at the right (below them on a narrow window) */
+.gd-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 26px;background:var(--desk)}
+.gd-words{min-width:0;max-width:560px}
+.gd-head .lede{max-width:520px}
+/* ---- the book: two gold boards, open, each holding a block of leaves gilt at their edges, seen a little from above ---- */
+.gb{--bw:clamp(340px,34vw,500px);--bh:calc(var(--bw)*.64);--bt:calc(var(--bw)*.034);
+  --gpA:#fffaf0;--gpB:#f2e4c4;--gpInk:#3b2a12;--gpInk2:#6c5533;--gpGold:#9c7628;
+  position:relative;width:var(--bw);height:calc(var(--bh) + var(--bw)*.2);margin:4px 4px 0 0;perspective:calc(var(--bw)*3.2);perspective-origin:50% 26%}
+html[data-mode="night"] .gb{--gpA:#efe1c0;--gpB:#d6c295;--gpInk:#2c200f;--gpInk2:#5a4729;--gpGold:#86641f}
+.gb-tilt{position:absolute;left:0;top:calc(var(--bw)*.035);width:100%;height:var(--bh);transform-style:preserve-3d;
+  transform:rotateX(calc(15deg + var(--gx,0deg))) rotateY(var(--gy,0deg));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.gb.live .gb-tilt{transition:transform .1s linear}
+.gb-idle{position:absolute;inset:0;transform-style:preserve-3d;animation:gbIdle 9s ease-in-out infinite}
+@keyframes gbIdle{0%,100%{transform:translateY(0) rotateX(0deg) rotateY(0deg)}50%{transform:translateY(-5px) rotateX(1.4deg) rotateY(-1.6deg)}}
+/* its shadow on the desk, which narrows as the book rises */
+.gb-shadow{position:absolute;left:9%;right:9%;top:calc(var(--bw)*.035 + var(--bh)*.97);height:calc(var(--bw)*.075);border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(var(--amb),.32),rgba(var(--amb),0));animation:gbShade 9s ease-in-out infinite}
+@keyframes gbShade{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.93);opacity:.75}}
+html[data-mode="night"] .gb-shadow{background:radial-gradient(closest-side,rgba(0,0,0,.6),rgba(0,0,0,0))}
+.gb-half{position:absolute;top:0;width:50%;height:100%;transform-style:preserve-3d}
+.gb-half.l{left:0;transform-origin:100% 50%;transform:rotateY(16deg)}
+.gb-half.r{left:50%;transform-origin:0 50%;transform:rotateY(-16deg)}
+/* the boards: gold, bevelled, with a light that passes over them now and then */
+.gb-cover,.gb-out{position:absolute;inset:0;display:block;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  background:linear-gradient(118deg,var(--gb2) 0%,var(--gb1) 24%,#f4dea2 44%,var(--gb1) 60%,var(--gb2) 86%,#8c6b22 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,246,214,.5),inset 0 2px 2px rgba(255,255,255,.45),inset 0 -3px 5px rgba(70,46,0,.28),0 3px 0 #8a6a20}
+.gb-half.l .gb-cover{border-radius:9px 2px 2px 9px}
+.gb-half.r .gb-cover{border-radius:2px 9px 9px 2px}
+/* the outside of the left board, seen only as the book opens: a ruled frame and the Guide's star, pressed into the gold */
+.gb-out{transform:translateZ(-1px) rotateY(180deg);border-radius:2px 9px 9px 2px;display:grid;place-items:center;color:rgba(112,80,16,.6)}
+.gb-out::before{content:"";position:absolute;inset:7%;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(112,80,16,.38),inset 0 0 0 4px rgba(255,240,200,.25),inset 0 0 0 5px rgba(112,80,16,.3)}
+.gb-out svg{width:24%;height:24%;filter:drop-shadow(0 1px 0 rgba(255,255,255,.55))}
+.gb-cover::after,.gb-edge::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(100deg,rgba(255,255,255,0) 40%,rgba(255,255,255,.5) 50%,rgba(255,255,255,0) 60%) no-repeat;background-size:250% 100%;background-position:150% 0;
+  animation:gbGlint 9s ease-in-out 2.4s infinite}
+@keyframes gbGlint{0%,72%{background-position:150% 0}100%{background-position:-50% 0}}
+/* the block of leaves: its page on top, its fore-edge and its foot gilt and finely lined */
+.gb-block{position:absolute;top:2.8%;bottom:3.6%;transform-style:preserve-3d}
+.gb-half.l .gb-block{left:3.4%;right:.4%}
+.gb-half.r .gb-block{left:.4%;right:3.4%}
+.gb-edge{position:absolute;display:block;pointer-events:none;
+  background:repeating-linear-gradient(var(--ga),rgba(255,250,230,.7) 0 .6px,rgba(255,250,230,0) .6px 2.1px),linear-gradient(90deg,#f1d996,var(--gb1) 50%,var(--gb2))}
+.gb-edge.fore{top:0;width:var(--bt);height:100%;--ga:90deg}
+.gb-half.l .gb-edge.fore{left:0;transform-origin:0 50%;transform:rotateY(-90deg)}
+.gb-half.r .gb-edge.fore{right:0;transform-origin:100% 50%;transform:rotateY(90deg)}
+.gb-edge.foot{left:0;bottom:0;width:100%;height:var(--bt);transform-origin:50% 100%;transform:rotateX(-90deg);--ga:180deg}
+.gb-page{position:absolute;inset:0;transform:translateZ(var(--bt));backface-visibility:hidden;-webkit-backface-visibility:hidden;color:var(--gpInk);
+  background:radial-gradient(130% 100% at 50% 42%,var(--gpA),var(--gpB))}
+.gb-half.l .gb-page{border-radius:5px 1px 1px 5px;box-shadow:inset -16px 0 18px -12px rgba(110,78,24,.38),inset 0 0 0 .5px rgba(140,104,40,.3)}
+.gb-half.r .gb-page{border-radius:1px 5px 5px 1px;box-shadow:inset 16px 0 18px -12px rgba(110,78,24,.38),inset 0 0 0 .5px rgba(140,104,40,.3)}
+.gb-pg{position:absolute;top:7.5%;bottom:10%;left:11%;right:11%;display:flex;flex-direction:column;min-height:0}
+.gb-half.l .gb-pg{left:10%;right:12%}
+.gb-half.r .gb-pg{left:15%;right:9%;align-items:center;justify-content:center;text-align:center}
+.gb-eb{font:600 clamp(8.5px,calc(var(--bw)*.0195),10.5px)/1 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--gpGold)}
+.gb-rule{display:block;flex:0 0 auto;height:1px;margin:7px 0 4px;background:linear-gradient(90deg,var(--gpGold),rgba(156,118,40,.12))}
+.gb-folio{position:absolute;bottom:3.8%;font:italic 500 clamp(9px,calc(var(--bw)*.021),10.5px)/1 var(--serif);color:var(--gpInk2);opacity:.7}
+.gb-half.l .gb-folio{left:10%}
+.gb-half.r .gb-folio{right:9%}
+/* the left page: the tour's contents; each chapter a line to press, with its numeral, its name, and its stops (a jewel once seen) */
+.gb-toc{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin:0;padding:0;list-style:none}
+.gb-toc li{flex:0 1 calc(var(--bw)*.056);min-height:0;display:flex}
+.gb-ch{flex:1 1 auto;display:flex;align-items:center;gap:.42em;min-width:0;margin:0 -6px;padding:0 6px;border:0;border-radius:6px;background:none;cursor:pointer;
+  font:500 clamp(11px,calc(var(--bw)*.0292),13.5px)/1.1 var(--serif);color:var(--gpInk);text-align:left;transition:background-color .16s ease,transform .16s cubic-bezier(.2,.8,.2,1)}
+.gb-no{flex:0 0 1.95em;font:600 .74em/1 var(--serif);letter-spacing:.05em;color:var(--gpGold)}
+.gb-nm{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gb-lead{flex:1 1 8px;min-width:6px;align-self:center;margin-top:.55em;border-bottom:1px dotted rgba(110,80,30,.42)}
+.gb-ch .jewel{flex:0 0 auto;width:10px;height:10px}
+.gb-ch.next{background:linear-gradient(90deg,rgba(196,152,60,.22),rgba(196,152,60,0) 88%)}
+.gb-ch.next .gb-no{color:var(--enD)}
+.gb-ch:hover{background-color:rgba(196,152,60,.14);transform:translateX(2px)}
+.gb-ch:hover .gb-nm,.gb-ch:focus-visible .gb-nm{text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:1.5px;text-underline-offset:3px}
+.gb-ch:active,.gb-ch[data-nx-down]{transform:translateX(1px) scale(.985);background-color:rgba(196,152,60,.22);transition-duration:.05s}
+.gb-ch:focus-visible{outline:2px solid var(--acc);outline-offset:0}
+/* the right page: the chapter to take next, its numeral cut into the page, and a gold plaque that begins it */
+.gb-big{margin:8px 0 0;font:500 calc(var(--bw)*.1)/1 var(--serif);color:var(--gpGold);text-shadow:0 1px 0 rgba(255,255,255,.8),0 -1px 0 rgba(110,78,20,.28)}
+.gb-big svg{display:block;width:calc(var(--bw)*.08);height:calc(var(--bw)*.08);filter:drop-shadow(0 1px 0 rgba(255,255,255,.85))}
+.gb-ti{margin:6px 0 0;font:500 clamp(15px,calc(var(--bw)*.045),20px)/1.12 var(--serif);color:var(--gpInk)}
+.gb-ln{margin:5px 0 0;max-width:22em;font:500 clamp(10.5px,calc(var(--bw)*.026),12.5px)/1.4 var(--sans);color:var(--gpInk2);
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.gb-key{margin:12px 0 0;padding:8px 15px 7px;border:0;border-radius:10px;cursor:pointer;color:#3a2806;
+  font:700 clamp(9.5px,calc(var(--bw)*.023),11px)/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;
+  background:linear-gradient(#fbecc0,var(--gb1) 46%,var(--gb2));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 2px rgba(80,52,0,.25),0 0 0 1px rgba(140,100,24,.55),0 2px 0 #8a6a20,0 5px 9px rgba(90,60,10,.26);
+  transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s ease}
+.gb-key:hover,.gb-key:focus-visible{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 2px rgba(80,52,0,.25),0 0 0 1px rgba(140,100,24,.55),0 4px 0 #8a6a20,0 10px 14px rgba(90,60,10,.3)}
+.gb-key:active,.gb-key[data-nx-down]{transform:translateY(1px);box-shadow:inset 0 2px 3px rgba(80,52,0,.32),0 0 0 1px rgba(140,100,24,.55),0 1px 0 #8a6a20;transition-duration:.05s}
+.gb-key:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.gb-seen{margin:11px 0 0;font:600 clamp(8.5px,calc(var(--bw)*.019),10px)/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gpInk2)}
+/* the ribbon: the palette's enamel, lying across the right page by its gutter, its tail hanging below the book and swaying */
+.gb-ribbon{position:absolute;left:5%;top:-3.4%;width:calc(var(--bw)*.026);height:103.4%;display:block;pointer-events:none;transform-style:preserve-3d;transform:translateZ(calc(var(--bt) + 1.2px));
+  background:linear-gradient(90deg,var(--enD),var(--en) 38%,var(--en) 62%,var(--enD));box-shadow:1px 0 2px rgba(0,0,0,.2)}
+.gb-tail{position:absolute;left:0;top:100%;width:100%;height:calc(var(--bw)*.105);display:block;transform-origin:50% 0;transform:rotateX(-14deg);
+  background:linear-gradient(90deg,var(--enD),var(--en) 38%,var(--en) 62%,var(--enD));clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);animation:gbSway 6s ease-in-out infinite}
+@keyframes gbSway{0%,100%{transform:rotateX(-12deg) rotateZ(-2.5deg)}50%{transform:rotateX(-18deg) rotateZ(2.5deg)}}
+/* the leaves that turn, from the right page to the left, when a chapter or the plaque is pressed */
+.gb-leaf{position:absolute;inset:0;display:block;visibility:hidden;pointer-events:none;transform-origin:0 50%;transform:translateZ(calc(var(--bt) + .8px));border-radius:1px 5px 5px 1px;
+  background:linear-gradient(90deg,rgba(120,86,30,.2),rgba(120,86,30,0) 20%),radial-gradient(130% 100% at 50% 42%,var(--gpA),var(--gpB))}
+.gb.riffle .gb-leaf{visibility:visible;animation:gbLeaf .62s cubic-bezier(.45,.05,.3,1) both}
+.gb.riffle .gb-leaf.b{animation-delay:.07s}
+.gb.riffle .gb-leaf.c{animation-delay:.14s}
+@keyframes gbLeaf{0%{transform:translateZ(calc(var(--bt) + .8px)) rotateY(-4deg);opacity:0}14%{opacity:1}86%{opacity:1}100%{transform:translateZ(calc(var(--bt) + .8px)) rotateY(-147deg);opacity:0}}
+/* the book opens as the Guide is entered: it rises into its place, and its left board swings open */
+.gb.enter{animation:gbRise .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes gbRise{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
+.gb.enter .gb-half.l{animation:gbOpen 1.15s cubic-bezier(.22,.7,.2,1) .18s both}
+@keyframes gbOpen{0%{transform:rotateY(150deg)}100%{transform:rotateY(16deg)}}
+/* the tour: the ring round the part it speaks of, and its card */
+.gt-ring{position:fixed;z-index:290;pointer-events:none;border-radius:16px;box-shadow:0 0 0 2px var(--acc),0 0 0 5px rgba(var(--accR),.22),0 0 30px 6px rgba(var(--accR),.30);
+  outline:1px solid var(--goldEdge);outline-offset:3px}
+/* the ring glides from one part to the next; between, it keeps to its part at once, as the page scrolls */
+.gt-ring.glide{transition:left .32s cubic-bezier(.2,.8,.2,1),top .32s cubic-bezier(.2,.8,.2,1),width .32s cubic-bezier(.2,.8,.2,1),height .32s cubic-bezier(.2,.8,.2,1),border-radius .32s ease}
+.gt-ring[hidden]{display:none}
+.gt-card{position:fixed;z-index:300;left:0;top:0;width:min(400px,calc(100vw - 24px));padding:16px 18px 14px;border-radius:24px;box-shadow:var(--slab),0 22px 50px rgba(var(--amb),.25);
+  transition:left .38s cubic-bezier(.2,.8,.2,1),top .38s cubic-bezier(.2,.8,.2,1)}
+.gt-card.moved,.gt-card.held{transition:none}
+.gt-card.fresh{visibility:hidden;transition:none}
+.gt-card[hidden]{display:none}
+.gt-card .gt-in{animation:pop .25s cubic-bezier(.2,.8,.2,1)}
+.gt-top{display:flex;align-items:center;gap:10px;margin:0 0 8px;cursor:grab;touch-action:none}
+.gt-card.held .gt-top{cursor:grabbing}
+.gt-top .eyebrow{flex:1 1 auto;min-width:0;font-size:10.5px;letter-spacing:.18em;line-height:1.35}
+.gt-title{margin:0 0 6px;font:500 25px/1.15 var(--serif);color:var(--ink1)}
+.gt-body{margin:0;font:500 14px/1.55 var(--sans);color:var(--ink2)}
+.gt-tip{display:flex;gap:9px;align-items:flex-start;margin:10px 0 0;padding:9px 12px;border-radius:14px;background:rgba(var(--accR),.07);font:500 12.5px/1.45 var(--sans);color:var(--ink2)}
+.gt-tip .jewel{margin-top:2px}
+.gt-prog{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
+.gt-prog .jewel{width:10px;height:10px;opacity:.9}
+.gt-prog .jewel.cur{box-shadow:0 0 0 2px var(--goldEdge)}
+.gt-row{display:flex;align-items:center;gap:8px;margin:14px 0 0}
+.gt-row .gt-n{margin-left:auto;font:600 11px/1 var(--sans);letter-spacing:.08em;color:var(--ink3);white-space:nowrap}
+.gt-row .gt-n+.key{margin-left:6px}
+.gt-row .key.primary{margin-left:auto}
+.gt-row .gt-n~.key.primary{margin-left:6px}
+.gt-tries{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+/* the chapters, from the card's own key */
+.gt-menu{position:fixed;z-index:310;width:min(330px,calc(100vw - 24px));max-height:calc(100vh - 40px);overflow:auto;scrollbar-width:none;padding:14px 14px 10px;border-radius:20px;animation:pop .22s cubic-bezier(.2,.8,.2,1)}
+.gt-menu::-webkit-scrollbar{display:none}
+.gt-menu .eyebrow{margin:0 0 8px 4px}
+.gt-mi{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 6px;padding:8px 12px;border:0;border-radius:14px;cursor:pointer;text-align:left;color:var(--ink1);
+  background:linear-gradient(var(--keyA),var(--keyB));box-shadow:var(--keyhi);font:600 13px/1.25 var(--sans);transition:transform .16s ease,box-shadow .16s ease}
+.gt-mi:hover{transform:translateY(-1px)}
+.gt-mi:active,.gt-mi[data-nx-down]{transform:translateY(1px);transition-duration:.05s}
+.gt-mi[aria-current="true"]{box-shadow:var(--key),0 0 0 1.5px var(--acc)}
+.gt-mi .n{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 var(--sans);color:#fff;background:linear-gradient(var(--pa),var(--pb))}
+.gt-mi small{display:block;margin-top:2px;font:500 11.5px/1.3 var(--sans);color:var(--ink3)}
+.gt-mi .jewel{margin-left:auto}
+/* the chapters, from the card's own key: small tiles, two to a row, as no long wide key is wanted */
+.gt-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(372px,calc(100vw - 24px))}
+.gt-menu[hidden]{display:none}
+.gt-menu .eyebrow{grid-column:1/-1;margin:0 0 2px 4px}
+.gt-menu .gt-mi{position:relative;flex-direction:column;align-items:flex-start;gap:7px;width:auto;min-width:0;min-height:84px;margin:0;padding:10px 11px 10px;border-radius:15px}
+.gt-menu .gt-mi>span:not(.n){display:block;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.gt-menu .gt-mi>.jewel{position:absolute;top:11px;right:11px;margin:0}
+/* Motion: Still, and less motion asked by the system */
+html[data-motion="minimal"] .gt-ring,html[data-motion="minimal"] .gt-card,html[data-motion="minimal"] .gb-tilt{transition:none}
+html[data-motion="minimal"] .gb-idle,html[data-motion="minimal"] .gb-shadow,html[data-motion="minimal"] .gb-tail,html[data-motion="minimal"] .gb-cover::after,
+html[data-motion="minimal"] .gb-edge::after{animation:none}
+html[data-motion="minimal"] .gt-card .gt-in,html[data-motion="minimal"] .gt-menu{animation:none}
+html[data-motion="minimal"] .gb-ch:hover,html[data-motion="minimal"] .gb-key:hover,html[data-motion="minimal"] .gt-mi:hover{transform:none}
+@media (prefers-reduced-motion:reduce){.gb-idle,.gb-shadow,.gb-tail,.gb-cover::after,.gb-edge::after,.gb.enter,.gb.enter .gb-half.l{animation:none}.gt-ring,.gt-card,.gb-tilt{transition:none}}
+@media (max-width:1000px){.gd-head{grid-template-columns:minmax(0,1fr)}.gb{--bw:min(440px,calc(100vw - 110px));margin:12px auto 0}}
+@media (max-width:600px){.gb{--bw:min(370px,calc(100vw - 72px));--bh:calc(var(--bw)*.76)}.gt-card{padding:14px 15px 12px;border-radius:20px}.gt-title{font-size:22px}.gt-body{font-size:13.5px}}
+@media print{.gt-card,.gt-ring,.gt-menu{display:none}}
+/* ---- the Guide's parts, under divider tabs (her choice, 6 December 2026). The names of the parts lie level and are pressed as words,
+   underlined; what stands out is only what is chosen: the tab in front, joined to its sheet. The tour's chapters below the book are a
+   contents of the same kind. ---- */
+.gx{position:relative}
+.gx-head{flex-wrap:wrap;align-items:flex-end;gap:12px 24px}
+/* a part's name, and a chapter's: words to press, underlined, beside their orb or numeral; the one in hand marked by a small ribbon */
+.gx-list,.gx-chs{list-style:none;margin:0;padding:0}
+.gx-it,.gx-ch{position:relative;display:flex;align-items:flex-start;gap:12px;width:100%;min-width:0;margin:0;padding:7px 8px 7px 4px;border:0;border-radius:12px;
+  background:none;box-shadow:none;cursor:pointer;text-align:left;color:var(--ink1);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.gx-it .orb{flex:0 0 auto;width:32px;height:32px;margin-top:1px}
+.gx-it .orb svg{inset:8px;width:16px;height:16px}
+.gx-tx{display:block;min-width:0}
+.gx-tx b{display:block;font:500 17px/1.25 var(--serif);color:var(--acc);text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:rgba(var(--accR),.45);text-underline-offset:3px}
+.gx-tx small{display:block;margin-top:2px;font:500 12px/1.4 var(--sans);color:var(--ink3)}
+.gx-it:hover,.gx-ch:hover{transform:translateX(3px)}
+.gx-it:hover .gx-tx b,.gx-ch:hover .gx-tx b{text-decoration-color:var(--acc);text-decoration-thickness:1.5px}
+.gx-it:active,.gx-it[data-nx-down],.gx-ch:active,.gx-ch[data-nx-down]{transform:translateX(1px) scale(.99);transition-duration:.05s}
+.gx-it:focus-visible,.gx-ch:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.gx-it[aria-pressed="true"] .gx-tx b{color:var(--ink1);text-decoration:none}
+.gx-it[aria-pressed="true"]::before{content:"";position:absolute;left:-13px;top:7px;width:7px;height:28px;background:linear-gradient(90deg,var(--enD),var(--en) 45%,var(--enD));
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+/* the tour, chapter by chapter: a contents, two to a row where there is room */
+.gx-chs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 20px}
+.gx-n{flex:0 0 2.2em;padding-top:4px;font:600 13px/1 var(--serif);letter-spacing:.04em;color:var(--gold)}
+.gx-ch>.jewel{flex:0 0 auto;width:10px;height:10px;margin:7px 0 0 auto}
+/* a part's words */
+.gx-slip{min-width:0}
+.gx-sl-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 2px}
+.gx-sl-top .eyebrow{font-size:10.5px;letter-spacing:.2em}
+.gx-slip h4{margin:2px 0 12px;font:500 27px/1.12 var(--serif);color:var(--ink1);outline:0}
+.gx-slip p{max-width:62ch;margin:0 0 10px;font:500 14px/1.62 var(--sans);color:var(--ink2)}
+.gx-slip .row.gd-act{margin:8px 0 10px}
+.gx-slip .gd-lvl{display:flex;gap:9px;align-items:center;margin:4px 0 10px;font:500 12.5px/1.45 var(--sans);color:var(--ink3)}
+.gx-in{animation:gxIn .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes gxIn{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+.gx-turn>*{animation:gxIn .32s cubic-bezier(.2,.8,.2,1)}
+/* the tabs: the groups along the top of a sheet; the one chosen comes forward, joined to its sheet, and the others wait behind, lower */
+.gx-tabs .gx-tabrow{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:flex-end;gap:5px;margin:6px 0 -1px;padding:0 18px}
+.gx-tab{position:relative;display:inline-flex;align-items:center;gap:8px;height:38px;margin:0;padding:0 15px;border:0;border-radius:13px 13px 0 0;cursor:pointer;
+  font:600 12.5px/1 var(--sans);color:var(--ink3);background:rgba(var(--amb),.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(var(--amb),.08);
+  transform:translateY(4px);transition:transform .22s cubic-bezier(.2,.8,.2,1),color .2s ease}
+.gx-tab small{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;font:700 10px/1 var(--sans);color:var(--ink3);box-shadow:var(--well)}
+.gx-tab:hover{transform:translateY(0);color:var(--ink1)}
+.gx-tab:active,.gx-tab[data-nx-down]{transform:translateY(3px);transition-duration:.05s}
+.gx-tab[aria-selected="true"]{z-index:3;height:45px;transform:none;color:var(--ink1);background:var(--keyA);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),-3px -4px 10px rgba(var(--amb),.06),3px -4px 10px rgba(var(--amb),.06)}
+.gx-tab[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:6px;background:var(--keyA)}
+.gx-tab[aria-selected="true"] small{color:#fff;background:linear-gradient(var(--pa),var(--pb));box-shadow:none}
+.gx-tab:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.gx-tabs .gx-page{position:relative;z-index:1;display:grid;grid-template-columns:minmax(230px,300px) minmax(0,1fr);gap:8px 30px;padding:24px 26px 16px 32px;border-radius:20px;
+  background:linear-gradient(var(--keyA),var(--keyB));box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),0 2px 3px rgba(var(--amb),.06),0 16px 34px rgba(var(--amb),.12)}
+.gx-tabs .gx-read{padding-left:30px;border-left:1px solid var(--hair)}
+html[data-mode="night"] .gx-tab{background:rgba(0,0,0,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),inset 0 0 0 1px rgba(255,255,255,.04)}
+html[data-mode="night"] .gx-tab[aria-selected="true"]{background:var(--keyA);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),-3px -4px 10px rgba(0,0,0,.2),3px -4px 10px rgba(0,0,0,.2)}
+html[data-mode="night"] .gx-tabs .gx-page{box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),0 2px 3px rgba(0,0,0,.25),0 16px 34px rgba(0,0,0,.3)}
+/* a narrow window: the sheet in one column, the part in hand below its group's names; the tabs go on to a second row */
+@media (max-width:760px){.gx-tabs .gx-page{grid-template-columns:minmax(0,1fr)}.gx-tabs .gx-read{padding:16px 0 0;border-left:0;border-top:1px solid var(--hair)}}
+@media (max-width:600px){.gx-tab{padding:0 11px;font-size:12px}.gx-tabs .gx-tabrow{padding:0 8px}.gx-tabs .gx-page{padding:20px 16px 12px 22px}.gx-slip h4{font-size:23px}}
+/* Motion: Still, and less motion asked by the system */
+html[data-motion="minimal"] .gx-it:hover,html[data-motion="minimal"] .gx-ch:hover,html[data-motion="minimal"] .gx-tab:hover{transform:none}
+html[data-motion="minimal"] .gx-in,html[data-motion="minimal"] .gx-turn>*{animation:none}
+html[data-motion="minimal"] .gx-tab{transition:none}
+@media (prefers-reduced-motion:reduce){.gx-in,.gx-turn>*{animation:none}.gx-tab,.gx-it,.gx-ch{transition:none}}
+</style>
+</head><body>
 <div class="pv" role="region" aria-label="The preview's choices">
   <h2><b>Nexus</b> · Stage 0 · the look, made again</h2>
   <div class="grp"><span>Palette</span><div class="sws" id="pvPal"></div></div>
@@ -1085,7 +1317,7 @@ html.sg-signed:not(.sg-who-in) .nd .nd-tour{display:none}
       </div>
     </div>
     <div id="room" hidden></div>
-    <footer class="foot" id="foot"><span class="fw"><span id="footName">NEXUS</span> · <span id="footVer">0.8</span></span><i>Designed and built by Yannie D. Forest</i><small>© 2026 Yannie D. Forest. All rights reserved.</small></footer>
+    <footer class="foot" id="foot"><span class="fw"><span id="footName">NEXUS</span> · <span id="footVer">0.9</span></span><i>Designed and built by Yannie D. Forest</i><small>© 2026 Yannie D. Forest. All rights reserved.</small></footer>
   </main>
 </div>
 <div class="slab menu" id="menu" role="dialog" aria-label="Display">
@@ -1133,7 +1365,7 @@ html.sg-signed:not(.sg-who-in) .nd .nd-tour{display:none}
     <div class="nd-sph" id="ndSphBox"><canvas id="ndSph" tabindex="0" aria-label="The armillary sphere: a jewel for each person of the household, the knot at its heart. Press a jewel to go in as that person; press the sphere, or use the arrow keys, to bring the next person to the front."></canvas><div class="nd-tags" id="ndTags" aria-hidden="true"></div></div>
     <div class="seg nd-whoseg" id="ndWho" role="group" aria-label="Who is going in"></div>
     <div class="nd-keys"><button type="button" class="key primary nd-big" data-nd-enter>Enter</button></div>
-    <p class="nd-tour">New here? <button type="button" class="key small" data-nd-guide>Read the Guide</button></p>
+    <p class="nd-tour">New here? <button type="button" class="key small" data-nd-tour>Take the tour</button><button type="button" class="key small" data-nd-guide>Read the Guide</button></p>
     <label class="nd-straight"><span class="eswitch"><input type="checkbox" data-nd-straight><span class="etrack"></span></span><span>Open straight to the app from now on</span></label>
   </section>
 
@@ -1153,7 +1385,7 @@ html.sg-signed:not(.sg-who-in) .nd .nd-tour{display:none}
     </div>
     <p class="v-read" id="ndVread"></p>
     <div class="nd-keys tight"><button type="button" class="key primary nd-big" data-nd-enter>Enter</button></div>
-    <p class="nd-tour">New here? <button type="button" class="key small" data-nd-guide>Read the Guide</button></p>
+    <p class="nd-tour">New here? <button type="button" class="key small" data-nd-tour>Take the tour</button><button type="button" class="key small" data-nd-guide>Read the Guide</button></p>
     <label class="nd-straight"><span class="eswitch"><input type="checkbox" data-nd-straight><span class="etrack"></span></span><span>Open straight to the app from now on</span></label>
   </section>
 
@@ -1172,10 +1404,10 @@ html.sg-signed:not(.sg-who-in) .nd .nd-tour{display:none}
     </div>
     <div class="s-keys">
       <div class="nd-keys"><button type="button" class="key primary nd-big" data-nd-enter>Enter</button></div>
-      <p class="nd-tour">New here? <button type="button" class="key small" data-nd-guide>Read the Guide</button></p>
+      <p class="nd-tour">New here? <button type="button" class="key small" data-nd-tour>Take the tour</button><button type="button" class="key small" data-nd-guide>Read the Guide</button></p>
       <label class="nd-straight"><span class="eswitch"><input type="checkbox" data-nd-straight><span class="etrack"></span></span><span>Open straight to the app from now on</span></label>
     </div>
-    <footer class="foot nd-foot" id="ndFoot"><span class="fw"><span id="ndWord">NEXUS</span> · <span id="ndVer">0.8</span></span><i>Designed and built by Yannie D. Forest</i><small>© 2026 Yannie D. Forest. All rights reserved.</small></footer>
+    <footer class="foot nd-foot" id="ndFoot"><span class="fw"><span id="ndWord">NEXUS</span> · <span id="ndVer">0.9</span></span><i>Designed and built by Yannie D. Forest</i><small>© 2026 Yannie D. Forest. All rights reserved.</small></footer>
   </section>
 </div>
 <script>/* before the page is first drawn: the door stays shut for anyone who chose to open straight to the app, and shows the door chosen */
@@ -3459,7 +3691,7 @@ var PALS={
     d:{acc:"#2a2620",accR:"42,38,32",pa:"#3a3530",pb:"#1c1916",pedge:"#0a0908",ink1:"#1c1a17",ink2:"#48443d",ink3:"#706a62",amb:"30,26,20",d0:"#fdfcfa",d1:"#f1eee8",d2:"#e3ded4",bg:"#f6f4f0",hi:"#ffffff",lo:"#faf9f6",keyA:"#ffffff",keyB:"#f5f3ee",gold:"#8a6a2e",goldEdge:"#d9c39a",en:"#1a1a1e",enD:"#000000",orbInk:"#48443d"},
     n:{acc:"#e2c98f",accR:"226,201,143",pa:"#3a3530",pb:"#1c1916",pedge:"#000000",ink1:"#f4efe6",ink2:"#d6cfc2",ink3:"#a39b8e",amb:"0,0,0",d0:"#2a2722",d1:"#171512",d2:"#0a0a09",bg:"#0b0a09",hi:"#1d1b18",lo:"#181614",keyA:"#24211d",keyB:"#1d1b18",gold:"#e2c98f",goldEdge:"#a8925c",en:"#2a2a30",enD:"#000000",orbInk:"#48443d"}}};
 var NAMES={Nexus:"the bond that joins",Arx:"the citadel",Lares:"the household's own"};
-var st={pal:"lapis",mode:"day",logo:"heart",stone:"ball",stoneSet:0,gold:"deep",name:"Nexus",motion:"full",sound:"on",room:"home",sel:0,tab:"all",fold:{},navCollapsed:false,topCollapsed:false,door:"stars",doorSkip:false};
+var st={pal:"lapis",mode:"day",logo:"heart",stone:"ball",stoneSet:0,gold:"deep",name:"Nexus",motion:"full",sound:"on",room:"home",sel:0,tab:"all",fold:{},navCollapsed:false,topCollapsed:false,door:"stars",doorSkip:false,tour:null};
 try{var sv=JSON.parse(localStorage.getItem("nexus-preview-2")||"{}");Object.keys(sv).forEach(function(k){if(k in st&&k!=="room")st[k]=sv[k];});if(!PALS[st.pal])st.pal="lapis";if(["dome","round","ball","galaxy"].indexOf(st.stone)<0||st.stoneSet!==2)st.stone="ball";}catch(e){}
 if(!st.fold||typeof st.fold!=="object"||Array.isArray(st.fold))st.fold={};
 st.navCollapsed=st.navCollapsed===true;st.topCollapsed=st.topCollapsed===true;
@@ -3899,11 +4131,13 @@ $("room").addEventListener("click",function(e){var t=e.target&&e.target.closest?
 /* a part drawn as a key that is not a button (a picture, a word) answers Enter and Space as a key does */
 $("room").addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var t=e.target;if(!t||t.tagName==="BUTTON"||!t.getAttribute||t.getAttribute("role")!=="button")return;e.preventDefault();t.click();});
 /* ---- the four steps: each plays its part on the sphere ---- */
+/* the walk of the second step: each device in turn, then back to the one in hand; a device pressed meanwhile ends it (from 0.9) */
+var WALK=0;
 function steps(){var L=[["I","Find","Each device in the house"],["II","Copy","Every hour, by itself"],["III","Seal","With your own key"],["IV","Keep","Here, and at the family home"]];
   $("steps").innerHTML=L.map(function(s,i){return '<button class="step" data-i="'+i+'"><i>'+s[0]+'</i><span><b>'+s[1]+'</b><small>'+s[2]+'</small></span></button>';}).join("");
   Array.prototype.forEach.call($("steps").children,function(b){b.onclick=function(){var i=+b.getAttribute("data-i");if(!sphere)return;
     if(i===0){sphere.waveAll();say("Six devices found, each in its place.");}
-    if(i===1){var k=0;(function next(){if(k<DEV.length){sphere.select(k);pick(k,true);k++;setTimeout(next,420);}else{sphere.select(st.sel);pick(st.sel,true);}})();say("Each device copied in turn.");}
+    if(i===1){var k=0,was=st.sel,run=++WALK;(function next(){if(run!==WALK)return;if(k<DEV.length){sphere.select(k);pick(k,true);k++;setTimeout(next,420);}else{sphere.select(was);pick(was,true);}})();say("Each device copied in turn.");}
     if(i===2){sphere.flourish();say("Sealed with your own key.");}
     if(i===3){sphere.glisten();homesWave();say("Kept here, on the second drive, and at the family home.");}};});}
 /* ---- the devices ---- */
@@ -3913,7 +4147,7 @@ function devList(){var tabs=[["all","All"],["comp","Computers"],["mob","Phones, 
   $("devList").innerHTML=DEV.map(function(d,i){var show=st.tab==="all"||(st.tab==="comp"?(d.kind==="laptop"||d.kind==="desktop"):(d.kind==="phone"||d.kind==="tablet"));if(!show)return "";
     return '<button class="dev" data-i="'+i+'" aria-pressed="'+(st.sel===i)+'"><span class="orb '+(st.sel===i?"lapis":(d.state==="late"?"amber":"pearl"))+'">'+ico(ICO[d.kind])+'</span><span><b>'+esc(d.name)+'</b><small>'+esc(d.sub)+'</small></span><i class="jewel '+(d.state==="late"?"amber":"lapis")+'"></i></button>';}).join("");
   Array.prototype.forEach.call($("devList").children,function(b){b.onclick=function(){var i=+b.getAttribute("data-i");pick(i);if(sphere)sphere.select(i);};});}
-function pick(i,quiet){st.sel=i;devList();var d=DEV[i];var DN=["Su","Mo","Tu","We","Th","Fr","Sa"],DF=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],nw=new Date(),days=[],dfull=[];for(var q=6;q>=0;q--){days.push(DN[(nw.getDay()-q+7)%7]);dfull.push(q?DF[(nw.getDay()-q+7)%7]:"Today");}
+function pick(i,quiet){if(!quiet)WALK++;st.sel=i;devList();var d=DEV[i];var DN=["Su","Mo","Tu","We","Th","Fr","Sa"],DF=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],nw=new Date(),days=[],dfull=[];for(var q=6;q>=0;q--){days.push(DN[(nw.getDay()-q+7)%7]);dfull.push(q?DF[(nw.getDay()-q+7)%7]:"Today");}
   $("dvTitle").textContent=d.name;
   $("dv").innerHTML='<div class="big"><span class="orb '+(d.state==="late"?"amber":"lapis")+'">'+ico(ICO[d.kind])+'</span><div><h3>'+esc(d.name)+'</h3><p>'+esc(d.sub)+' · '+d.size+'</p></div></div>'+
     '<div class="copies">'+[["Here","lapis","its copy here, on the Mac mini, is whole."],["Second drive","lapis","its copy on the second drive is whole."],["Family home",d.state==="late"?"pearl":"lapis",d.state==="late"?"no copy has gone to the family home since it fell asleep; one goes the night after it wakes.":"its copy at the family home is whole."]].map(function(c){return '<button type="button" class="copy" data-tell="'+esc(d.name+": "+c[2])+'"><i class="jewel '+c[1]+'"></i>'+c[0]+'</button>';}).join("")+'</div>'+
@@ -4594,6 +4828,477 @@ var rvSec0=RV.security;RV.security=function(){var h=rvSec0();if(!IN)return h;var
     +rvLine("lapis","Each person's own",n+(n===1?" person, with their own key":" people, each with their own key"),rvSay("Each person's space is sealed with their own data key."))
     +(r&&r.kdf?rvLine("lapis","Rounds of PBKDF2",r.kdf.iter.toLocaleString("en-GB"),rvSay("Your passkey is stretched by "+r.kdf.iter.toLocaleString("en-GB")+" rounds of PBKDF2-SHA-256: about three quarters of a second on this device.")):""));}
   var w=D.createElement("div");w.appendChild(t.content);return w.innerHTML;};
+/* ---------- Nexus's own Guide page, and its guided tour (from 0.9) ----------
+   Her words (3 December 2026): "I want Nexus to have [...] its own Guide page and guided tour."
+   Built as she chose it (6 December 2026): "I choose this option for the guide page, please build it into the app". The Guide is a page of
+   its own. Its head holds the words and an open golden book: its left page lists the tour's chapters, its right page the chapter to take
+   next, with a gold plaque that begins the tour or carries it on. Below, with no long wide card: the tour, chapter by chapter, as a
+   contents; what is new, version by version; and a part for every room and every part of Nexus, under a divider tab for each group of the
+   side bar, with Show me (the tour, from that part) and a key that opens it. Help, and F1, open the Guide at the part of the room in hand.
+   The tour walks through Nexus itself, as Ingenium's does: a ring goes round each part it speaks of, and a card beside it, placed where it
+   covers nothing the ring holds, says what the part is, in plain words. Where a part can be shown working (a restore, a device found, the
+   tunnel tested, the self check run), the tour presses its keys. When the tour ends, everything is put back as it was: each choice a room
+   held, the device in hand, the folds of the bars. It goes only to the rooms the person in may reach, and each person's place in it is
+   kept with their look, sealed in their own space. Nothing here leaves the device. ---- */
+/* ---------- each person's place in the tour, kept with their look ---------- */
+MINE.push("tour");
+if(!st.tour||typeof st.tour!=="object"||Array.isArray(st.tour))st.tour=null;
+/* one whose space holds no place in the tour starts it afresh, never from another person's place */
+var gdDesk0=openDesk;openDesk=function(){return gdDesk0().then(function(ch){var c=ch&&ch.choices;if(IN&&IN.id!=="owner"&&!(c&&c.tour&&typeof c.tour==="object"))st.tour=null;return ch;});};
+function gtSt(){var t=st.tour;if(!t||typeof t!=="object"||Array.isArray(t))t=st.tour={};if(!t.stops||typeof t.stops!=="object"||Array.isArray(t.stops))t.stops={};return t;}
+/* a chapter is seen once each of its stops (those this person's level reaches) has been shown */
+function gtSeen(ch){var s=st.tour&&st.tour.stops;return !!s&&typeof s==="object"&&ch.s.every(function(x){return s[x.k]===1;});}
+/* ---------- the Guide's parts: every room and every part of Nexus, grouped as the side bar groups the rooms ---------- */
+var GTI="M12 3l2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6z";
+var GDG=["Getting about","Keep","Join","Watch","Help","Your look","Good to know"];
+var GD=[
+  ["door",0,"The door","Where Nexus opens.",["Nexus opens on its door. Press your star (or your jewel, or your medallion), or Enter, then give your passkey, to go in. At the first start the door has one star, You: it makes Nexus yours, and you become its owner. Someone else is the place for a new person, whom the owner adds.",
+    "The owner chooses the door under Display, Door: the constellation, the sphere or the vault. Until Nexus is made yours, the switch on the door opens it straight to Home instead. The knot in the top bar opens the door at any time.",
+    "New here? Take the tour, on the door, walks you through Nexus, and Read the Guide opens this page. Both are there before Nexus is made yours, and when someone who is in opens the door from the knot."],"door"],
+  ["top",0,"The top bar","The knot, and a row of keys.",["At the left, the knot and the name: press the knot to open the door.",
+    "At the right, in turn: the fold key; At home, which opens Devices; Tunnel, which opens Away; Last copy, which opens Backups; the clock; the person key, with the name of who is in, to lock Nexus, sign out or let someone else in; Display; About; Help, which opens this Guide at the part of the room in hand. The fold key folds the row away, all but itself and Help."],""],
+  ["side",0,"The side bar","The rooms, in four groups.",["Keep, Join, Watch and Help. Press a group's name to fold its rooms away, or to show them again.",
+    "The small key at the head of the side folds the whole side away; the key at the left edge brings it back. Both are kept as you leave them.",
+    "With a household, the side bar shows each person the rooms their level reaches."],""],
+  ["home",0,"Home","The whole house at a glance.",["Home shows the sphere, the four steps, your devices, the device you chose, the copy away from home, and the health of each part.",
+    "Press a device to choose it. The round key at the head of each panel, and each card at the foot, open the room it belongs to.",
+    "The four steps under the sphere, Find, Copy, Seal and Keep, each play their part on the sphere when pressed."],"home"],
+  ["sphere",0,"The sphere","Your home as an armillary sphere.",["The knot at its heart is Nexus's logo; each jewel is a device.",
+    "Point at the sphere and it lifts and turns to you. Press it anywhere to open the next device, or press a jewel to open its own, and turn its rings with your hand. On the keyboard, the left and right arrows turn it from one device to the next, and Enter plays the knot's flourish."],"home"],
+  ["backups",1,"Backups","Arca, the chest: each device's copies.",["Choose a device to see its last eight hours of copies, and where its three copies are: here on the Mac mini, on the second drive, and at the family home's Nexus, sealed with your key before it leaves. Back up now copies the device in hand; Back up every device copies each one that is awake.",
+    "Restore brings back a file, a folder or the whole device, as it was an hour ago, last night or a week ago, to where it was, and keeps what is there now beside it. Copies are kept every hour for a day, every day for a month, every week for a year, and every month for three years.",
+    "Once a season a whole restore is tried onto a spare drive, and touches nothing of yours."],"backups"],
+  ["files",1,"Files and sync","The same folders on every device.",["Each folder is kept the same on the devices you choose: under Kept the same on, press a device to add it, or to stop. The home always keeps its own copy.",
+    "Every change to a file kept here is kept too, so an earlier version can come back beside the one you have now. A file deleted on any device is kept at home for 30 days, then let go."],"files"],
+  ["storage",1,"Storage","Horreum, the storehouse.",["What is kept, by kind (backups, photos and files, and the room left) and by device, and how fast it grows, month by month.",
+    "The drives: the Mac mini's store, and the second drive, which holds a copy of the store made every hour. Both are sealed. Check the drives looks at both."],"storage"],
+  ["photos",1,"Photos","The library of every device.",["Every photo and video of every device, kept at home: by the year it was taken, by the device it came from, and in albums.",
+    "Stage 5 brings the rest: each phone's new photos kept at home within the hour, faces and places found on the Mac mini and never sent away, and the library sealed and kept at the family home too."],"photos"],
+  ["devices",2,"Devices","Lares, the household's own.",["Each device, with a key of its own made when it joined: when it was last seen, when it joined, and its copies. Find it makes the device sound a soft tone; Withdraw its access takes its key away, so that it reaches nothing until it joins again.",
+    "The Mac mini is the heart of the house. A new device joins in three steps: open Nexus on it, press Join, and confirm on a device already in, with your passkey. A device joins only at home, and only with your word."],"devices"],
+  ["people",2,"People","The household, and its levels.",["Each person has a space of their own, sealed with their own key, and a level of access that the owner alone gives: A little, Some, or All of it. A little reaches Home, Backups, Files and sync, Devices, the Guide and Settings; Some adds Photos; All of it reaches every room.",
+    "The owner adds someone, changes a level, lets someone at A little open straight away, starts a person's space again, or removes them. The household's list is signed with the owner's key."],"people"],
+  ["away",2,"Away","Iter, the way home.",["The tunnel home: one guarded opening in the home's router, for your own devices only. Test the tunnel times how fast it answers. Under Who may join, choose which devices may join from away.",
+    "Away, a device sends its copies home through the tunnel, and nothing passes through anyone else's server. A knock from a device that is not yours is refused, and noted in the Record."],"away"],
+  ["services",2,"Services","Officia, the duties.",["What the Mac mini keeps for your apps: backups of every device, running now; files the same everywhere, from Stage 2; the models lent to every device, and Clavis Cloud and search, from Stage 3. Choose a service to see its health, and who uses it.",
+    "Check every service says how each one is. Each app reaches only the services it needs."],"services"],
+  ["models",2,"Models","Mentes, the minds.",["The models kept on the Mac mini: for writing, for pictures and for speech, each lent to every device at home. Away, a device that keeps a model asks itself; one that does not asks the Mac mini through the tunnel.",
+    "No question and no answer leaves the home. Asking comes with Stage 3."],"models"],
+  ["alerts",3,"Alerts","Vigiliae, the night watches.",["How you are told (on your phone, inside Ingenium, by email) and of what: a device asleep for more than a day, a copy that fails, a drive that tires, someone asking to join, a stranger knocking at the tunnel. Press a name to turn it on or off.",
+    "In the quiet hours only an urgent notice comes: a drive failing, or a stranger at the tunnel. Send a test notice says where one would go."],"alerts"],
+  ["record",3,"Record","Acta, the records.",["Who reached what, and when, over the last day: each device that reaches a service, each knock at the tunnel, let in or refused, and each change to who may reach what. Show only the backups, the tunnel, or what was refused.",
+    "Every entry is kept on the Mac mini for a year, then let go, the oldest first. No entry leaves the home."],"record"],
+  ["security",3,"Security","Praesidium, the guard.",["The sign-in; the drives, each sealed (the Mac mini's store, the second drive, and the copy at the family home, sealed before it leaves); and every connection between your devices sealed, even inside the house.",
+    "Each Sunday a self check looks for a weak point, and a short report says what it found. Run the self check runs it now."],"security"],
+  ["guide",4,"The Guide and the tour","This page, and the walk through Nexus.",["At its head, an open golden book: its left page lists the tour's chapters, and its right page the chapter to take next, with a gold plaque that begins the tour or carries it on. Below, the tour chapter by chapter, what is new, and a part for every room and every part of Nexus, under a divider tab for each group. Help, in the top bar, and F1 open the Guide at the part of the room in hand. Each part has Show me, which starts the tour there, and a key that opens it.",
+    "The tour walks through Nexus itself, chapter by chapter: a ring goes round each part it speaks of, and a card beside it says what it is. Where a part can be shown working, the tour presses its keys; when it ends, everything is put back as it was. It goes only to the rooms your level reaches, and remembers where you stopped."],""],
+  ["settings",4,"Settings","The choices, in one place.",["Look: the palette, the light and the name, with more in Display. The door: which of the three, and, before Nexus is made yours, whether it opens on its door or straight to Home. Motion (Full, Calm or Still) and the sound.",
+    "This device: forget the choices kept here, and About. Elsewhere: the choices that live in their rooms. With a household, the door is the owner's to choose, and Nexus always opens on it."],"settings"],
+  ["display",5,"Display","How Nexus looks.",["The palette, the light (Day, Follow the system, Night), the door, the logo, the stone, the gold, the name, the motion and the sound. Every choice is kept on this device. Settings holds the main choices too, with the start and a way to forget them.",
+    "With a household, each person's look is their own, sealed in their own space, and the door is the owner's to choose."],"display"],
+  ["sound",5,"Sound","As Ingenium sounds.",["A soft sound when the pointer comes onto a key, another when a key goes down, a page turning between rooms, a chime for a notice, and Nexus's own sound for going in through the door. Turn the sound off, or choose each sound, under Display, Sound."],"display"],
+  ["keys",6,"Keys on the keyboard","For those who use the keyboard.",["F1 opens this Guide. Escape closes About and Display. Tab moves from key to key, and Enter or Space presses the key in hand. On the sphere, the left and right arrows turn it.",
+    "In the tour, the right arrow goes on and the left arrow goes back; Escape ends the tour, and puts back what it pressed."],""],
+  ["example",6,"What is an example","And what is real.",["This build shows an example home: its devices, sizes and times are invented. Nexus's services (the copies, the files, the tunnel, the models) are being built, stage by stage. Nothing pressed in a room reaches your devices; the mark Example home says so in each room.",
+    "What is real: the look, the door, the sign-in with its people and their levels, the Guide and the tour, the sounds, and every choice under Display and Settings."],""],
+  ["data",6,"Your data","What Nexus keeps, and where.",["Nexus runs on this device alone. It keeps your choices here (the look, the door, the sound) and sends nothing anywhere. Settings, This device, forgets them.",
+    "Once Nexus is made yours, each person's own look and choices are sealed in a space of their own, with a key of their own that only their passkey (or their ten words) opens. The household's list, signed with the owner's key, stays on this device until the owner removes each person. Each person's place in the tour is kept with their look."],""]];
+/* the tour's stop for each part, where it has one */
+var GDS={door:"top.knot",top:"top.bar",side:"side.bar",home:"home.words",sphere:"home.sphere",backups:"keep.backups",files:"keep.files",storage:"keep.storage",photos:"keep.photos",
+  devices:"join.devices",people:"join.people",away:"join.away",services:"join.services",models:"join.models",alerts:"watch.alerts",record:"watch.record",security:"watch.security",
+  guide:"yours.guide",settings:"yours.settings",display:"yours.display",sound:"yours.display",example:"welcome.example"};
+function gdPart(id){for(var i=0;i<GD.length;i++)if(GD[i][0]===id)return GD[i];return null;}
+function gdIco(id){if(GICO[id])return GICO[id];if(id==="guide")return GTI;return rPath(id);}
+/* ---------- the tour: its chapters, and the stops of each ---------- */
+/* the groups of the side bar this person sees, and the rooms of a chapter this person may reach, in words */
+var GTNUM=["no","one","two","three","four","five","six"];
+function gtGroups(){var g=[];qa("#nav button[data-room][data-grp]").forEach(function(b){var k=b.getAttribute("data-grp");if(g.indexOf(k)<0)g.push(k);});return g;}
+function gtAnd(w){return w.length>1?w.slice(0,-1).join(", ")+" and "+w[w.length-1]:(w[0]||"");}
+function gtRooms(m){var w=Object.keys(m).filter(gtReach).map(function(r){return m[r];});if(w.length)w[0]=w[0].charAt(0).toUpperCase()+w[0].slice(1);return gtAnd(w);}
+function gtFew(){var p=IN&&me();return p&&p.lvl!=="all"?p:null;}
+var GTC=[
+  {id:"welcome",n:"Welcome",t:"What Nexus is, and what is an example",x:"That is Nexus, and its example home.",ic:GTI},
+  {id:"home",n:"Home",t:"The sphere, the four steps and your devices",x:"Home holds the whole house at a glance.",ic:rPath("home")},
+  {id:"top",n:"The top bar",t:"The knot, and a row of keys",x:"The top bar says how the house is, and its knot opens the door.",ic:GICO.top},
+  {id:"side",n:"The side bar",t:function(){var n=gtGroups().length;return (gtFew()?"Your rooms":"Every room")+", in "+(GTNUM[n]||n)+(n===1?" group":" groups");},x:"Every room is one press away, in the side bar.",ic:GICO.side},
+  {id:"keep",n:"Keep",t:function(){return gtRooms({backups:"backups",files:"files",storage:"storage",photos:"photos"});},x:"Keep holds every copy, and brings anything back.",ic:rPath("backups")},
+  {id:"join",n:"Join",t:function(){return gtRooms({devices:"devices",people:"people",away:"the way home",services:"services",models:"models"});},x:"Join holds who and what belongs to the home.",ic:rPath("devices")},
+  {id:"watch",n:"Watch",t:function(){return gtRooms({alerts:"alerts",record:"the record",security:"security"});},x:"Watch keeps an eye on the house, and tells you.",ic:rPath("alerts")},
+  {id:"you",n:function(){return IN?"Who is in":"Make Nexus yours";},t:function(){return IN?"Lock, sign out, or let someone else in":"Your own passkey, and your household";},
+    x:function(){return IN?"Your name in the top bar locks Nexus, or lets someone else in.":"The knot and the door make Nexus yours.";},ic:RI.person},
+  {id:"yours",n:"Look and help",t:"Display, Settings and the Guide",x:"",ic:GICO.display}];
+/* a stop: its room (none: the room in hand), what the ring goes round, its words, and what it shows working */
+function gtTap(sel){var el=typeof sel==="string"?D.querySelector(sel):sel;if(!el)return false;el.setAttribute("data-nx-down","");
+  gtLater(function(){el.removeAttribute("data-nx-down");try{el.click();}catch(e){}},170);return true;}
+function gtUnfoldTop(){if(st.topCollapsed){st.topCollapsed=false;try{applyCollapse();}catch(e){}}}
+var GTS=[
+  {k:"welcome.hello",c:"welcome",room:"home",sel:null,center:1,t:"Welcome to Nexus",
+    b:"Nexus keeps your home's devices safe: it copies each one every hour, keeps three copies of each, and keeps them at home, sealed with your own key. This tour walks through it, chapter by chapter, and shows each part working.",
+    tip:"Next goes on, Back goes back, and End the tour puts back what it pressed. The arrow keys do the same, and Escape ends it."},
+  {k:"welcome.example",c:"welcome",room:"home",sel:"#exHome",t:"An example home",
+    b:"Until Nexus's services are built, its rooms show an example home: its devices, sizes and times are invented, and nothing pressed in a room reaches your devices. This mark says so, on Home and in each room.",
+    tip:"What is real: the look, the door, the sign-in with its people and their levels, the Guide and this tour, and every choice under Display and Settings.",
+    demo:function(){gtTap("#exHome");}},
+  {k:"home.words",c:"home",room:"home",sel:"#home .hero .words",t:"How the house is",
+    b:"Home says at a glance how the house is: how many devices are safe, how long since the last copy, and how many copies of each are kept. Each number is a key to its room, and the keys below do the most common things."},
+  {k:"home.sphere",c:"home",room:"home",sel:"#obj",t:"The sphere",
+    b:"Your home as an armillary sphere: the knot at its heart is Nexus's logo, and each jewel is a device. Point at it and it turns to you; press a jewel to choose its device.",
+    tip:"Press the knot at its heart for Nexus's own flourish.",demo:function(){if(sphere)try{sphere.flourish();}catch(e){}}},
+  {k:"home.steps",c:"home",room:"home",sel:"#steps",also:"#obj",t:"Four steps",
+    b:"What Nexus does for each device, in order: it finds it, copies it every hour, seals the copy with your own key, and keeps it here and at the family home. Each step plays its part on the sphere when pressed.",
+    demo:function(){gtTap('#steps .step[data-i="0"]');gtLater(function(){gtTap('#steps .step[data-i="1"]');},1800);gtLater(function(){gtTap('#steps .step[data-i="2"]');},4900);gtLater(function(){gtTap('#steps .step[data-i="3"]');},6900);},after:function(){WALK++;}},
+  {k:"home.devices",c:"home",room:"home",sel:"#home .panels > section:first-child",also:"#home .panels > section:nth-child(2)",t:"Your devices",
+    b:"Each device, with the time of its last copy. Press one to choose it: the sphere turns to it, and the panel beside it shows its copies. The round key at the head of each panel opens its room.",
+    before:function(){if(st.tab!=="all"){st.tab="all";devList();}},demo:function(){gtTap('#devList [data-i="'+(st.sel===3?0:3)+'"]');}},
+  {k:"top.bar",c:"top",room:null,sel:"#topTools",t:"The top bar",before:gtUnfoldTop,
+    b:function(){return "At home, Tunnel and Last copy say how the house is, and each opens its room. Then the clock"+(IN?", the key with your name":"")+", Display, About, and Help, which opens the Guide at the part of the room you are in.";},
+    tip:"The round key at the left of the row folds it away, all but itself and Help."},
+  {k:"top.knot",c:"top",room:null,sel:"#brand",t:"The knot",
+    b:function(){return "Nexus's own knot, and its name. Press the knot: it plays its flourish, and opens the door"+(L?", where each person of the household goes in.":".");}},
+  {k:"side.bar",c:"side",room:null,sel:"#side",t:"The side bar",before:function(){if(st.navCollapsed){st.navCollapsed=false;try{applyCollapse();}catch(e){}}},
+    b:function(){var p=gtFew(),g=gtGroups(),n=g.length;return (p?"The rooms your level, "+LVN[p.lvl]+", reaches":"Every room of Nexus")+", in "+(GTNUM[n]||n)+(n===1?" group":" groups")+": "+gtAnd(g)+". Press a room to open it.";},
+    tip:function(){return innerWidth>1000?"Press a group's name to fold its rooms away. The small key at the head of the side folds the whole side away, and the key at the left edge brings it back.":"";}},
+  {k:"keep.backups",c:"keep",room:"backups",sel:"#rv-restore",t:"Backups: bring it back",
+    b:"Each device is copied every hour, and each copy is kept in three places. Restore brings back a file, a folder or the whole device as it was, and keeps what is there now beside it.",
+    demo:function(){gtTap('#rv-restore [data-k="when"][data-v="'+(RS.when==="night"?"week":"night")+'"]');gtLater(function(){gtTap('#rv-restore [data-a="restore"]');},1300);}},
+  {k:"keep.files",c:"keep",room:"files",sel:"#rv-versions",t:"Files: every version kept",
+    b:"The folders you choose are kept the same on each device you choose. Every change is kept too, so an older version can come back beside the one you have; a deleted file waits at home for 30 days.",
+    demo:function(){gtTap('#rv-versions [data-a="ver"][data-v="Last night"]');}},
+  {k:"keep.storage",c:"keep",room:"storage",sel:"#rv-drives",t:"Storage: the drives",
+    b:"What is kept, by kind and by device, and how fast it grows. Here, the two drives that hold it all: the Mac mini's store, and the second drive, a copy of it made every hour.",
+    demo:function(){gtTap('#rv-drives [data-a="drives"]');}},
+  {k:"keep.photos",c:"keep",room:"photos",sel:"#rv-years",t:"Photos",
+    b:"The photo and video library of every device, kept at home: by year, by device, and in albums. Stage 5 brings each phone's new photos home within the hour.",
+    demo:function(){gtTap("#rv-years .bars .bar:last-child");}},
+  {k:"join.devices",c:"join",room:"devices",sel:"#rv-done",t:"Devices: each its own key",
+    b:"Each device has a key of its own, made when it joined. Find it makes a device sound a tone; Withdraw its access takes its key away, until it joins again.",
+    demo:function(){gtTap('#rv-done [data-a="find"]');}},
+  {k:"join.people",c:"join",room:"people",sel:"#rv-levels",t:"People: three levels",
+    b:"Each person has a space of their own, sealed with their own key, and a level of access that the owner alone gives: A little, Some, or All of it.",
+    demo:function(){gtTap('#rv-levels [data-k="lvl"][data-v="little"]');gtLater(function(){gtTap('#rv-levels [data-k="lvl"][data-v="all"]');},1700);}},
+  {k:"join.away",c:"join",room:"away",sel:"#rv-tunnel",t:"Away: the tunnel home",
+    b:"One guarded opening, for your own devices only. Away from home, each device sends its copies home through it, and nothing passes through anyone else's server.",
+    demo:function(){gtTap('#rv-tunnel [data-a="tunnel"]');}},
+  {k:"join.services",c:"join",room:"services",sel:"#rv-slist",t:"Services",
+    b:"What the Mac mini keeps for your apps, and the health of each: backups of every device run now; files, the models, and Clavis Cloud and search come with their stages.",
+    demo:function(){gtTap('#rv-slist [data-a="svc"][data-i="'+(RS.svc===1?0:1)+'"]');}},
+  {k:"join.models",c:"join",room:"models",sel:"#rv-mlist",t:"Models: the minds at home",
+    b:"Models for writing, for pictures and for speech, kept on the Mac mini and lent to every device at home. No question and no answer leaves the home.",
+    demo:function(){gtTap('#rv-mlist [data-a="model"][data-i="'+(RS.model===1?2:1)+'"]');}},
+  {k:"watch.alerts",c:"watch",room:"alerts",sel:"#rv-where",t:"Alerts: how you are told",
+    b:"On your phone, inside Ingenium, or by email: each way on or off, and each thing that earns a notice. In the quiet hours only an urgent notice comes.",
+    demo:function(){gtTap('#room [data-a="testN"]');}},
+  {k:"watch.record",c:"watch",room:"record",sel:"#rv-log",t:"Record: who reached what",
+    b:"Every reach of a service, every knock at the tunnel and every change to who may reach what, kept on the Mac mini for a year. Show only what was refused, and the strangers' knocks stand out.",
+    demo:function(){gtTap('#rv-log [data-k="rec"][data-v="refused"]');}},
+  {k:"watch.security",c:"watch",room:"security",sel:"#rv-report",t:"Security: the weekly report",
+    b:"Every drive sealed, every connection sealed even inside the house, and each Sunday a self check that looks for a weak point.",
+    demo:function(){gtTap('#room [data-a="selfcheck"]');}},
+  {k:"you.in",c:"you",room:null,when:function(){return !!IN;},sel:function(){return MENU.classList.contains("on")?MENU:KEY;},t:"Who is in",before:gtUnfoldTop,
+    b:function(){var p=me();return "Your name, "+p.name+", in the top bar. Press it to lock Nexus, sign out, or let someone else in"+(p.pw!=="none"?", and to choose how soon Nexus locks itself after time away":"")+".";},
+    demo:function(){if(!MENU.classList.contains("on"))KEY.click();},after:function(){MENU.classList.remove("on");}},
+  {k:"you.first",c:"you",room:null,when:function(){return !IN&&!L;},sel:"#brand",t:"Make Nexus yours",
+    b:"Press the knot, then You on the door: choose your name and a passkey, and keep the ten words you are given, for the day a passkey is forgotten. Nexus is then yours: you are its owner, and you add each person of the household."},
+  {k:"yours.display",c:"yours",room:null,sel:function(){var m=$("menu");return m.classList.contains("on")?m:$("dispKey");},t:"Display",before:gtUnfoldTop,
+    b:function(){return "How Nexus looks: the palette, the light, "+(L&&!isOwner()?"":"the door, ")+"the logo, the stone, the gold, the name, the motion and the sound."+(L?" Each person's look is their own, kept in their own space.":" Every choice is kept on this device.");},
+    demo:function(){if(innerWidth>600&&!$("menu").classList.contains("on"))rvDisplay();},after:function(){$("menu").classList.remove("on");}},
+  {k:"yours.settings",c:"yours",room:"settings",sel:"#rv-look",t:"Settings",
+    b:"The choices Nexus offers, in one place: the look, the door, motion and sound, and what is kept on this device. Each takes effect at once."},
+  {k:"yours.guide",c:"yours",room:"guide",sel:function(){return innerWidth<=600?$("gdBook"):$("rv-tour");},t:"The Guide",
+    b:"Every part of Nexus in plain words, and this tour, chapter by chapter. Help, or F1, opens the Guide at the part of the room you are in, and each part's Show me starts the tour there."}];
+/* ---------- the chapters and stops this person may take: only the rooms their level reaches ---------- */
+function gtReach(r){if(!r||r==="home")return true;return !!D.querySelector('#nav button[data-room="'+r+'"]');}
+function gtV(x){return typeof x==="function"?x():x;}
+function gtN(c){return gtV(c.n);}
+function gtT(c){return gtV(c.t);}
+function gtBuild(){var out=[];GTC.forEach(function(c){var ss=GTS.filter(function(s){return s.c===c.id&&gtReach(s.room)&&(!s.when||s.when());});if(ss.length)out.push({c:c,s:ss});});return out;}
+function gtFlat(chs){var f=[];chs.forEach(function(ch,ci){ch.s.forEach(function(s,si){f.push({ci:ci,si:si,s:s});});});return f;}
+function gtFind(chs,k){var f=gtFlat(chs);for(var i=0;i<f.length;i++)if(f[i].s.k===k)return i;return -1;}
+/* ---------- the tour's state, its ring and its card ---------- */
+var T={on:false,chs:[],flat:[],i:0,ici:0,mode:"",timers:[],raf:0,snap:null,moved:false,rr:null,rk:"",cur:null};
+function gtLater(f,ms){T.timers.push(setTimeout(function(){if(T.on)try{f();}catch(e){}},ms));}
+function gtClear(){T.timers.forEach(clearTimeout);T.timers=[];}
+function gtMake(){if($("gtCard"))return;var R=D.createElement("div");R.className="gt-ring";R.id="gtRing";R.hidden=true;R.setAttribute("aria-hidden","true");D.body.appendChild(R);
+  var C=D.createElement("div");C.className="slab gt-card";C.id="gtCard";C.hidden=true;C.setAttribute("role","dialog");C.setAttribute("aria-modal","false");C.setAttribute("aria-labelledby","gtTitle");D.body.appendChild(C);
+  var M=D.createElement("div");M.className="slab gt-menu";M.id="gtMenu";M.hidden=true;M.setAttribute("role","menu");M.setAttribute("aria-label","The chapters");D.body.appendChild(M);
+  C.addEventListener("click",gtClick);M.addEventListener("click",function(e){var t=e.target.closest?e.target.closest("[data-gtc]"):null;if(!t)return;gtMenuClose();gtGo(gtFirstOf(+t.getAttribute("data-gtc")),1);});
+  /* the card moves where its top is dragged, and keeps that place while it covers nothing the ring holds */
+  C.addEventListener("pointerdown",function(e){var tp=e.target.closest?e.target.closest(".gt-top"):null;if(!tp||e.target.closest("button")||e.button>0)return;
+    var sx=e.clientX,sy=e.clientY,ox=C.offsetLeft,oy=C.offsetTop,id=e.pointerId;C.classList.add("held");try{tp.setPointerCapture(id);}catch(x){}
+    function mv(ev){if(ev.pointerId!==id)return;var x=Math.max(4,Math.min(innerWidth-C.offsetWidth-4,ox+ev.clientX-sx)),y=Math.max(50,Math.min(innerHeight-C.offsetHeight-4,oy+ev.clientY-sy));
+      C.style.left=x+"px";C.style.top=y+"px";T.moved=true;C.classList.add("moved");}
+    function up(ev){if(ev.pointerId!==id)return;C.classList.remove("held");tp.removeEventListener("pointermove",mv);tp.removeEventListener("pointerup",up);tp.removeEventListener("pointercancel",up);}
+    tp.addEventListener("pointermove",mv);tp.addEventListener("pointerup",up);tp.addEventListener("pointercancel",up);e.preventDefault();});}
+function gtTarget(){var s=T.cur;if(!s||!s.sel)return null;try{return typeof s.sel==="function"?s.sel():D.querySelector(s.sel);}catch(e){return null;}}
+/* the ring follows its part every frame (a room drawn again, a page scrolled, a menu opened); it hides where the part is not in view */
+function gtFrame(){if(!T.on){T.raf=0;return;}T.raf=requestAnimationFrame(gtFrame);
+  if(ndShown()){gtEnd(false,"door");return;}
+  var R=$("gtRing"),el=T.cur?gtTarget():null,b=el&&el.getClientRects().length?el.getBoundingClientRect():null;
+  if(!b||b.width<2||b.height<2){if(!R.hidden)R.hidden=true;T.rr=null;return;}
+  var p=7,x=Math.max(2,Math.round(b.left-p)),y=Math.max(2,Math.round(b.top-p)),w=Math.min(innerWidth-2,Math.round(b.right+p))-x,h=Math.round(b.bottom+p)-y,k=x+","+y+","+w+","+h;
+  if(R.hidden){R.classList.remove("glide");R.hidden=false;T.rk="";}
+  if(k!==T.rk){T.rk=k;R.style.left=x+"px";R.style.top=y+"px";R.style.width=w+"px";R.style.height=h+"px";
+    var br=parseFloat(getComputedStyle(el).borderTopLeftRadius)||10;R.style.borderRadius=Math.round(Math.min(br+p,h/2))+"px";}
+  T.rr={l:x,t:y,r:x+w,b:y+h};
+  var C=$("gtCard");if(!T.moved&&!C.hidden&&T.mode==="step"&&Date.now()-(T.pt||0)>350&&gtOver({l:C.offsetLeft,t:C.offsetTop,r:C.offsetLeft+C.offsetWidth,b:C.offsetTop+C.offsetHeight},T.rr)>(T.ps||0)+400)gtPlace(true);}
+function gtGlide(){var R=$("gtRing");if(!R||ndStill())return;R.classList.add("glide");gtLater(function(){R.classList.remove("glide");},450);}
+/* the part comes into view, if it is not: no further than it must */
+function gtScroll(el){if(!el||el.closest(".top")||el.closest("#menu")||el.closest("#sgMenu")||el.closest(".gt-card"))return;
+  var b=el.getBoundingClientRect(),top=56,bot=innerHeight-16,c=$("gtCard");if(innerWidth<=600&&c&&!c.hidden)bot=innerHeight-c.offsetHeight-24;if(b.top>=top&&b.bottom<=bot)return;
+  var y=Math.max(0,(W.pageYOffset||0)+b.top-(top+14));try{W.scrollTo({top:y,behavior:ndStill()?"auto":"smooth"});}catch(e){W.scrollTo(0,y);}}
+function gtOver(a,b){return Math.max(0,Math.min(a.r,b.r)-Math.max(a.l,b.l))*Math.max(0,Math.min(a.b,b.b)-Math.max(a.t,b.t));}
+/* the card stands at the corner where it covers least of the ring (and of what a stop asks to keep in view, and of the notice a key gives) */
+function gtPlace(force){var c=$("gtCard");if(!c||c.hidden||!T.on)return;if(T.moved&&!force)return;
+  var vw=innerWidth,vh=innerHeight,cw=c.offsetWidth,chh=c.offsetHeight,m=vw<=600?12:16,top=54,ring=T.rr,also=null,toast=null,best=null;
+  if(T.mode==="end"||(T.cur&&T.cur.center)){c.style.left=Math.max(m,Math.round((vw-cw)/2))+"px";c.style.top=Math.max(top,Math.round((vh-chh)/2))+"px";T.moved=false;c.classList.remove("moved");gtShow(c);return;}
+  if(T.cur&&T.cur.also){var a=D.querySelector(T.cur.also);if(a){var ab=a.getBoundingClientRect();also={l:ab.left,t:ab.top,r:ab.right,b:ab.bottom};}}
+  if(T.cur&&T.cur.demo)toast={l:vw/2-380,t:vh-84,r:vw/2+380,b:vh};
+  if(T.moved){var cx=c.offsetLeft,cy=c.offsetTop;if(!ring||gtOver({l:cx,t:cy,r:cx+cw,b:cy+chh},ring)===0)return;T.moved=false;c.classList.remove("moved");}
+  var xs=vw<=600?[Math.round((vw-cw)/2)]:[vw-cw-m,m],ys=[vh-chh-m,top];
+  ys.forEach(function(y){xs.forEach(function(x){var r={l:x,t:y,r:x+cw,b:y+chh},sc=(ring?gtOver(r,ring):0)+(also?gtOver(r,also)*0.6:0),tb=toast?gtOver(r,toast):0;
+    if(!best||sc<best.s-0.5||(Math.abs(sc-best.s)<=0.5&&tb<best.tb))best={x:x,y:y,s:sc,tb:tb};});});
+  c.style.left=Math.max(4,best.x)+"px";c.style.top=Math.max(top,best.y)+"px";T.pt=Date.now();T.ps=ring?gtOver({l:best.x,t:best.y,r:best.x+cw,b:best.y+chh},ring):0;gtShow(c);}
+function gtShow(c){if(!c.classList.contains("fresh"))return;void c.offsetWidth;c.classList.remove("fresh");var g=c.querySelector(".gt-in");if(g){g.style.animation="none";void g.offsetWidth;g.style.animation="";}gtFocus();}
+W.addEventListener("resize",function(){if(T.on)gtPlace(true);});
+/* ---------- the card ---------- */
+function gtTop(eb){return '<div class="gt-top"><div class="eyebrow">'+esc(eb)+'</div><button type="button" class="key small" data-gt="menu" aria-haspopup="true" aria-expanded="false">Chapters</button></div>';}
+function gtProg(ci){return '<div class="gt-prog" aria-hidden="true">'+T.chs.map(function(ch,k){return '<i class="jewel '+(k<=ci?"lapis":"pearl")+(k===ci?" cur":"")+'"></i>';}).join("")+'</div>';}
+function gtFocus(){if(!rvByKey())return;var b=$("gtCard").querySelector('[data-gt="next"],[data-gt="finish"]');if(b)try{b.focus({preventScroll:true});}catch(e){}}
+function gtCardStep(){var c=$("gtCard"),f=T.flat[T.i],ch=T.chs[f.ci],s=f.s,tip=gtV(s.tip);
+  c.innerHTML='<div class="gt-in" aria-live="polite">'+gtTop("Chapter "+(f.ci+1)+" of "+T.chs.length+" · "+gtN(ch.c))
+    +'<h2 class="gt-title" id="gtTitle">'+esc(gtV(s.t))+'</h2><p class="gt-body">'+esc(gtV(s.b))+'</p>'
+    +(tip?'<p class="gt-tip"><i class="jewel lapis"></i><span>'+esc(tip)+'</span></p>':'')+gtProg(f.ci)
+    +'<div class="gt-row">'+(T.i>0?'<button type="button" class="key small" data-gt="back">Back</button>':'')+'<button type="button" class="key small" data-gt="end">End the tour</button>'
+    +'<span class="gt-n">'+(f.si+1)+' of '+ch.s.length+'</span><button type="button" class="key small primary" data-gt="next">Next</button></div></div>';
+  c.hidden=false;gtFocus();}
+/* each stop of the tour: its room, its part in view, its card, then its part shown working */
+function gtLeave(){var p=T.cur;T.cur=null;if(p&&p.after)try{p.after();}catch(e){}}
+function gtSave(f){var t=gtSt();t.last=f.s.k;t.done=false;t.stops[f.s.k]=1;keep();}
+function gtGo(i,dir){if(!T.on)return;var f=T.flat[i];if(!f)return;gtClear();gtMenuClose();gtLeave();
+  T.i=i;T.mode="step";var s=f.s;gtSave(f);if(s.room&&st.room!==s.room)room(s.room);
+  if(s.before)try{s.before();}catch(e){}
+  T.cur=s;gtCardStep();gtGlide();
+  gtLater(function(){var el=gtTarget();if(el)gtScroll(el);gtLater(function(){gtPlace(true);},ndStill()?0:380);},30);
+  if(s.demo)gtLater(s.demo,ndStill()?700:1100);}
+function gtFirstOf(ci){for(var i=0;i<T.flat.length;i++)if(T.flat[i].ci===ci)return i;return 0;}
+function gtLastOf(ci){var r=0;for(var i=0;i<T.flat.length;i++)if(T.flat[i].ci===ci)r=i;return r;}
+/* between two chapters: what the one just taken holds, and what the next holds */
+function gtInter(ci){gtClear();gtMenuClose();gtLeave();T.mode="inter";T.ici=ci;var c=$("gtCard"),ch=T.chs[ci],nx=T.chs[ci+1];
+  c.innerHTML='<div class="gt-in" aria-live="polite">'+gtTop("Chapter "+(ci+1)+" of "+T.chs.length+" · done")
+    +'<h2 class="gt-title" id="gtTitle">'+esc(gtV(ch.c.x))+'</h2><p class="gt-body">'+esc("Next, chapter "+(ci+2)+": "+gtN(nx.c)+". "+gtT(nx.c)+".")+'</p>'+gtProg(ci+1)
+    +'<div class="gt-row"><button type="button" class="key small" data-gt="back">Back</button><button type="button" class="key small" data-gt="end">End the tour</button><span class="gt-n"></span><button type="button" class="key small primary" data-gt="next">Go on</button></div></div>';
+  c.hidden=false;gtLater(function(){gtPlace(true);},0);gtFocus();}
+/* the end: back on Home, with everything the tour pressed put back, and three first steps */
+function gtFinale(){gtClear();gtMenuClose();gtLeave();T.mode="end";var c=$("gtCard");
+  if(st.room!=="home")room("home");try{W.scrollTo({top:0,behavior:ndStill()?"auto":"smooth"});}catch(e){W.scrollTo(0,0);}
+  gtRestore();var t=gtSt();t.done=true;t.last=null;keep();
+  var tries=(IN?[]:[["f-make","Make Nexus yours",RI.door]]).concat([["f-look","Choose your look",GICO.display],["f-guide","Read the Guide",rPath("guide")]]).filter(Boolean);
+  c.innerHTML='<div class="gt-in" aria-live="polite">'+gtTop("The tour · all "+T.chs.length+" chapters")
+    +'<h2 class="gt-title" id="gtTitle">You know your way around</h2><p class="gt-body">That is Nexus, room by room, and everything the tour pressed is back as it was. '+(tries.length===3?"Three good first steps:":"Good first steps:")+'</p>'
+    +'<div class="gt-tries">'+tries.map(function(x){return '<button type="button" class="key small" data-gt="'+x[0]+'">'+ico(x[2])+esc(x[1])+'</button>';}).join("")+'</div>'+gtProg(T.chs.length)
+    +'<div class="gt-row"><button type="button" class="key small" data-gt="back">Back</button><span class="gt-n"></span><button type="button" class="key small primary" data-gt="finish">Finish</button></div></div>';
+  c.hidden=false;try{if(W.NXSound)NXSound.play("cards");}catch(e){}gtLater(function(){gtPlace(true);},0);gtFocus();}
+function gtNext(){if(T.mode==="inter"){gtGo(gtFirstOf(T.ici+1),1);return;}if(T.mode==="end"){gtEnd(true);return;}
+  var f=T.flat[T.i];if(!f)return;if(T.i===T.flat.length-1){gtFinale();return;}
+  if(f.si===T.chs[f.ci].s.length-1){gtInter(f.ci);return;}gtGo(T.i+1,1);}
+function gtBack(){if(T.mode==="inter"){gtGo(gtLastOf(T.ici),-1);return;}if(T.mode==="end"){gtGo(T.flat.length-1,-1);return;}if(T.i>0)gtGo(T.i-1,-1);}
+/* the chapters, from the card's own key */
+function gtMenuToggle(btn){var m=$("gtMenu");if(!m.hidden){gtMenuClose();return;}var cur=T.mode==="step"?T.flat[T.i].ci:T.mode==="inter"?T.ici+1:-1;
+  m.innerHTML='<div class="eyebrow ink">The chapters</div>'+T.chs.map(function(ch,k){return '<button type="button" class="gt-mi" role="menuitem" data-gtc="'+k+'"'+(k===cur?' aria-current="true"':'')+'><span class="n">'+(k+1)+'</span><span>'+esc(gtN(ch.c))+'<small>'+esc(gtT(ch.c))+'</small></span><i class="jewel '+(gtSeen(ch)?"lapis":"pearl")+'"></i></button>';}).join("");
+  m.hidden=false;btn.setAttribute("aria-expanded","true");
+  var cb=$("gtCard").getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight,x=Math.min(innerWidth-mw-12,Math.max(12,cb.right-mw)),y=cb.top-mh-10;
+  if(y<54)y=cb.bottom+10;
+  /* no room above the card or below it: beside it, where there is room, level with its foot (or its head, at the top) */
+  if(y+mh>innerHeight-12){var lo=cb.top+cb.height/2>innerHeight/2,by=Math.max(54,Math.min(innerHeight-mh-12,lo?cb.bottom-mh:cb.top));
+    if(cb.left-mw-10>=12){x=cb.left-mw-10;y=by;}else if(cb.right+10+mw<=innerWidth-12){x=cb.right+10;y=by;}else y=Math.max(54,innerHeight-mh-12);}
+  m.style.left=x+"px";m.style.top=y+"px";
+  if(rvByKey()){var f=m.querySelector('[aria-current="true"]')||m.querySelector(".gt-mi");if(f)try{f.focus({preventScroll:true});}catch(e){}}}
+function gtMenuClose(){var m=$("gtMenu");if(!m||m.hidden)return;m.hidden=true;var b=$("gtCard").querySelector('[data-gt="menu"]');if(b)b.setAttribute("aria-expanded","false");}
+/* a press outside the menu closes it; the tour's own presses (a stop shown working) never do */
+D.addEventListener("click",function(e){var m=$("gtMenu");if(!m||m.hidden||!e.isTrusted)return;if(e.target.closest&&(e.target.closest("#gtMenu")||e.target.closest('[data-gt="menu"]')))return;gtMenuClose();});
+function gtClick(e){var t=e.target.closest?e.target.closest("[data-gt]"):null;if(!t||!T.on)return;var a=t.getAttribute("data-gt");
+  if(a==="next")gtNext();else if(a==="back")gtBack();else if(a==="end")gtEnd(false);else if(a==="finish")gtEnd(true);else if(a==="menu")gtMenuToggle(t);
+  else if(a==="f-make"){gtEnd(true,"quiet");gdMakeYours();}
+  else if(a==="f-look"){gtEnd(true,"quiet");RA.display();}
+  else if(a==="f-guide"){gtEnd(true,"quiet");room("guide");}}
+/* Make Nexus yours, from the tour's end: the door opens, with You chosen */
+function gdMakeYours(){try{doorOpen(true);}catch(e){}setTimeout(function(){try{if(!IN&&!L)ndGoIn(ND.front||0);}catch(e){}},420);}
+/* ---------- the start, and putting everything back ---------- */
+function gtStart(from){if(T.on||ndShown())return false;var chs=gtBuild();if(!chs.length)return false;var flat=gtFlat(chs),i=0;
+  if(typeof from==="number")i=Math.max(0,Math.min(flat.length-1,from));
+  else if(typeof from==="string"){var c=-1;chs.forEach(function(ch,ci){if(ch.c.id===from)c=ci;});var k=c>=0?-1:gtFind(chs,from);
+    if(c>=0){for(var j=0;j<flat.length;j++)if(flat[j].ci===c){i=j;break;}}else if(k>=0)i=k;}
+  T.chs=chs;T.flat=flat;T.on=true;T.moved=false;T.mode="";T.cur=null;T.rk="";
+  T.snap={RS:JSON.parse(JSON.stringify(RS)),sel:st.sel,tab:st.tab,fold:JSON.parse(JSON.stringify(st.fold||{})),navC:!!st.navCollapsed,topC:!!st.topCollapsed,room:st.room,y:W.pageYOffset||0};
+  $("menu").classList.remove("on");MENU.classList.remove("on");gtMake();var C=$("gtCard");C.classList.remove("moved","held");C.classList.add("fresh");H.classList.add("gt-on");
+  try{if(W.NXSound)NXSound.play("cards");}catch(e){}
+  gtGo(i,1);if(!T.raf)T.raf=requestAnimationFrame(gtFrame);return true;}
+function gtRestore(){var s=T.snap;if(!s)return;WALK++;
+  Object.keys(RS).forEach(function(k){if(!(k in s.RS))delete RS[k];});Object.keys(s.RS).forEach(function(k){RS[k]=JSON.parse(JSON.stringify(s.RS[k]));});
+  st.fold=JSON.parse(JSON.stringify(s.fold));st.navCollapsed=s.navC;st.topCollapsed=s.topC;try{applyCollapse();}catch(e){}
+  st.tab=s.tab;pick(s.sel,true);try{if(sphere)sphere.select(s.sel);}catch(e){}nav();keep();}
+function gtEnd(fin,why){if(!T.on)return;gtClear();gtMenuClose();gtLeave();T.on=false;T.mode="";if(T.raf){cancelAnimationFrame(T.raf);T.raf=0;}
+  var R=$("gtRing"),C=$("gtCard");R.hidden=true;R.classList.remove("glide");C.hidden=true;H.classList.remove("gt-on");
+  $("menu").classList.remove("on");MENU.classList.remove("on");gtRestore();var s=T.snap;
+  if(why==="door"){if(st.room!=="home")rvRedo();return;}
+  if(fin){if(st.room!=="home")room("home");}
+  else{if(st.room!==s.room&&gtReach(s.room))room(s.room);else if(st.room!=="home")rvRedo();try{W.scrollTo(0,s.y);}catch(e){}}
+  if(why!=="quiet")say(fin?"The tour is done, and everything it pressed is back as it was.":"The tour has ended, and everything it pressed is back as it was. The Guide carries it on from here.");
+  if(rvByKey()){var h=st.room==="home"?D.querySelector(".hero h1"):$("rvH");if(h){h.setAttribute("tabindex","-1");try{h.focus({preventScroll:true});}catch(e){}}}}
+/* the keyboard: the right arrow goes on, the left goes back, Escape ends the tour (a menu or About open is closed first, by its own key) */
+D.addEventListener("keydown",function(e){if(!T.on||ndShown()||e.altKey||e.ctrlKey||e.metaKey)return;var tg=e.target,tn=tg&&tg.tagName?tg.tagName.toLowerCase():"";
+  if(e.key==="Escape"){if(!$("gtMenu").hidden){e.preventDefault();e.stopPropagation();gtMenuClose();try{$("gtCard").querySelector('[data-gt="menu"]').focus({preventScroll:true});}catch(x){}return;}
+    if($("menu").classList.contains("on")||MENU.classList.contains("on")||!$("about").hidden)return;e.preventDefault();gtEnd(false);return;}
+  if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;
+  if(tn==="input"||tn==="textarea"||tn==="select"||(tg&&tg.isContentEditable)||(tg&&tg.closest&&(tg.closest("#sphere")||tg.closest("#gtMenu"))))return;
+  e.preventDefault();if(e.key==="ArrowRight")gtNext();else gtBack();},true);
+/* ---------- the Guide, as a page of its own ---------- */
+/* the chapter to take next: the one left part way, or, once a chapter is taken to its end, the one after it */
+function gdNext(chs){var t=st.tour||{};if(t.done)return -1;
+  if(t.last){for(var i=0;i<chs.length;i++)if(ch_has(chs[i],t.last)){var c=chs[i];return c.s[c.s.length-1].k===t.last&&gtSeen(c)&&i+1<chs.length?i+1:i;}}
+  for(var j=0;j<chs.length;j++)if(!gtSeen(chs[j]))return j;return -1;}
+/* where Carry on starts: the stop left, or the next chapter's first stop */
+function gdFrom(chs){var t=st.tour||{};if(!t.last||t.done)return 0;var n=gdNext(chs);for(var i=0;i<chs.length;i++)if(ch_has(chs[i],t.last))return n>i?chs[n].c.id:t.last;return 0;}
+function ch_has(ch,k){return ch.s.some(function(s){return s.k===k;});}
+/* ---------- the open golden book at the Guide's head, in place of the chart. Her words (6 December 2026): "The Guide 3D design looks
+   remedial and pitiful. I hate it. I would much rather the open golden book design over this ugly mess." Two gold boards, the leaves gilt
+   at their edges, a ribbon of the palette's enamel lying across the right page; its left page is the tour's contents, its right page the
+   chapter to take next, with a gold plaque to begin it. It opens as the Guide is entered, sways a little, leans toward the pointer, and
+   turns its leaves when a chapter or the plaque is pressed. Motion: Still keeps it open and still, and a press starts the tour at once. ---------- */
+var GBR=["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI"];
+var GBW=["one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen"];
+function gbRom(i){return GBR[i]||String(i+1);}
+function gdBook(chs){var t=st.tour||{},nx=gdNext(chs),seen=chs.map(gtSeen),ns=seen.filter(Boolean).length,carry=!!(t.last&&!t.done&&gtFind(chs,t.last)>=0);
+  var toc=chs.map(function(ch,i){var on=seen[i];
+    return '<li><button type="button" class="gb-ch'+(on?' seen':'')+(i===nx?' next':'')+'" data-a="gdStar" data-i="'+i+'" data-nx-sound="paper" aria-label="'+esc("Chapter "+(i+1)+", "+gtN(ch.c)+": "+gtT(ch.c)+(on?". Seen.":"."))+'">'
+      +'<span class="gb-no">'+gbRom(i)+'</span><span class="gb-nm">'+esc(gtN(ch.c))+'</span><span class="gb-lead"></span>'
+      +'<i class="jewel '+(on?"lapis":"pearl")+'"></i></button></li>';}).join("");
+  var c=nx>=0?chs[nx]:null,done=!!t.done||!c,eb,big,ti,ln,kw,kl,star='<svg viewBox="0 0 24 24"><path d="'+GTI+'" fill="currentColor"/></svg>';
+  if(done){eb="The tour, taken";big=star;ti="Every chapter seen";ln="Take it again whenever you like. Your place is kept with your look.";kw="Again";kl="Take the tour again";}
+  else{eb="Chapter "+(GBW[nx]||String(nx+1));big=gbRom(nx);ti=gtN(c.c);ln=gtT(c.c);kw=carry?"Carry on":"Begin";kl=carry?"Carry on the tour":"Take the tour";}
+  var edges='<i class="gb-edge fore" aria-hidden="true"></i><i class="gb-edge foot" aria-hidden="true"></i>';
+  return '<div class="gb" id="gdBook" role="group" aria-label="The tour, as an open book">'
+    +'<div class="gb-shadow" aria-hidden="true"></div><div class="gb-tilt"><div class="gb-idle">'
+    +'<div class="gb-half l"><div class="gb-cover" aria-hidden="true"></div><div class="gb-out" aria-hidden="true">'+star+'</div>'
+      +'<div class="gb-block">'+edges
+      +'<div class="gb-page"><div class="gb-pg"><div class="gb-eb">Contents</div><i class="gb-rule" aria-hidden="true"></i><ol class="gb-toc" aria-label="The tour\'s chapters">'+toc+'</ol></div>'
+      +'<span class="gb-folio" aria-hidden="true">i</span></div></div></div>'
+    +'<div class="gb-half r"><div class="gb-cover" aria-hidden="true"></div>'
+      +'<div class="gb-block">'+edges
+      +'<div class="gb-page"><div class="gb-pg"><div class="gb-eb">'+esc(eb)+'</div><div class="gb-big" aria-hidden="true">'+big+'</div>'
+        +'<div class="gb-ti">'+esc(ti)+'</div><p class="gb-ln">'+esc(ln)+'</p>'
+        +'<button type="button" class="gb-key" data-a="gdGo" data-nx-sound="paper" aria-label="'+esc(kl)+'">'+esc(kw)+'</button>'
+        +'<p class="gb-seen">'+esc(ns?ns+" of "+chs.length+" chapters seen":"No chapter seen yet")+'</p></div>'
+      +'<span class="gb-folio" aria-hidden="true">ii</span></div>'
+      +'<i class="gb-leaf a" aria-hidden="true"></i><i class="gb-leaf b" aria-hidden="true"></i><i class="gb-leaf c" aria-hidden="true"></i><i class="gb-ribbon" aria-hidden="true"><i class="gb-tail"></i></i></div></div>'
+    +'</div></div></div>';}
+function gdOpenKey(g){var k=g[5];if(!k)return "";
+  if(k==="door")return '<button type="button" class="key small" data-a="door">'+ico(RI.door)+'Open the door</button>';
+  if(k==="display")return '<button type="button" class="key small" data-a="display">'+ico(GICO.display)+'Open Display</button>';
+  if(!gtReach(k))return "";return '<button type="button" class="key small" data-go="'+k+'">'+ico(rPath(k))+'Open '+esc(roomName(k))+'</button>';}
+/* a room this person's level does not reach */
+function gdFar(g){var k=g[5],p=IN&&me();return !!(p&&k&&k!=="door"&&k!=="display"&&!gtReach(k));}
+var GDN=[["0.9","The Guide as a page of its own, and the tour","6 December 2026: the Guide as a page of its own, the tour's chapters in an open golden book and a part for every room under divider tabs; and the guided tour, which walks through Nexus itself."],
+  ["0.8","Its own sign-in, with its people and their levels","5 December 2026: its own sign-in, with its people and their levels of access."],
+  ["0.7","The sphere and vault doors stand whole in the window","5 December 2026: the sphere and vault doors stand whole in the window, and the notices name the work of others each app carries."],
+  ["0.6","Alerts' switches turn by their names","5 December 2026: the names of the switches under Alerts turn them, and the device a restore comes from is a key."],
+  ["0.5","Each room drawn whole, as Home is","5 December 2026: each room drawn whole, as Home is, with Home's keys leading to them."],
+  ["0.4","The door's design, chosen under Display","5 December 2026: the door's design chosen under Display alone, and no card when the knot is pressed."],
+  ["0.3","The door at the start, in three designs","5 December 2026: the door at the start, in her three designs: the constellation, the sphere and the vault."],
+  ["0.2","The top bar, the side bar that folds away, and About","4 December 2026: the family's top bar, a side bar that folds away, About, and the whole sphere answers the hand."],
+  ["0.1","The first Nexus","4 December 2026: the first build of Nexus."]];
+RV.guide=function(){var chs=gtBuild(),t=st.tour||{},ns=chs.filter(gtSeen).length,
+    carry=!!(t.last&&!t.done&&gtFind(chs,t.last)>=0);
+  var ks=carry?[["Carry on the tour",GTI,'data-a="gdCarry"'],["Start from the beginning",RI.restore,'data-a="gdTour"']]:[[t.done?"Take the tour again":"Take the tour",GTI,'data-a="gdTour"']];
+  var counts=[[String(chs.length),"chapters in the tour","The tour walks through Nexus in "+chs.length+" chapters"+(IN&&me()&&me().lvl!=="all"?", the rooms your level reaches.":".")],
+    [String(GD.length),"parts in the Guide","A part for every room, and for every part of Nexus."],[String(ns),ns===1?"chapter seen":"chapters seen",ns?"The chapters you have taken, kept with your look.":"No chapter taken yet."]];
+  var head='<section class="slab rhead gd-head pop" aria-labelledby="rvH"><div class="gd-words"><div class="rh-top"><div class="eyebrow">How each part works</div></div>'
+    +'<h1 id="rvH" tabindex="-1">Guide</h1><p class="lede">How each part of Nexus works, in plain words, and a tour that walks through Nexus itself, chapter by chapter. Press a chapter in the book to take it, or the gold plaque on its right page '+(t.done?'to take the tour again':carry?'to carry on':'to begin')+'.</p>'
+    +'<div class="counts">'+counts.map(function(c){return '<button type="button" class="count" data-say="'+esc(c[2])+'"><b class="n">'+esc(c[0])+'</b>'+esc(c[1])+'</button>';}).join("")+'</div>'
+    +'<div class="keys">'+ks.map(function(k,i){return '<button type="button" class="key'+(i===0?" primary":"")+'" '+k[2]+'>'+ico(k[1])+esc(k[0])+'</button>';}).join("")+'</div>'
+    +'<p class="stage"><i class="jewel lapis"></i><span>Real: the Guide and the tour, which walk through Nexus as it is. What the rooms show is still the example home.</span></p></div>'+gdBook(chs)+'</section>';
+  /* the tour, chapter by chapter: a contents, as the book's; each chapter's name to press, its numeral, its stops, and a jewel once seen */
+  var tour='<ol class="gx-chs">'+chs.map(function(ch,i){var on=gtSeen(ch),st2=ch.s.length+(ch.s.length===1?" stop":" stops");
+    return '<li><button type="button" class="gx-ch'+(on?' seen':'')+'" data-a="gdStar" data-i="'+i+'" aria-label="'+esc("Chapter "+(i+1)+", "+gtN(ch.c)+": "+gtT(ch.c)+", "+st2+(on?". Seen.":"."))+'">'
+      +'<span class="gx-n">'+gbRom(i)+'</span><span class="gx-tx"><b>'+esc(gtN(ch.c))+'</b><small>'+esc(gtT(ch.c)+" · "+st2)+'</small></span><i class="jewel '+(on?"lapis":"pearl")+'"></i></button></li>';}).join("")+'</ol>';
+  var news=GDN.map(function(x){return rvLine("lapis",x[1],x[0],rvSay("Nexus "+x[0]+", "+x[2]));}).join("");
+  return head+'<div class="panels two">'+rvPanel("tour","The tour","Chapter by chapter",tour)+rvPanel("new","What is new","Version by version",news)+'</div>'
+    +'<section class="slab panel pop guide gx gx-tabs" id="rv-guide" aria-label="The Guide, part by part">'+gxBody(chs)+'</section>';};
+RA.gdTour=function(){gtStart(0);};
+RA.gdCarry=function(){gtStart(gdFrom(gtBuild()));};
+/* a press in the book turns its leaves, then the tour begins (Motion: Still, at once; a press elsewhere, at once) */
+function gbTurn(el,go){var b=el&&el.closest?el.closest("#gdBook"):null;if(!b||ndStill()){go();return;}
+  b.classList.remove("riffle");void b.offsetWidth;b.classList.add("riffle");clearTimeout(gbTurn.t);gbTurn.t=setTimeout(function(){b.classList.remove("riffle");},1100);
+  setTimeout(function(){if(st.room==="guide"&&!T.on&&!ndShown())go();},430);}
+RA.gdGo=function(el){gbTurn(el,function(){gtStart(gdFrom(gtBuild()));});};
+RA.gdStar=function(el){var i=+el.getAttribute("data-i");gbTurn(el,function(){var chs=gtBuild(),c=chs[i];if(c)gtStart(c.c.id);});};
+RA.gdShow=function(el){gtStart(el.getAttribute("data-v"));};
+/* the book opens as the Guide is entered (not when the page is drawn again in place) */
+var gdEnter=false,gdRoom0=room;room=function(r){gdEnter=r==="guide"&&st.room!=="guide";try{return gdRoom0.apply(this,arguments);}finally{gdEnter=false;}};
+/* the book leans toward the pointer, as the plates do, a little more; Motion: Still keeps it still */
+function gdWire(){var b=$("gdBook");if(!b||b.__w)return;b.__w=1;var tl=b.querySelector(".gb-tilt");
+  if(gdEnter&&!ndStill()){b.classList.add("enter");setTimeout(function(){b.classList.remove("enter");},1700);}
+  b.addEventListener("pointermove",function(e){if(ndStill()||e.pointerType!=="mouse")return;var r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+    b.classList.add("live");tl.style.setProperty("--gy",(x*12).toFixed(2)+"deg");tl.style.setProperty("--gx",(-y*9).toFixed(2)+"deg");});
+  b.addEventListener("pointerleave",function(){b.classList.remove("live");tl.style.setProperty("--gx","0deg");tl.style.setProperty("--gy","0deg");});}
+var rvAfterGd=rvAfter;rvAfter=function(r){rvAfterGd(r);if(r==="guide")gdWire();};
+/* ---------- Help, and F1: the Guide, at the part of the room in hand (from the door, at its start, as before) ---------- */
+help=function(){var from=st.room,door=ndShown();if(T.on)gtEnd(false,"quiet");var g=!door&&from!=="guide"?gdPart(from):null;if(g)gxSet(g[0]);room("guide");if(st.room!=="guide")return;
+  if(g){setTimeout(function(){rvJump("ga-"+g[0]);},60);say("The Guide, at "+g[2]+": how it works, in plain words.");}
+  else say("The Guide: how each part works, in plain words.");};
+$("helpKey").onclick=function(){help();};
+/* ---------- the door: Take the tour, beside Read the Guide ---------- */
+$("introDoor").addEventListener("click",function(e){var t=e.target&&e.target.closest?e.target.closest("[data-nd-tour]"):null;if(!t)return;
+  doorClose();var d=$("introDoor");if(!d.hidden&&!d.classList.contains("leaving"))return;
+  setTimeout(function(){if(!ndShown())gtStart(0);},ndStill()?40:520);});
+SG.tour={start:gtStart,end:gtEnd,state:function(){return T;}};
+/* ---------- the Guide's parts, under divider tabs (her choice, 6 December 2026, of the three designs shown to her: "I choose this option for
+   the guide page, please build it into the app"). A tab for each group of the side bar runs along the top of a sheet: the group chosen comes
+   forward, joined to its sheet, and the others wait behind it, lower. On the sheet, the group's parts at the left, their names words to
+   press, underlined, the part in hand marked by a small ribbon; at the right, the part in hand in plain words, with Show me (the tour, from
+   that part) and the key that opens it. Only what can be pressed stands out; the rest lies level. ---------- */
+function gxParts(gi){return GD.filter(function(g){return g[1]===gi;});}
+/* the group and the part in hand (the first of its group, until another is chosen) */
+function gxCur(){var gi=+RS.gxG||0;if(!(gi>=0&&gi<GDG.length))gi=0;var ps=gxParts(gi),p=gdPart(RS.gxP);if(!p||p[1]!==gi)p=ps[0];return {gi:gi,ps:ps,p:p};}
+function gxSet(id){var g=gdPart(id);if(!g)return;RS.gxG=g[1];RS.gxP=id;(RS.gxPG=RS.gxPG||{})[g[1]]=id;}
+/* a part's name: words to press, underlined, with its orb; the part in hand is marked by a small ribbon */
+function gxEntry(g,on){return '<li><button type="button" class="gx-it" id="rv-gp-'+g[0]+'" data-a="gx" data-v="'+g[0]+'" aria-pressed="'+on+'"><span class="orb '+(on?"lapis":"pearl")+'" aria-hidden="true">'+ico(gdIco(g[0]))+'</span>'
+  +'<span class="gx-tx"><b>'+esc(g[2])+'</b><small>'+esc(g[3])+'</small></span></button></li>';}
+/* a part's words: its group, its name, how it works, Show me and the key that opens it */
+function gxText(g,chs){var id=g[0],sk=GDS[id],show=sk&&gtFind(chs,sk)>=0,op=gdOpenKey(g),ps=gxParts(g[1]),n=ps.indexOf(g);
+  return '<article class="gx-slip" id="rv-ga-'+id+'" aria-labelledby="gah-'+id+'">'
+    +'<div class="gx-sl-top"><div class="eyebrow">'+esc(GDG[g[1]]+" · "+(n+1)+" of "+ps.length)+'</div></div>'
+    +'<h4 id="gah-'+id+'" tabindex="-1">'+esc(g[2])+'</h4>'+g[4].map(function(p){return '<p>'+esc(p)+'</p>';}).join("")
+    +(show||op?'<div class="row gd-act">'+(show?'<button type="button" class="key small primary" data-a="gdShow" data-v="'+sk+'">'+ico(GTI)+'Show me</button>':'')+op+'</div>':'')
+    +(gdFar(g)?'<p class="gd-lvl"><i class="jewel pearl"></i><span>'+esc("Your level, "+LVN[me().lvl]+", does not open this room. The owner gives each person their level.")+'</span></p>':'')+'</article>';}
+/* the sheet of one group: its parts at the left, the one in hand at the right */
+function gxPage(chs){var c=gxCur();
+  return '<div class="gx-idx"><ul class="gx-list" aria-label="'+esc(GDG[c.gi])+'">'+c.ps.map(function(g){return gxEntry(g,g===c.p);}).join("")+'</ul></div>'
+    +'<div class="gx-read">'+gxText(c.p,chs)+'</div>';}
+function gxTabs(c){return GDG.map(function(n,i){var on=i===c.gi,k=gxParts(i).length;
+  return '<button type="button" role="tab" class="gx-tab" id="gx-t'+i+'" data-a="gxg" data-v="'+i+'" aria-selected="'+on+'" aria-controls="gx-page" tabindex="'+(on?0:-1)+'" aria-label="'+esc(n+", "+k+(k===1?" part":" parts"))+'">'
+    +'<span>'+esc(n)+'</span><small>'+k+'</small></button>';}).join("");}
+function gxBody(chs){var c=gxCur();
+  return '<div class="ph gx-head"><div><div class="eyebrow ink">The Guide</div><div class="title">Part by part</div></div></div>'
+    +'<div class="gx-tabrow" role="tablist" aria-label="The Guide\'s groups">'+gxTabs(c)+'</div>'
+    +'<div class="gx-page" id="gx-page" role="tabpanel" aria-labelledby="gx-t'+c.gi+'">'+gxPage(chs)+'</div>';}
+/* ---- presses ---- */
+function gxFocus(sel){var f=sel&&D.querySelector(sel);if(f)try{f.focus({preventScroll:true});}catch(e){}}
+/* another group: its tab comes forward, and its sheet is laid open */
+RA.gxg=function(el){var i=+el.getAttribute("data-v");if(!(i>=0&&i<GDG.length))return;var same=i===gxCur().gi;RS.gxG=i;RS.gxP=(RS.gxPG||{})[i]||null;
+  qa('#rv-guide [role="tab"]').forEach(function(t){var on=+t.getAttribute("data-v")===i;t.setAttribute("aria-selected",String(on));t.tabIndex=on?0:-1;});
+  var pg=$("gx-page");if(!pg||same)return;pg.setAttribute("aria-labelledby","gx-t"+i);pg.innerHTML=gxPage(gtBuild());
+  pg.classList.remove("gx-turn");if(!ndStill()){void pg.offsetWidth;pg.classList.add("gx-turn");}};
+/* another part: its words take the place of the last, on the same sheet */
+RA.gx=function(el){var id=el.getAttribute("data-v"),g=gdPart(id);if(!g)return;
+  gxSet(id);var pg=$("gx-page");if(!pg)return;pg.innerHTML=gxPage(gtBuild());gxFocus("#rv-gp-"+id);
+  var sl=pg.querySelector(".gx-slip");if(sl&&!ndStill())sl.classList.add("gx-in");};
+/* the tabs by the keyboard: the arrows move from one to the next, Home and End to the first and the last */
+D.addEventListener("keydown",function(e){var t=e.target;if(!t||!t.closest||!t.closest('#rv-guide [role="tablist"]')||e.altKey||e.ctrlKey||e.metaKey)return;
+  var ts=qa('#rv-guide [role="tab"]'),i=ts.indexOf(t.closest('[role="tab"]')),n=-1;if(i<0)return;
+  if(e.key==="ArrowRight"||e.key==="ArrowDown")n=(i+1)%ts.length;else if(e.key==="ArrowLeft"||e.key==="ArrowUp")n=(i-1+ts.length)%ts.length;else if(e.key==="Home")n=0;else if(e.key==="End")n=ts.length-1;
+  if(n<0)return;e.preventDefault();RA.gxg(ts[n]);try{ts[n].focus();}catch(x){}});
+
 /* ---------- at the start ---------- */
 /* with a household, Nexus always opens on its door (the early script no longer shuts it then); before one, it opens as it did */
 if(L){H.classList.add("sg-signed");st.doorSkip=false;}
